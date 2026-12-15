@@ -5,20 +5,11 @@
 package schemav1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
-	http "net/http"
 	v1 "src.kyanite.computer/schema/gen/go/schema/v1"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AuthServiceName is the fully-qualified name of the AuthService service.
@@ -27,653 +18,781 @@ const (
 	UserServiceName = "schema.v1.UserService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AuthServiceLoginProcedure is the fully-qualified name of the AuthService's Login RPC.
+	// AuthServiceLoginProcedure is the procedure name of the AuthService's Login RPC.
 	AuthServiceLoginProcedure = "/schema.v1.AuthService/Login"
-	// AuthServiceLogoutProcedure is the fully-qualified name of the AuthService's Logout RPC.
+	// AuthServiceLogoutProcedure is the procedure name of the AuthService's Logout RPC.
 	AuthServiceLogoutProcedure = "/schema.v1.AuthService/Logout"
-	// AuthServiceGetCurrentUserProcedure is the fully-qualified name of the AuthService's
-	// GetCurrentUser RPC.
+	// AuthServiceGetCurrentUserProcedure is the procedure name of the AuthService's GetCurrentUser RPC.
 	AuthServiceGetCurrentUserProcedure = "/schema.v1.AuthService/GetCurrentUser"
-	// AuthServiceChangePasswordProcedure is the fully-qualified name of the AuthService's
-	// ChangePassword RPC.
+	// AuthServiceChangePasswordProcedure is the procedure name of the AuthService's ChangePassword RPC.
 	AuthServiceChangePasswordProcedure = "/schema.v1.AuthService/ChangePassword"
-	// AuthServiceWebAuthnRegisterBeginProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceWebAuthnRegisterBeginProcedure is the procedure name of the AuthService's
 	// WebAuthnRegisterBegin RPC.
 	AuthServiceWebAuthnRegisterBeginProcedure = "/schema.v1.AuthService/WebAuthnRegisterBegin"
-	// AuthServiceWebAuthnRegisterFinishProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceWebAuthnRegisterFinishProcedure is the procedure name of the AuthService's
 	// WebAuthnRegisterFinish RPC.
 	AuthServiceWebAuthnRegisterFinishProcedure = "/schema.v1.AuthService/WebAuthnRegisterFinish"
-	// AuthServiceWebAuthnLoginBeginProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceWebAuthnLoginBeginProcedure is the procedure name of the AuthService's
 	// WebAuthnLoginBegin RPC.
 	AuthServiceWebAuthnLoginBeginProcedure = "/schema.v1.AuthService/WebAuthnLoginBegin"
-	// AuthServiceWebAuthnLoginFinishProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceWebAuthnLoginFinishProcedure is the procedure name of the AuthService's
 	// WebAuthnLoginFinish RPC.
 	AuthServiceWebAuthnLoginFinishProcedure = "/schema.v1.AuthService/WebAuthnLoginFinish"
-	// AuthServiceListOIDCProvidersProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceListOIDCProvidersProcedure is the procedure name of the AuthService's
 	// ListOIDCProviders RPC.
 	AuthServiceListOIDCProvidersProcedure = "/schema.v1.AuthService/ListOIDCProviders"
-	// AuthServiceSaveOIDCProviderProcedure is the fully-qualified name of the AuthService's
-	// SaveOIDCProvider RPC.
+	// AuthServiceSaveOIDCProviderProcedure is the procedure name of the AuthService's SaveOIDCProvider
+	// RPC.
 	AuthServiceSaveOIDCProviderProcedure = "/schema.v1.AuthService/SaveOIDCProvider"
-	// AuthServiceDeleteOIDCProviderProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceDeleteOIDCProviderProcedure is the procedure name of the AuthService's
 	// DeleteOIDCProvider RPC.
 	AuthServiceDeleteOIDCProviderProcedure = "/schema.v1.AuthService/DeleteOIDCProvider"
-	// AuthServiceListOIDCPrincipalsProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceListOIDCPrincipalsProcedure is the procedure name of the AuthService's
 	// ListOIDCPrincipals RPC.
 	AuthServiceListOIDCPrincipalsProcedure = "/schema.v1.AuthService/ListOIDCPrincipals"
-	// AuthServiceCreateOIDCPrincipalProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceCreateOIDCPrincipalProcedure is the procedure name of the AuthService's
 	// CreateOIDCPrincipal RPC.
 	AuthServiceCreateOIDCPrincipalProcedure = "/schema.v1.AuthService/CreateOIDCPrincipal"
-	// AuthServiceDeleteOIDCPrincipalProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceDeleteOIDCPrincipalProcedure is the procedure name of the AuthService's
 	// DeleteOIDCPrincipal RPC.
 	AuthServiceDeleteOIDCPrincipalProcedure = "/schema.v1.AuthService/DeleteOIDCPrincipal"
-	// AuthServiceSetOIDCPrincipalRoleProcedure is the fully-qualified name of the AuthService's
+	// AuthServiceSetOIDCPrincipalRoleProcedure is the procedure name of the AuthService's
 	// SetOIDCPrincipalRole RPC.
 	AuthServiceSetOIDCPrincipalRoleProcedure = "/schema.v1.AuthService/SetOIDCPrincipalRole"
-	// UserServiceListUsersProcedure is the fully-qualified name of the UserService's ListUsers RPC.
+	// UserServiceListUsersProcedure is the procedure name of the UserService's ListUsers RPC.
 	UserServiceListUsersProcedure = "/schema.v1.UserService/ListUsers"
-	// UserServiceCreateUserProcedure is the fully-qualified name of the UserService's CreateUser RPC.
+	// UserServiceCreateUserProcedure is the procedure name of the UserService's CreateUser RPC.
 	UserServiceCreateUserProcedure = "/schema.v1.UserService/CreateUser"
-	// UserServiceDeleteUserProcedure is the fully-qualified name of the UserService's DeleteUser RPC.
+	// UserServiceDeleteUserProcedure is the procedure name of the UserService's DeleteUser RPC.
 	UserServiceDeleteUserProcedure = "/schema.v1.UserService/DeleteUser"
-	// UserServiceSetUserRoleProcedure is the fully-qualified name of the UserService's SetUserRole RPC.
+	// UserServiceSetUserRoleProcedure is the procedure name of the UserService's SetUserRole RPC.
 	UserServiceSetUserRoleProcedure = "/schema.v1.UserService/SetUserRole"
+)
+
+var (
+	authServiceLoginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("Login"),
+			Procedure:  AuthServiceLoginProcedure,
+		}
+	})
+	authServiceLogoutSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("Logout"),
+			Procedure:  AuthServiceLogoutProcedure,
+		}
+	})
+	authServiceGetCurrentUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("GetCurrentUser"),
+			Procedure:  AuthServiceGetCurrentUserProcedure,
+		}
+	})
+	authServiceChangePasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ChangePassword"),
+			Procedure:  AuthServiceChangePasswordProcedure,
+		}
+	})
+	authServiceWebAuthnRegisterBeginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("WebAuthnRegisterBegin"),
+			Procedure:  AuthServiceWebAuthnRegisterBeginProcedure,
+		}
+	})
+	authServiceWebAuthnRegisterFinishSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("WebAuthnRegisterFinish"),
+			Procedure:  AuthServiceWebAuthnRegisterFinishProcedure,
+		}
+	})
+	authServiceWebAuthnLoginBeginSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("WebAuthnLoginBegin"),
+			Procedure:  AuthServiceWebAuthnLoginBeginProcedure,
+		}
+	})
+	authServiceWebAuthnLoginFinishSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("WebAuthnLoginFinish"),
+			Procedure:  AuthServiceWebAuthnLoginFinishProcedure,
+		}
+	})
+	authServiceListOIDCProvidersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ListOIDCProviders"),
+			Procedure:  AuthServiceListOIDCProvidersProcedure,
+		}
+	})
+	authServiceSaveOIDCProviderSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("SaveOIDCProvider"),
+			Procedure:  AuthServiceSaveOIDCProviderProcedure,
+		}
+	})
+	authServiceDeleteOIDCProviderSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("DeleteOIDCProvider"),
+			Procedure:  AuthServiceDeleteOIDCProviderProcedure,
+		}
+	})
+	authServiceListOIDCPrincipalsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("ListOIDCPrincipals"),
+			Procedure:  AuthServiceListOIDCPrincipalsProcedure,
+		}
+	})
+	authServiceCreateOIDCPrincipalSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("CreateOIDCPrincipal"),
+			Procedure:  AuthServiceCreateOIDCPrincipalProcedure,
+		}
+	})
+	authServiceDeleteOIDCPrincipalSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("DeleteOIDCPrincipal"),
+			Procedure:  AuthServiceDeleteOIDCPrincipalProcedure,
+		}
+	})
+	authServiceSetOIDCPrincipalRoleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods().ByName("SetOIDCPrincipalRole"),
+			Procedure:  AuthServiceSetOIDCPrincipalRoleProcedure,
+		}
+	})
 )
 
 // AuthServiceClient is a client for the schema.v1.AuthService service.
 type AuthServiceClient interface {
-	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
-	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
-	GetCurrentUser(context.Context, *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error)
-	ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error)
+	Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error)
+	Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error)
+	GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error)
+	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
 	// WebAuthn / passkey flows
-	WebAuthnRegisterBegin(context.Context, *connect.Request[v1.WebAuthnRegisterBeginRequest]) (*connect.Response[v1.WebAuthnRegisterBeginResponse], error)
-	WebAuthnRegisterFinish(context.Context, *connect.Request[v1.WebAuthnRegisterFinishRequest]) (*connect.Response[v1.WebAuthnRegisterFinishResponse], error)
-	WebAuthnLoginBegin(context.Context, *connect.Request[v1.WebAuthnLoginBeginRequest]) (*connect.Response[v1.WebAuthnLoginBeginResponse], error)
-	WebAuthnLoginFinish(context.Context, *connect.Request[v1.WebAuthnLoginFinishRequest]) (*connect.Response[v1.WebAuthnLoginFinishResponse], error)
+	WebAuthnRegisterBegin(context.Context, *v1.WebAuthnRegisterBeginRequest) (*v1.WebAuthnRegisterBeginResponse, error)
+	WebAuthnRegisterFinish(context.Context, *v1.WebAuthnRegisterFinishRequest) (*v1.WebAuthnRegisterFinishResponse, error)
+	WebAuthnLoginBegin(context.Context, *v1.WebAuthnLoginBeginRequest) (*v1.WebAuthnLoginBeginResponse, error)
+	WebAuthnLoginFinish(context.Context, *v1.WebAuthnLoginFinishRequest) (*v1.WebAuthnLoginFinishResponse, error)
 	// OIDC provider listing (public — no auth required)
-	ListOIDCProviders(context.Context, *connect.Request[v1.ListOIDCProvidersRequest]) (*connect.Response[v1.ListOIDCProvidersResponse], error)
+	ListOIDCProviders(context.Context, *v1.ListOIDCProvidersRequest) (*v1.ListOIDCProvidersResponse, error)
 	// OIDC provider management (admin only)
-	SaveOIDCProvider(context.Context, *connect.Request[v1.SaveOIDCProviderRequest]) (*connect.Response[v1.SaveOIDCProviderResponse], error)
-	DeleteOIDCProvider(context.Context, *connect.Request[v1.DeleteOIDCProviderRequest]) (*connect.Response[v1.DeleteOIDCProviderResponse], error)
+	SaveOIDCProvider(context.Context, *v1.SaveOIDCProviderRequest) (*v1.SaveOIDCProviderResponse, error)
+	DeleteOIDCProvider(context.Context, *v1.DeleteOIDCProviderRequest) (*v1.DeleteOIDCProviderResponse, error)
 	// OIDC principal management (admin only)
-	ListOIDCPrincipals(context.Context, *connect.Request[v1.ListOIDCPrincipalsRequest]) (*connect.Response[v1.ListOIDCPrincipalsResponse], error)
-	CreateOIDCPrincipal(context.Context, *connect.Request[v1.CreateOIDCPrincipalRequest]) (*connect.Response[v1.CreateOIDCPrincipalResponse], error)
-	DeleteOIDCPrincipal(context.Context, *connect.Request[v1.DeleteOIDCPrincipalRequest]) (*connect.Response[v1.DeleteOIDCPrincipalResponse], error)
-	SetOIDCPrincipalRole(context.Context, *connect.Request[v1.SetOIDCPrincipalRoleRequest]) (*connect.Response[v1.SetOIDCPrincipalRoleResponse], error)
+	ListOIDCPrincipals(context.Context, *v1.ListOIDCPrincipalsRequest) (*v1.ListOIDCPrincipalsResponse, error)
+	CreateOIDCPrincipal(context.Context, *v1.CreateOIDCPrincipalRequest) (*v1.CreateOIDCPrincipalResponse, error)
+	DeleteOIDCPrincipal(context.Context, *v1.DeleteOIDCPrincipalRequest) (*v1.DeleteOIDCPrincipalResponse, error)
+	SetOIDCPrincipalRole(context.Context, *v1.SetOIDCPrincipalRoleRequest) (*v1.SetOIDCPrincipalRoleResponse, error)
 }
 
-// NewAuthServiceClient constructs a client for the schema.v1.AuthService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AuthServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	authServiceMethods := v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods()
-	return &authServiceClient{
-		login: connect.NewClient[v1.LoginRequest, v1.LoginResponse](
-			httpClient,
-			baseURL+AuthServiceLoginProcedure,
-			connect.WithSchema(authServiceMethods.ByName("Login")),
-			connect.WithClientOptions(opts...),
-		),
-		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
-			httpClient,
-			baseURL+AuthServiceLogoutProcedure,
-			connect.WithSchema(authServiceMethods.ByName("Logout")),
-			connect.WithClientOptions(opts...),
-		),
-		getCurrentUser: connect.NewClient[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse](
-			httpClient,
-			baseURL+AuthServiceGetCurrentUserProcedure,
-			connect.WithSchema(authServiceMethods.ByName("GetCurrentUser")),
-			connect.WithClientOptions(opts...),
-		),
-		changePassword: connect.NewClient[v1.ChangePasswordRequest, v1.ChangePasswordResponse](
-			httpClient,
-			baseURL+AuthServiceChangePasswordProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ChangePassword")),
-			connect.WithClientOptions(opts...),
-		),
-		webAuthnRegisterBegin: connect.NewClient[v1.WebAuthnRegisterBeginRequest, v1.WebAuthnRegisterBeginResponse](
-			httpClient,
-			baseURL+AuthServiceWebAuthnRegisterBeginProcedure,
-			connect.WithSchema(authServiceMethods.ByName("WebAuthnRegisterBegin")),
-			connect.WithClientOptions(opts...),
-		),
-		webAuthnRegisterFinish: connect.NewClient[v1.WebAuthnRegisterFinishRequest, v1.WebAuthnRegisterFinishResponse](
-			httpClient,
-			baseURL+AuthServiceWebAuthnRegisterFinishProcedure,
-			connect.WithSchema(authServiceMethods.ByName("WebAuthnRegisterFinish")),
-			connect.WithClientOptions(opts...),
-		),
-		webAuthnLoginBegin: connect.NewClient[v1.WebAuthnLoginBeginRequest, v1.WebAuthnLoginBeginResponse](
-			httpClient,
-			baseURL+AuthServiceWebAuthnLoginBeginProcedure,
-			connect.WithSchema(authServiceMethods.ByName("WebAuthnLoginBegin")),
-			connect.WithClientOptions(opts...),
-		),
-		webAuthnLoginFinish: connect.NewClient[v1.WebAuthnLoginFinishRequest, v1.WebAuthnLoginFinishResponse](
-			httpClient,
-			baseURL+AuthServiceWebAuthnLoginFinishProcedure,
-			connect.WithSchema(authServiceMethods.ByName("WebAuthnLoginFinish")),
-			connect.WithClientOptions(opts...),
-		),
-		listOIDCProviders: connect.NewClient[v1.ListOIDCProvidersRequest, v1.ListOIDCProvidersResponse](
-			httpClient,
-			baseURL+AuthServiceListOIDCProvidersProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ListOIDCProviders")),
-			connect.WithClientOptions(opts...),
-		),
-		saveOIDCProvider: connect.NewClient[v1.SaveOIDCProviderRequest, v1.SaveOIDCProviderResponse](
-			httpClient,
-			baseURL+AuthServiceSaveOIDCProviderProcedure,
-			connect.WithSchema(authServiceMethods.ByName("SaveOIDCProvider")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteOIDCProvider: connect.NewClient[v1.DeleteOIDCProviderRequest, v1.DeleteOIDCProviderResponse](
-			httpClient,
-			baseURL+AuthServiceDeleteOIDCProviderProcedure,
-			connect.WithSchema(authServiceMethods.ByName("DeleteOIDCProvider")),
-			connect.WithClientOptions(opts...),
-		),
-		listOIDCPrincipals: connect.NewClient[v1.ListOIDCPrincipalsRequest, v1.ListOIDCPrincipalsResponse](
-			httpClient,
-			baseURL+AuthServiceListOIDCPrincipalsProcedure,
-			connect.WithSchema(authServiceMethods.ByName("ListOIDCPrincipals")),
-			connect.WithClientOptions(opts...),
-		),
-		createOIDCPrincipal: connect.NewClient[v1.CreateOIDCPrincipalRequest, v1.CreateOIDCPrincipalResponse](
-			httpClient,
-			baseURL+AuthServiceCreateOIDCPrincipalProcedure,
-			connect.WithSchema(authServiceMethods.ByName("CreateOIDCPrincipal")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteOIDCPrincipal: connect.NewClient[v1.DeleteOIDCPrincipalRequest, v1.DeleteOIDCPrincipalResponse](
-			httpClient,
-			baseURL+AuthServiceDeleteOIDCPrincipalProcedure,
-			connect.WithSchema(authServiceMethods.ByName("DeleteOIDCPrincipal")),
-			connect.WithClientOptions(opts...),
-		),
-		setOIDCPrincipalRole: connect.NewClient[v1.SetOIDCPrincipalRoleRequest, v1.SetOIDCPrincipalRoleResponse](
-			httpClient,
-			baseURL+AuthServiceSetOIDCPrincipalRoleProcedure,
-			connect.WithSchema(authServiceMethods.ByName("SetOIDCPrincipalRole")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// authServiceClient implements AuthServiceClient.
-type authServiceClient struct {
-	login                  *connect.Client[v1.LoginRequest, v1.LoginResponse]
-	logout                 *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
-	getCurrentUser         *connect.Client[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse]
-	changePassword         *connect.Client[v1.ChangePasswordRequest, v1.ChangePasswordResponse]
-	webAuthnRegisterBegin  *connect.Client[v1.WebAuthnRegisterBeginRequest, v1.WebAuthnRegisterBeginResponse]
-	webAuthnRegisterFinish *connect.Client[v1.WebAuthnRegisterFinishRequest, v1.WebAuthnRegisterFinishResponse]
-	webAuthnLoginBegin     *connect.Client[v1.WebAuthnLoginBeginRequest, v1.WebAuthnLoginBeginResponse]
-	webAuthnLoginFinish    *connect.Client[v1.WebAuthnLoginFinishRequest, v1.WebAuthnLoginFinishResponse]
-	listOIDCProviders      *connect.Client[v1.ListOIDCProvidersRequest, v1.ListOIDCProvidersResponse]
-	saveOIDCProvider       *connect.Client[v1.SaveOIDCProviderRequest, v1.SaveOIDCProviderResponse]
-	deleteOIDCProvider     *connect.Client[v1.DeleteOIDCProviderRequest, v1.DeleteOIDCProviderResponse]
-	listOIDCPrincipals     *connect.Client[v1.ListOIDCPrincipalsRequest, v1.ListOIDCPrincipalsResponse]
-	createOIDCPrincipal    *connect.Client[v1.CreateOIDCPrincipalRequest, v1.CreateOIDCPrincipalResponse]
-	deleteOIDCPrincipal    *connect.Client[v1.DeleteOIDCPrincipalRequest, v1.DeleteOIDCPrincipalResponse]
-	setOIDCPrincipalRole   *connect.Client[v1.SetOIDCPrincipalRoleRequest, v1.SetOIDCPrincipalRoleResponse]
-}
-
-// Login calls schema.v1.AuthService.Login.
-func (c *authServiceClient) Login(ctx context.Context, req *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error) {
-	return c.login.CallUnary(ctx, req)
-}
-
-// Logout calls schema.v1.AuthService.Logout.
-func (c *authServiceClient) Logout(ctx context.Context, req *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
-	return c.logout.CallUnary(ctx, req)
-}
-
-// GetCurrentUser calls schema.v1.AuthService.GetCurrentUser.
-func (c *authServiceClient) GetCurrentUser(ctx context.Context, req *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error) {
-	return c.getCurrentUser.CallUnary(ctx, req)
-}
-
-// ChangePassword calls schema.v1.AuthService.ChangePassword.
-func (c *authServiceClient) ChangePassword(ctx context.Context, req *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error) {
-	return c.changePassword.CallUnary(ctx, req)
-}
-
-// WebAuthnRegisterBegin calls schema.v1.AuthService.WebAuthnRegisterBegin.
-func (c *authServiceClient) WebAuthnRegisterBegin(ctx context.Context, req *connect.Request[v1.WebAuthnRegisterBeginRequest]) (*connect.Response[v1.WebAuthnRegisterBeginResponse], error) {
-	return c.webAuthnRegisterBegin.CallUnary(ctx, req)
-}
-
-// WebAuthnRegisterFinish calls schema.v1.AuthService.WebAuthnRegisterFinish.
-func (c *authServiceClient) WebAuthnRegisterFinish(ctx context.Context, req *connect.Request[v1.WebAuthnRegisterFinishRequest]) (*connect.Response[v1.WebAuthnRegisterFinishResponse], error) {
-	return c.webAuthnRegisterFinish.CallUnary(ctx, req)
-}
-
-// WebAuthnLoginBegin calls schema.v1.AuthService.WebAuthnLoginBegin.
-func (c *authServiceClient) WebAuthnLoginBegin(ctx context.Context, req *connect.Request[v1.WebAuthnLoginBeginRequest]) (*connect.Response[v1.WebAuthnLoginBeginResponse], error) {
-	return c.webAuthnLoginBegin.CallUnary(ctx, req)
-}
-
-// WebAuthnLoginFinish calls schema.v1.AuthService.WebAuthnLoginFinish.
-func (c *authServiceClient) WebAuthnLoginFinish(ctx context.Context, req *connect.Request[v1.WebAuthnLoginFinishRequest]) (*connect.Response[v1.WebAuthnLoginFinishResponse], error) {
-	return c.webAuthnLoginFinish.CallUnary(ctx, req)
-}
-
-// ListOIDCProviders calls schema.v1.AuthService.ListOIDCProviders.
-func (c *authServiceClient) ListOIDCProviders(ctx context.Context, req *connect.Request[v1.ListOIDCProvidersRequest]) (*connect.Response[v1.ListOIDCProvidersResponse], error) {
-	return c.listOIDCProviders.CallUnary(ctx, req)
-}
-
-// SaveOIDCProvider calls schema.v1.AuthService.SaveOIDCProvider.
-func (c *authServiceClient) SaveOIDCProvider(ctx context.Context, req *connect.Request[v1.SaveOIDCProviderRequest]) (*connect.Response[v1.SaveOIDCProviderResponse], error) {
-	return c.saveOIDCProvider.CallUnary(ctx, req)
-}
-
-// DeleteOIDCProvider calls schema.v1.AuthService.DeleteOIDCProvider.
-func (c *authServiceClient) DeleteOIDCProvider(ctx context.Context, req *connect.Request[v1.DeleteOIDCProviderRequest]) (*connect.Response[v1.DeleteOIDCProviderResponse], error) {
-	return c.deleteOIDCProvider.CallUnary(ctx, req)
-}
-
-// ListOIDCPrincipals calls schema.v1.AuthService.ListOIDCPrincipals.
-func (c *authServiceClient) ListOIDCPrincipals(ctx context.Context, req *connect.Request[v1.ListOIDCPrincipalsRequest]) (*connect.Response[v1.ListOIDCPrincipalsResponse], error) {
-	return c.listOIDCPrincipals.CallUnary(ctx, req)
-}
-
-// CreateOIDCPrincipal calls schema.v1.AuthService.CreateOIDCPrincipal.
-func (c *authServiceClient) CreateOIDCPrincipal(ctx context.Context, req *connect.Request[v1.CreateOIDCPrincipalRequest]) (*connect.Response[v1.CreateOIDCPrincipalResponse], error) {
-	return c.createOIDCPrincipal.CallUnary(ctx, req)
-}
-
-// DeleteOIDCPrincipal calls schema.v1.AuthService.DeleteOIDCPrincipal.
-func (c *authServiceClient) DeleteOIDCPrincipal(ctx context.Context, req *connect.Request[v1.DeleteOIDCPrincipalRequest]) (*connect.Response[v1.DeleteOIDCPrincipalResponse], error) {
-	return c.deleteOIDCPrincipal.CallUnary(ctx, req)
-}
-
-// SetOIDCPrincipalRole calls schema.v1.AuthService.SetOIDCPrincipalRole.
-func (c *authServiceClient) SetOIDCPrincipalRole(ctx context.Context, req *connect.Request[v1.SetOIDCPrincipalRoleRequest]) (*connect.Response[v1.SetOIDCPrincipalRoleResponse], error) {
-	return c.setOIDCPrincipalRole.CallUnary(ctx, req)
+// NewAuthServiceClient constructs a client for the schema.v1.AuthService service. Multiple service
+// clients may share a single connect.Client.
+func NewAuthServiceClient(client *connect.Client) AuthServiceClient {
+	return &authServiceClient{client: client}
 }
 
 // AuthServiceHandler is an implementation of the schema.v1.AuthService service.
 type AuthServiceHandler interface {
-	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
-	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
-	GetCurrentUser(context.Context, *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error)
-	ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error)
+	Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error)
+	Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error)
+	GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error)
+	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
 	// WebAuthn / passkey flows
-	WebAuthnRegisterBegin(context.Context, *connect.Request[v1.WebAuthnRegisterBeginRequest]) (*connect.Response[v1.WebAuthnRegisterBeginResponse], error)
-	WebAuthnRegisterFinish(context.Context, *connect.Request[v1.WebAuthnRegisterFinishRequest]) (*connect.Response[v1.WebAuthnRegisterFinishResponse], error)
-	WebAuthnLoginBegin(context.Context, *connect.Request[v1.WebAuthnLoginBeginRequest]) (*connect.Response[v1.WebAuthnLoginBeginResponse], error)
-	WebAuthnLoginFinish(context.Context, *connect.Request[v1.WebAuthnLoginFinishRequest]) (*connect.Response[v1.WebAuthnLoginFinishResponse], error)
+	WebAuthnRegisterBegin(context.Context, *v1.WebAuthnRegisterBeginRequest) (*v1.WebAuthnRegisterBeginResponse, error)
+	WebAuthnRegisterFinish(context.Context, *v1.WebAuthnRegisterFinishRequest) (*v1.WebAuthnRegisterFinishResponse, error)
+	WebAuthnLoginBegin(context.Context, *v1.WebAuthnLoginBeginRequest) (*v1.WebAuthnLoginBeginResponse, error)
+	WebAuthnLoginFinish(context.Context, *v1.WebAuthnLoginFinishRequest) (*v1.WebAuthnLoginFinishResponse, error)
 	// OIDC provider listing (public — no auth required)
-	ListOIDCProviders(context.Context, *connect.Request[v1.ListOIDCProvidersRequest]) (*connect.Response[v1.ListOIDCProvidersResponse], error)
+	ListOIDCProviders(context.Context, *v1.ListOIDCProvidersRequest) (*v1.ListOIDCProvidersResponse, error)
 	// OIDC provider management (admin only)
-	SaveOIDCProvider(context.Context, *connect.Request[v1.SaveOIDCProviderRequest]) (*connect.Response[v1.SaveOIDCProviderResponse], error)
-	DeleteOIDCProvider(context.Context, *connect.Request[v1.DeleteOIDCProviderRequest]) (*connect.Response[v1.DeleteOIDCProviderResponse], error)
+	SaveOIDCProvider(context.Context, *v1.SaveOIDCProviderRequest) (*v1.SaveOIDCProviderResponse, error)
+	DeleteOIDCProvider(context.Context, *v1.DeleteOIDCProviderRequest) (*v1.DeleteOIDCProviderResponse, error)
 	// OIDC principal management (admin only)
-	ListOIDCPrincipals(context.Context, *connect.Request[v1.ListOIDCPrincipalsRequest]) (*connect.Response[v1.ListOIDCPrincipalsResponse], error)
-	CreateOIDCPrincipal(context.Context, *connect.Request[v1.CreateOIDCPrincipalRequest]) (*connect.Response[v1.CreateOIDCPrincipalResponse], error)
-	DeleteOIDCPrincipal(context.Context, *connect.Request[v1.DeleteOIDCPrincipalRequest]) (*connect.Response[v1.DeleteOIDCPrincipalResponse], error)
-	SetOIDCPrincipalRole(context.Context, *connect.Request[v1.SetOIDCPrincipalRoleRequest]) (*connect.Response[v1.SetOIDCPrincipalRoleResponse], error)
+	ListOIDCPrincipals(context.Context, *v1.ListOIDCPrincipalsRequest) (*v1.ListOIDCPrincipalsResponse, error)
+	CreateOIDCPrincipal(context.Context, *v1.CreateOIDCPrincipalRequest) (*v1.CreateOIDCPrincipalResponse, error)
+	DeleteOIDCPrincipal(context.Context, *v1.DeleteOIDCPrincipalRequest) (*v1.DeleteOIDCPrincipalResponse, error)
+	SetOIDCPrincipalRole(context.Context, *v1.SetOIDCPrincipalRoleRequest) (*v1.SetOIDCPrincipalRoleResponse, error)
 }
 
-// NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	authServiceMethods := v1.File_schema_v1_auth_proto.Services().ByName("AuthService").Methods()
-	authServiceLoginHandler := connect.NewUnaryHandler(
-		AuthServiceLoginProcedure,
-		svc.Login,
-		connect.WithSchema(authServiceMethods.ByName("Login")),
-		connect.WithHandlerOptions(opts...),
+// RegisterAuthServiceHandler registers svc as the schema.v1.AuthService implementation on server.
+func RegisterAuthServiceHandler(server *connect.Server, svc AuthServiceHandler) {
+	adapter := authServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: authServiceLoginSpec(), Handler: adapter.login},
+		connect.Method{Spec: authServiceLogoutSpec(), Handler: adapter.logout},
+		connect.Method{Spec: authServiceGetCurrentUserSpec(), Handler: adapter.getCurrentUser},
+		connect.Method{Spec: authServiceChangePasswordSpec(), Handler: adapter.changePassword},
+		connect.Method{Spec: authServiceWebAuthnRegisterBeginSpec(), Handler: adapter.webAuthnRegisterBegin},
+		connect.Method{Spec: authServiceWebAuthnRegisterFinishSpec(), Handler: adapter.webAuthnRegisterFinish},
+		connect.Method{Spec: authServiceWebAuthnLoginBeginSpec(), Handler: adapter.webAuthnLoginBegin},
+		connect.Method{Spec: authServiceWebAuthnLoginFinishSpec(), Handler: adapter.webAuthnLoginFinish},
+		connect.Method{Spec: authServiceListOIDCProvidersSpec(), Handler: adapter.listOIDCProviders},
+		connect.Method{Spec: authServiceSaveOIDCProviderSpec(), Handler: adapter.saveOIDCProvider},
+		connect.Method{Spec: authServiceDeleteOIDCProviderSpec(), Handler: adapter.deleteOIDCProvider},
+		connect.Method{Spec: authServiceListOIDCPrincipalsSpec(), Handler: adapter.listOIDCPrincipals},
+		connect.Method{Spec: authServiceCreateOIDCPrincipalSpec(), Handler: adapter.createOIDCPrincipal},
+		connect.Method{Spec: authServiceDeleteOIDCPrincipalSpec(), Handler: adapter.deleteOIDCPrincipal},
+		connect.Method{Spec: authServiceSetOIDCPrincipalRoleSpec(), Handler: adapter.setOIDCPrincipalRole},
 	)
-	authServiceLogoutHandler := connect.NewUnaryHandler(
-		AuthServiceLogoutProcedure,
-		svc.Logout,
-		connect.WithSchema(authServiceMethods.ByName("Logout")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceGetCurrentUserHandler := connect.NewUnaryHandler(
-		AuthServiceGetCurrentUserProcedure,
-		svc.GetCurrentUser,
-		connect.WithSchema(authServiceMethods.ByName("GetCurrentUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceChangePasswordHandler := connect.NewUnaryHandler(
-		AuthServiceChangePasswordProcedure,
-		svc.ChangePassword,
-		connect.WithSchema(authServiceMethods.ByName("ChangePassword")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceWebAuthnRegisterBeginHandler := connect.NewUnaryHandler(
-		AuthServiceWebAuthnRegisterBeginProcedure,
-		svc.WebAuthnRegisterBegin,
-		connect.WithSchema(authServiceMethods.ByName("WebAuthnRegisterBegin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceWebAuthnRegisterFinishHandler := connect.NewUnaryHandler(
-		AuthServiceWebAuthnRegisterFinishProcedure,
-		svc.WebAuthnRegisterFinish,
-		connect.WithSchema(authServiceMethods.ByName("WebAuthnRegisterFinish")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceWebAuthnLoginBeginHandler := connect.NewUnaryHandler(
-		AuthServiceWebAuthnLoginBeginProcedure,
-		svc.WebAuthnLoginBegin,
-		connect.WithSchema(authServiceMethods.ByName("WebAuthnLoginBegin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceWebAuthnLoginFinishHandler := connect.NewUnaryHandler(
-		AuthServiceWebAuthnLoginFinishProcedure,
-		svc.WebAuthnLoginFinish,
-		connect.WithSchema(authServiceMethods.ByName("WebAuthnLoginFinish")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceListOIDCProvidersHandler := connect.NewUnaryHandler(
-		AuthServiceListOIDCProvidersProcedure,
-		svc.ListOIDCProviders,
-		connect.WithSchema(authServiceMethods.ByName("ListOIDCProviders")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceSaveOIDCProviderHandler := connect.NewUnaryHandler(
-		AuthServiceSaveOIDCProviderProcedure,
-		svc.SaveOIDCProvider,
-		connect.WithSchema(authServiceMethods.ByName("SaveOIDCProvider")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceDeleteOIDCProviderHandler := connect.NewUnaryHandler(
-		AuthServiceDeleteOIDCProviderProcedure,
-		svc.DeleteOIDCProvider,
-		connect.WithSchema(authServiceMethods.ByName("DeleteOIDCProvider")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceListOIDCPrincipalsHandler := connect.NewUnaryHandler(
-		AuthServiceListOIDCPrincipalsProcedure,
-		svc.ListOIDCPrincipals,
-		connect.WithSchema(authServiceMethods.ByName("ListOIDCPrincipals")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceCreateOIDCPrincipalHandler := connect.NewUnaryHandler(
-		AuthServiceCreateOIDCPrincipalProcedure,
-		svc.CreateOIDCPrincipal,
-		connect.WithSchema(authServiceMethods.ByName("CreateOIDCPrincipal")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceDeleteOIDCPrincipalHandler := connect.NewUnaryHandler(
-		AuthServiceDeleteOIDCPrincipalProcedure,
-		svc.DeleteOIDCPrincipal,
-		connect.WithSchema(authServiceMethods.ByName("DeleteOIDCPrincipal")),
-		connect.WithHandlerOptions(opts...),
-	)
-	authServiceSetOIDCPrincipalRoleHandler := connect.NewUnaryHandler(
-		AuthServiceSetOIDCPrincipalRoleProcedure,
-		svc.SetOIDCPrincipalRole,
-		connect.WithSchema(authServiceMethods.ByName("SetOIDCPrincipalRole")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/schema.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AuthServiceLoginProcedure:
-			authServiceLoginHandler.ServeHTTP(w, r)
-		case AuthServiceLogoutProcedure:
-			authServiceLogoutHandler.ServeHTTP(w, r)
-		case AuthServiceGetCurrentUserProcedure:
-			authServiceGetCurrentUserHandler.ServeHTTP(w, r)
-		case AuthServiceChangePasswordProcedure:
-			authServiceChangePasswordHandler.ServeHTTP(w, r)
-		case AuthServiceWebAuthnRegisterBeginProcedure:
-			authServiceWebAuthnRegisterBeginHandler.ServeHTTP(w, r)
-		case AuthServiceWebAuthnRegisterFinishProcedure:
-			authServiceWebAuthnRegisterFinishHandler.ServeHTTP(w, r)
-		case AuthServiceWebAuthnLoginBeginProcedure:
-			authServiceWebAuthnLoginBeginHandler.ServeHTTP(w, r)
-		case AuthServiceWebAuthnLoginFinishProcedure:
-			authServiceWebAuthnLoginFinishHandler.ServeHTTP(w, r)
-		case AuthServiceListOIDCProvidersProcedure:
-			authServiceListOIDCProvidersHandler.ServeHTTP(w, r)
-		case AuthServiceSaveOIDCProviderProcedure:
-			authServiceSaveOIDCProviderHandler.ServeHTTP(w, r)
-		case AuthServiceDeleteOIDCProviderProcedure:
-			authServiceDeleteOIDCProviderHandler.ServeHTTP(w, r)
-		case AuthServiceListOIDCPrincipalsProcedure:
-			authServiceListOIDCPrincipalsHandler.ServeHTTP(w, r)
-		case AuthServiceCreateOIDCPrincipalProcedure:
-			authServiceCreateOIDCPrincipalHandler.ServeHTTP(w, r)
-		case AuthServiceDeleteOIDCPrincipalProcedure:
-			authServiceDeleteOIDCPrincipalHandler.ServeHTTP(w, r)
-		case AuthServiceSetOIDCPrincipalRoleProcedure:
-			authServiceSetOIDCPrincipalRoleHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedAuthServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAuthServiceHandler struct{}
 
-func (UnimplementedAuthServiceHandler) Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.Login is not implemented"))
+func (UnimplementedAuthServiceHandler) Login(context.Context, *v1.LoginRequest) (*v1.LoginResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.Login is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.Logout is not implemented"))
+func (UnimplementedAuthServiceHandler) Logout(context.Context, *v1.LogoutRequest) (*v1.LogoutResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.Logout is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) GetCurrentUser(context.Context, *connect.Request[v1.GetCurrentUserRequest]) (*connect.Response[v1.GetCurrentUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.GetCurrentUser is not implemented"))
+func (UnimplementedAuthServiceHandler) GetCurrentUser(context.Context, *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.GetCurrentUser is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) ChangePassword(context.Context, *connect.Request[v1.ChangePasswordRequest]) (*connect.Response[v1.ChangePasswordResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.ChangePassword is not implemented"))
+func (UnimplementedAuthServiceHandler) ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.ChangePassword is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) WebAuthnRegisterBegin(context.Context, *connect.Request[v1.WebAuthnRegisterBeginRequest]) (*connect.Response[v1.WebAuthnRegisterBeginResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.WebAuthnRegisterBegin is not implemented"))
+func (UnimplementedAuthServiceHandler) WebAuthnRegisterBegin(context.Context, *v1.WebAuthnRegisterBeginRequest) (*v1.WebAuthnRegisterBeginResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.WebAuthnRegisterBegin is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) WebAuthnRegisterFinish(context.Context, *connect.Request[v1.WebAuthnRegisterFinishRequest]) (*connect.Response[v1.WebAuthnRegisterFinishResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.WebAuthnRegisterFinish is not implemented"))
+func (UnimplementedAuthServiceHandler) WebAuthnRegisterFinish(context.Context, *v1.WebAuthnRegisterFinishRequest) (*v1.WebAuthnRegisterFinishResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.WebAuthnRegisterFinish is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) WebAuthnLoginBegin(context.Context, *connect.Request[v1.WebAuthnLoginBeginRequest]) (*connect.Response[v1.WebAuthnLoginBeginResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.WebAuthnLoginBegin is not implemented"))
+func (UnimplementedAuthServiceHandler) WebAuthnLoginBegin(context.Context, *v1.WebAuthnLoginBeginRequest) (*v1.WebAuthnLoginBeginResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.WebAuthnLoginBegin is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) WebAuthnLoginFinish(context.Context, *connect.Request[v1.WebAuthnLoginFinishRequest]) (*connect.Response[v1.WebAuthnLoginFinishResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.WebAuthnLoginFinish is not implemented"))
+func (UnimplementedAuthServiceHandler) WebAuthnLoginFinish(context.Context, *v1.WebAuthnLoginFinishRequest) (*v1.WebAuthnLoginFinishResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.WebAuthnLoginFinish is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) ListOIDCProviders(context.Context, *connect.Request[v1.ListOIDCProvidersRequest]) (*connect.Response[v1.ListOIDCProvidersResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.ListOIDCProviders is not implemented"))
+func (UnimplementedAuthServiceHandler) ListOIDCProviders(context.Context, *v1.ListOIDCProvidersRequest) (*v1.ListOIDCProvidersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.ListOIDCProviders is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) SaveOIDCProvider(context.Context, *connect.Request[v1.SaveOIDCProviderRequest]) (*connect.Response[v1.SaveOIDCProviderResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.SaveOIDCProvider is not implemented"))
+func (UnimplementedAuthServiceHandler) SaveOIDCProvider(context.Context, *v1.SaveOIDCProviderRequest) (*v1.SaveOIDCProviderResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.SaveOIDCProvider is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) DeleteOIDCProvider(context.Context, *connect.Request[v1.DeleteOIDCProviderRequest]) (*connect.Response[v1.DeleteOIDCProviderResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.DeleteOIDCProvider is not implemented"))
+func (UnimplementedAuthServiceHandler) DeleteOIDCProvider(context.Context, *v1.DeleteOIDCProviderRequest) (*v1.DeleteOIDCProviderResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.DeleteOIDCProvider is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) ListOIDCPrincipals(context.Context, *connect.Request[v1.ListOIDCPrincipalsRequest]) (*connect.Response[v1.ListOIDCPrincipalsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.ListOIDCPrincipals is not implemented"))
+func (UnimplementedAuthServiceHandler) ListOIDCPrincipals(context.Context, *v1.ListOIDCPrincipalsRequest) (*v1.ListOIDCPrincipalsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.ListOIDCPrincipals is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) CreateOIDCPrincipal(context.Context, *connect.Request[v1.CreateOIDCPrincipalRequest]) (*connect.Response[v1.CreateOIDCPrincipalResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.CreateOIDCPrincipal is not implemented"))
+func (UnimplementedAuthServiceHandler) CreateOIDCPrincipal(context.Context, *v1.CreateOIDCPrincipalRequest) (*v1.CreateOIDCPrincipalResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.CreateOIDCPrincipal is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) DeleteOIDCPrincipal(context.Context, *connect.Request[v1.DeleteOIDCPrincipalRequest]) (*connect.Response[v1.DeleteOIDCPrincipalResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.DeleteOIDCPrincipal is not implemented"))
+func (UnimplementedAuthServiceHandler) DeleteOIDCPrincipal(context.Context, *v1.DeleteOIDCPrincipalRequest) (*v1.DeleteOIDCPrincipalResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.DeleteOIDCPrincipal is not implemented")
 }
 
-func (UnimplementedAuthServiceHandler) SetOIDCPrincipalRole(context.Context, *connect.Request[v1.SetOIDCPrincipalRoleRequest]) (*connect.Response[v1.SetOIDCPrincipalRoleResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.AuthService.SetOIDCPrincipalRole is not implemented"))
+func (UnimplementedAuthServiceHandler) SetOIDCPrincipalRole(context.Context, *v1.SetOIDCPrincipalRoleRequest) (*v1.SetOIDCPrincipalRoleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.AuthService.SetOIDCPrincipalRole is not implemented")
 }
+
+type authServiceClient struct {
+	client *connect.Client
+}
+
+func (c *authServiceClient) Login(ctx context.Context, req *v1.LoginRequest) (*v1.LoginResponse, error) {
+	var res v1.LoginResponse
+	if err := c.client.CallUnary(ctx, authServiceLoginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) Logout(ctx context.Context, req *v1.LogoutRequest) (*v1.LogoutResponse, error) {
+	var res v1.LogoutResponse
+	if err := c.client.CallUnary(ctx, authServiceLogoutSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) GetCurrentUser(ctx context.Context, req *v1.GetCurrentUserRequest) (*v1.GetCurrentUserResponse, error) {
+	var res v1.GetCurrentUserResponse
+	if err := c.client.CallUnary(ctx, authServiceGetCurrentUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ChangePassword(ctx context.Context, req *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
+	var res v1.ChangePasswordResponse
+	if err := c.client.CallUnary(ctx, authServiceChangePasswordSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) WebAuthnRegisterBegin(ctx context.Context, req *v1.WebAuthnRegisterBeginRequest) (*v1.WebAuthnRegisterBeginResponse, error) {
+	var res v1.WebAuthnRegisterBeginResponse
+	if err := c.client.CallUnary(ctx, authServiceWebAuthnRegisterBeginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) WebAuthnRegisterFinish(ctx context.Context, req *v1.WebAuthnRegisterFinishRequest) (*v1.WebAuthnRegisterFinishResponse, error) {
+	var res v1.WebAuthnRegisterFinishResponse
+	if err := c.client.CallUnary(ctx, authServiceWebAuthnRegisterFinishSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) WebAuthnLoginBegin(ctx context.Context, req *v1.WebAuthnLoginBeginRequest) (*v1.WebAuthnLoginBeginResponse, error) {
+	var res v1.WebAuthnLoginBeginResponse
+	if err := c.client.CallUnary(ctx, authServiceWebAuthnLoginBeginSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) WebAuthnLoginFinish(ctx context.Context, req *v1.WebAuthnLoginFinishRequest) (*v1.WebAuthnLoginFinishResponse, error) {
+	var res v1.WebAuthnLoginFinishResponse
+	if err := c.client.CallUnary(ctx, authServiceWebAuthnLoginFinishSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ListOIDCProviders(ctx context.Context, req *v1.ListOIDCProvidersRequest) (*v1.ListOIDCProvidersResponse, error) {
+	var res v1.ListOIDCProvidersResponse
+	if err := c.client.CallUnary(ctx, authServiceListOIDCProvidersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) SaveOIDCProvider(ctx context.Context, req *v1.SaveOIDCProviderRequest) (*v1.SaveOIDCProviderResponse, error) {
+	var res v1.SaveOIDCProviderResponse
+	if err := c.client.CallUnary(ctx, authServiceSaveOIDCProviderSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) DeleteOIDCProvider(ctx context.Context, req *v1.DeleteOIDCProviderRequest) (*v1.DeleteOIDCProviderResponse, error) {
+	var res v1.DeleteOIDCProviderResponse
+	if err := c.client.CallUnary(ctx, authServiceDeleteOIDCProviderSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ListOIDCPrincipals(ctx context.Context, req *v1.ListOIDCPrincipalsRequest) (*v1.ListOIDCPrincipalsResponse, error) {
+	var res v1.ListOIDCPrincipalsResponse
+	if err := c.client.CallUnary(ctx, authServiceListOIDCPrincipalsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) CreateOIDCPrincipal(ctx context.Context, req *v1.CreateOIDCPrincipalRequest) (*v1.CreateOIDCPrincipalResponse, error) {
+	var res v1.CreateOIDCPrincipalResponse
+	if err := c.client.CallUnary(ctx, authServiceCreateOIDCPrincipalSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) DeleteOIDCPrincipal(ctx context.Context, req *v1.DeleteOIDCPrincipalRequest) (*v1.DeleteOIDCPrincipalResponse, error) {
+	var res v1.DeleteOIDCPrincipalResponse
+	if err := c.client.CallUnary(ctx, authServiceDeleteOIDCPrincipalSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) SetOIDCPrincipalRole(ctx context.Context, req *v1.SetOIDCPrincipalRoleRequest) (*v1.SetOIDCPrincipalRoleResponse, error) {
+	var res v1.SetOIDCPrincipalRoleResponse
+	if err := c.client.CallUnary(ctx, authServiceSetOIDCPrincipalRoleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type authServiceHandler struct{ svc AuthServiceHandler }
+
+func (h authServiceHandler) login(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LoginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Login(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) logout(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.LogoutRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Logout(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) getCurrentUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCurrentUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCurrentUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) changePassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ChangePasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ChangePassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) webAuthnRegisterBegin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WebAuthnRegisterBeginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.WebAuthnRegisterBegin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) webAuthnRegisterFinish(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WebAuthnRegisterFinishRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.WebAuthnRegisterFinish(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) webAuthnLoginBegin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WebAuthnLoginBeginRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.WebAuthnLoginBegin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) webAuthnLoginFinish(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.WebAuthnLoginFinishRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.WebAuthnLoginFinish(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) listOIDCProviders(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListOIDCProvidersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListOIDCProviders(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) saveOIDCProvider(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SaveOIDCProviderRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SaveOIDCProvider(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) deleteOIDCProvider(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteOIDCProviderRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteOIDCProvider(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) listOIDCPrincipals(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListOIDCPrincipalsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListOIDCPrincipals(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) createOIDCPrincipal(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateOIDCPrincipalRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateOIDCPrincipal(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) deleteOIDCPrincipal(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteOIDCPrincipalRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteOIDCPrincipal(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) setOIDCPrincipalRole(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetOIDCPrincipalRoleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetOIDCPrincipalRole(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	userServiceListUsersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("UserService").Methods().ByName("ListUsers"),
+			Procedure:  UserServiceListUsersProcedure,
+		}
+	})
+	userServiceCreateUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("UserService").Methods().ByName("CreateUser"),
+			Procedure:  UserServiceCreateUserProcedure,
+		}
+	})
+	userServiceDeleteUserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("UserService").Methods().ByName("DeleteUser"),
+			Procedure:  UserServiceDeleteUserProcedure,
+		}
+	})
+	userServiceSetUserRoleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_auth_proto.Services().ByName("UserService").Methods().ByName("SetUserRole"),
+			Procedure:  UserServiceSetUserRoleProcedure,
+		}
+	})
+)
 
 // UserServiceClient is a client for the schema.v1.UserService service.
 type UserServiceClient interface {
-	ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
-	CreateUser(context.Context, *connect.Request[v1.CreateUserRequest]) (*connect.Response[v1.CreateUserResponse], error)
-	DeleteUser(context.Context, *connect.Request[v1.DeleteUserRequest]) (*connect.Response[v1.DeleteUserResponse], error)
-	SetUserRole(context.Context, *connect.Request[v1.SetUserRoleRequest]) (*connect.Response[v1.SetUserRoleResponse], error)
+	ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error)
+	CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error)
+	DeleteUser(context.Context, *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error)
+	SetUserRole(context.Context, *v1.SetUserRoleRequest) (*v1.SetUserRoleResponse, error)
 }
 
-// NewUserServiceClient constructs a client for the schema.v1.UserService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewUserServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) UserServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	userServiceMethods := v1.File_schema_v1_auth_proto.Services().ByName("UserService").Methods()
-	return &userServiceClient{
-		listUsers: connect.NewClient[v1.ListUsersRequest, v1.ListUsersResponse](
-			httpClient,
-			baseURL+UserServiceListUsersProcedure,
-			connect.WithSchema(userServiceMethods.ByName("ListUsers")),
-			connect.WithClientOptions(opts...),
-		),
-		createUser: connect.NewClient[v1.CreateUserRequest, v1.CreateUserResponse](
-			httpClient,
-			baseURL+UserServiceCreateUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("CreateUser")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteUser: connect.NewClient[v1.DeleteUserRequest, v1.DeleteUserResponse](
-			httpClient,
-			baseURL+UserServiceDeleteUserProcedure,
-			connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
-			connect.WithClientOptions(opts...),
-		),
-		setUserRole: connect.NewClient[v1.SetUserRoleRequest, v1.SetUserRoleResponse](
-			httpClient,
-			baseURL+UserServiceSetUserRoleProcedure,
-			connect.WithSchema(userServiceMethods.ByName("SetUserRole")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// userServiceClient implements UserServiceClient.
-type userServiceClient struct {
-	listUsers   *connect.Client[v1.ListUsersRequest, v1.ListUsersResponse]
-	createUser  *connect.Client[v1.CreateUserRequest, v1.CreateUserResponse]
-	deleteUser  *connect.Client[v1.DeleteUserRequest, v1.DeleteUserResponse]
-	setUserRole *connect.Client[v1.SetUserRoleRequest, v1.SetUserRoleResponse]
-}
-
-// ListUsers calls schema.v1.UserService.ListUsers.
-func (c *userServiceClient) ListUsers(ctx context.Context, req *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error) {
-	return c.listUsers.CallUnary(ctx, req)
-}
-
-// CreateUser calls schema.v1.UserService.CreateUser.
-func (c *userServiceClient) CreateUser(ctx context.Context, req *connect.Request[v1.CreateUserRequest]) (*connect.Response[v1.CreateUserResponse], error) {
-	return c.createUser.CallUnary(ctx, req)
-}
-
-// DeleteUser calls schema.v1.UserService.DeleteUser.
-func (c *userServiceClient) DeleteUser(ctx context.Context, req *connect.Request[v1.DeleteUserRequest]) (*connect.Response[v1.DeleteUserResponse], error) {
-	return c.deleteUser.CallUnary(ctx, req)
-}
-
-// SetUserRole calls schema.v1.UserService.SetUserRole.
-func (c *userServiceClient) SetUserRole(ctx context.Context, req *connect.Request[v1.SetUserRoleRequest]) (*connect.Response[v1.SetUserRoleResponse], error) {
-	return c.setUserRole.CallUnary(ctx, req)
+// NewUserServiceClient constructs a client for the schema.v1.UserService service. Multiple service
+// clients may share a single connect.Client.
+func NewUserServiceClient(client *connect.Client) UserServiceClient {
+	return &userServiceClient{client: client}
 }
 
 // UserServiceHandler is an implementation of the schema.v1.UserService service.
 type UserServiceHandler interface {
-	ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error)
-	CreateUser(context.Context, *connect.Request[v1.CreateUserRequest]) (*connect.Response[v1.CreateUserResponse], error)
-	DeleteUser(context.Context, *connect.Request[v1.DeleteUserRequest]) (*connect.Response[v1.DeleteUserResponse], error)
-	SetUserRole(context.Context, *connect.Request[v1.SetUserRoleRequest]) (*connect.Response[v1.SetUserRoleResponse], error)
+	ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error)
+	CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error)
+	DeleteUser(context.Context, *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error)
+	SetUserRole(context.Context, *v1.SetUserRoleRequest) (*v1.SetUserRoleResponse, error)
 }
 
-// NewUserServiceHandler builds an HTTP handler from the service implementation. It returns the path
-// on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewUserServiceHandler(svc UserServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	userServiceMethods := v1.File_schema_v1_auth_proto.Services().ByName("UserService").Methods()
-	userServiceListUsersHandler := connect.NewUnaryHandler(
-		UserServiceListUsersProcedure,
-		svc.ListUsers,
-		connect.WithSchema(userServiceMethods.ByName("ListUsers")),
-		connect.WithHandlerOptions(opts...),
+// RegisterUserServiceHandler registers svc as the schema.v1.UserService implementation on server.
+func RegisterUserServiceHandler(server *connect.Server, svc UserServiceHandler) {
+	adapter := userServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: userServiceListUsersSpec(), Handler: adapter.listUsers},
+		connect.Method{Spec: userServiceCreateUserSpec(), Handler: adapter.createUser},
+		connect.Method{Spec: userServiceDeleteUserSpec(), Handler: adapter.deleteUser},
+		connect.Method{Spec: userServiceSetUserRoleSpec(), Handler: adapter.setUserRole},
 	)
-	userServiceCreateUserHandler := connect.NewUnaryHandler(
-		UserServiceCreateUserProcedure,
-		svc.CreateUser,
-		connect.WithSchema(userServiceMethods.ByName("CreateUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceDeleteUserHandler := connect.NewUnaryHandler(
-		UserServiceDeleteUserProcedure,
-		svc.DeleteUser,
-		connect.WithSchema(userServiceMethods.ByName("DeleteUser")),
-		connect.WithHandlerOptions(opts...),
-	)
-	userServiceSetUserRoleHandler := connect.NewUnaryHandler(
-		UserServiceSetUserRoleProcedure,
-		svc.SetUserRole,
-		connect.WithSchema(userServiceMethods.ByName("SetUserRole")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/schema.v1.UserService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case UserServiceListUsersProcedure:
-			userServiceListUsersHandler.ServeHTTP(w, r)
-		case UserServiceCreateUserProcedure:
-			userServiceCreateUserHandler.ServeHTTP(w, r)
-		case UserServiceDeleteUserProcedure:
-			userServiceDeleteUserHandler.ServeHTTP(w, r)
-		case UserServiceSetUserRoleProcedure:
-			userServiceSetUserRoleHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedUserServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedUserServiceHandler struct{}
 
-func (UnimplementedUserServiceHandler) ListUsers(context.Context, *connect.Request[v1.ListUsersRequest]) (*connect.Response[v1.ListUsersResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.UserService.ListUsers is not implemented"))
+func (UnimplementedUserServiceHandler) ListUsers(context.Context, *v1.ListUsersRequest) (*v1.ListUsersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.UserService.ListUsers is not implemented")
 }
 
-func (UnimplementedUserServiceHandler) CreateUser(context.Context, *connect.Request[v1.CreateUserRequest]) (*connect.Response[v1.CreateUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.UserService.CreateUser is not implemented"))
+func (UnimplementedUserServiceHandler) CreateUser(context.Context, *v1.CreateUserRequest) (*v1.CreateUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.UserService.CreateUser is not implemented")
 }
 
-func (UnimplementedUserServiceHandler) DeleteUser(context.Context, *connect.Request[v1.DeleteUserRequest]) (*connect.Response[v1.DeleteUserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.UserService.DeleteUser is not implemented"))
+func (UnimplementedUserServiceHandler) DeleteUser(context.Context, *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.UserService.DeleteUser is not implemented")
 }
 
-func (UnimplementedUserServiceHandler) SetUserRole(context.Context, *connect.Request[v1.SetUserRoleRequest]) (*connect.Response[v1.SetUserRoleResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.UserService.SetUserRole is not implemented"))
+func (UnimplementedUserServiceHandler) SetUserRole(context.Context, *v1.SetUserRoleRequest) (*v1.SetUserRoleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.UserService.SetUserRole is not implemented")
+}
+
+type userServiceClient struct {
+	client *connect.Client
+}
+
+func (c *userServiceClient) ListUsers(ctx context.Context, req *v1.ListUsersRequest) (*v1.ListUsersResponse, error) {
+	var res v1.ListUsersResponse
+	if err := c.client.CallUnary(ctx, userServiceListUsersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.CreateUserResponse, error) {
+	var res v1.CreateUserResponse
+	if err := c.client.CallUnary(ctx, userServiceCreateUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) DeleteUser(ctx context.Context, req *v1.DeleteUserRequest) (*v1.DeleteUserResponse, error) {
+	var res v1.DeleteUserResponse
+	if err := c.client.CallUnary(ctx, userServiceDeleteUserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *userServiceClient) SetUserRole(ctx context.Context, req *v1.SetUserRoleRequest) (*v1.SetUserRoleResponse, error) {
+	var res v1.SetUserRoleResponse
+	if err := c.client.CallUnary(ctx, userServiceSetUserRoleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type userServiceHandler struct{ svc UserServiceHandler }
+
+func (h userServiceHandler) listUsers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListUsersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListUsers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) createUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) deleteUser(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteUserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteUser(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h userServiceHandler) setUserRole(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetUserRoleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetUserRole(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

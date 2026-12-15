@@ -5,846 +5,1035 @@
 package schemav1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
-	http "net/http"
 	v1 "src.kyanite.computer/schema/gen/go/schema/v1"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SwitchServiceName is the fully-qualified name of the SwitchService service.
 	SwitchServiceName = "schema.v1.SwitchService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SwitchServiceGetSwitchProcedure is the fully-qualified name of the SwitchService's GetSwitch RPC.
+	// SwitchServiceGetSwitchProcedure is the procedure name of the SwitchService's GetSwitch RPC.
 	SwitchServiceGetSwitchProcedure = "/schema.v1.SwitchService/GetSwitch"
-	// SwitchServiceSetPortAdminProcedure is the fully-qualified name of the SwitchService's
-	// SetPortAdmin RPC.
+	// SwitchServiceSetPortAdminProcedure is the procedure name of the SwitchService's SetPortAdmin RPC.
 	SwitchServiceSetPortAdminProcedure = "/schema.v1.SwitchService/SetPortAdmin"
-	// SwitchServiceSetPortConfigProcedure is the fully-qualified name of the SwitchService's
-	// SetPortConfig RPC.
+	// SwitchServiceSetPortConfigProcedure is the procedure name of the SwitchService's SetPortConfig
+	// RPC.
 	SwitchServiceSetPortConfigProcedure = "/schema.v1.SwitchService/SetPortConfig"
-	// SwitchServiceSetVlanProcedure is the fully-qualified name of the SwitchService's SetVlan RPC.
+	// SwitchServiceSetVlanProcedure is the procedure name of the SwitchService's SetVlan RPC.
 	SwitchServiceSetVlanProcedure = "/schema.v1.SwitchService/SetVlan"
-	// SwitchServiceDeleteVlanProcedure is the fully-qualified name of the SwitchService's DeleteVlan
-	// RPC.
+	// SwitchServiceDeleteVlanProcedure is the procedure name of the SwitchService's DeleteVlan RPC.
 	SwitchServiceDeleteVlanProcedure = "/schema.v1.SwitchService/DeleteVlan"
-	// SwitchServiceSetRstpProcedure is the fully-qualified name of the SwitchService's SetRstp RPC.
+	// SwitchServiceSetRstpProcedure is the procedure name of the SwitchService's SetRstp RPC.
 	SwitchServiceSetRstpProcedure = "/schema.v1.SwitchService/SetRstp"
-	// SwitchServiceSetRstpPortProcedure is the fully-qualified name of the SwitchService's SetRstpPort
-	// RPC.
+	// SwitchServiceSetRstpPortProcedure is the procedure name of the SwitchService's SetRstpPort RPC.
 	SwitchServiceSetRstpPortProcedure = "/schema.v1.SwitchService/SetRstpPort"
-	// SwitchServiceSetLagProcedure is the fully-qualified name of the SwitchService's SetLag RPC.
+	// SwitchServiceSetLagProcedure is the procedure name of the SwitchService's SetLag RPC.
 	SwitchServiceSetLagProcedure = "/schema.v1.SwitchService/SetLag"
-	// SwitchServiceDeleteLagProcedure is the fully-qualified name of the SwitchService's DeleteLag RPC.
+	// SwitchServiceDeleteLagProcedure is the procedure name of the SwitchService's DeleteLag RPC.
 	SwitchServiceDeleteLagProcedure = "/schema.v1.SwitchService/DeleteLag"
-	// SwitchServiceSetIgmpProcedure is the fully-qualified name of the SwitchService's SetIgmp RPC.
+	// SwitchServiceSetIgmpProcedure is the procedure name of the SwitchService's SetIgmp RPC.
 	SwitchServiceSetIgmpProcedure = "/schema.v1.SwitchService/SetIgmp"
-	// SwitchServiceSetStormControlProcedure is the fully-qualified name of the SwitchService's
+	// SwitchServiceSetStormControlProcedure is the procedure name of the SwitchService's
 	// SetStormControl RPC.
 	SwitchServiceSetStormControlProcedure = "/schema.v1.SwitchService/SetStormControl"
-	// SwitchServiceSetQosProcedure is the fully-qualified name of the SwitchService's SetQos RPC.
+	// SwitchServiceSetQosProcedure is the procedure name of the SwitchService's SetQos RPC.
 	SwitchServiceSetQosProcedure = "/schema.v1.SwitchService/SetQos"
-	// SwitchServiceSetQosPortProcedure is the fully-qualified name of the SwitchService's SetQosPort
-	// RPC.
+	// SwitchServiceSetQosPortProcedure is the procedure name of the SwitchService's SetQosPort RPC.
 	SwitchServiceSetQosPortProcedure = "/schema.v1.SwitchService/SetQosPort"
-	// SwitchServiceSetMirrorProcedure is the fully-qualified name of the SwitchService's SetMirror RPC.
+	// SwitchServiceSetMirrorProcedure is the procedure name of the SwitchService's SetMirror RPC.
 	SwitchServiceSetMirrorProcedure = "/schema.v1.SwitchService/SetMirror"
-	// SwitchServiceDeleteMirrorProcedure is the fully-qualified name of the SwitchService's
-	// DeleteMirror RPC.
+	// SwitchServiceDeleteMirrorProcedure is the procedure name of the SwitchService's DeleteMirror RPC.
 	SwitchServiceDeleteMirrorProcedure = "/schema.v1.SwitchService/DeleteMirror"
-	// SwitchServiceSetAclProcedure is the fully-qualified name of the SwitchService's SetAcl RPC.
+	// SwitchServiceSetAclProcedure is the procedure name of the SwitchService's SetAcl RPC.
 	SwitchServiceSetAclProcedure = "/schema.v1.SwitchService/SetAcl"
-	// SwitchServiceDeleteAclProcedure is the fully-qualified name of the SwitchService's DeleteAcl RPC.
+	// SwitchServiceDeleteAclProcedure is the procedure name of the SwitchService's DeleteAcl RPC.
 	SwitchServiceDeleteAclProcedure = "/schema.v1.SwitchService/DeleteAcl"
-	// SwitchServiceReorderAclProcedure is the fully-qualified name of the SwitchService's ReorderAcl
-	// RPC.
+	// SwitchServiceReorderAclProcedure is the procedure name of the SwitchService's ReorderAcl RPC.
 	SwitchServiceReorderAclProcedure = "/schema.v1.SwitchService/ReorderAcl"
-	// SwitchServiceSetErpsProcedure is the fully-qualified name of the SwitchService's SetErps RPC.
+	// SwitchServiceSetErpsProcedure is the procedure name of the SwitchService's SetErps RPC.
 	SwitchServiceSetErpsProcedure = "/schema.v1.SwitchService/SetErps"
-	// SwitchServiceDeleteErpsProcedure is the fully-qualified name of the SwitchService's DeleteErps
-	// RPC.
+	// SwitchServiceDeleteErpsProcedure is the procedure name of the SwitchService's DeleteErps RPC.
 	SwitchServiceDeleteErpsProcedure = "/schema.v1.SwitchService/DeleteErps"
-	// SwitchServiceSetDot1XProcedure is the fully-qualified name of the SwitchService's SetDot1x RPC.
+	// SwitchServiceSetDot1XProcedure is the procedure name of the SwitchService's SetDot1x RPC.
 	SwitchServiceSetDot1XProcedure = "/schema.v1.SwitchService/SetDot1x"
-	// SwitchServiceSetDot1XPortProcedure is the fully-qualified name of the SwitchService's
-	// SetDot1xPort RPC.
+	// SwitchServiceSetDot1XPortProcedure is the procedure name of the SwitchService's SetDot1xPort RPC.
 	SwitchServiceSetDot1XPortProcedure = "/schema.v1.SwitchService/SetDot1xPort"
-	// SwitchServiceSetSnmpProcedure is the fully-qualified name of the SwitchService's SetSnmp RPC.
+	// SwitchServiceSetSnmpProcedure is the procedure name of the SwitchService's SetSnmp RPC.
 	SwitchServiceSetSnmpProcedure = "/schema.v1.SwitchService/SetSnmp"
-	// SwitchServiceSetSnmpCommunityProcedure is the fully-qualified name of the SwitchService's
+	// SwitchServiceSetSnmpCommunityProcedure is the procedure name of the SwitchService's
 	// SetSnmpCommunity RPC.
 	SwitchServiceSetSnmpCommunityProcedure = "/schema.v1.SwitchService/SetSnmpCommunity"
-	// SwitchServiceDeleteSnmpCommunityProcedure is the fully-qualified name of the SwitchService's
+	// SwitchServiceDeleteSnmpCommunityProcedure is the procedure name of the SwitchService's
 	// DeleteSnmpCommunity RPC.
 	SwitchServiceDeleteSnmpCommunityProcedure = "/schema.v1.SwitchService/DeleteSnmpCommunity"
-	// SwitchServiceSetSnmpV3UserProcedure is the fully-qualified name of the SwitchService's
-	// SetSnmpV3User RPC.
+	// SwitchServiceSetSnmpV3UserProcedure is the procedure name of the SwitchService's SetSnmpV3User
+	// RPC.
 	SwitchServiceSetSnmpV3UserProcedure = "/schema.v1.SwitchService/SetSnmpV3User"
-	// SwitchServiceDeleteSnmpV3UserProcedure is the fully-qualified name of the SwitchService's
+	// SwitchServiceDeleteSnmpV3UserProcedure is the procedure name of the SwitchService's
 	// DeleteSnmpV3User RPC.
 	SwitchServiceDeleteSnmpV3UserProcedure = "/schema.v1.SwitchService/DeleteSnmpV3User"
 )
 
+var (
+	switchServiceGetSwitchSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("GetSwitch"),
+			Procedure:  SwitchServiceGetSwitchProcedure,
+		}
+	})
+	switchServiceSetPortAdminSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetPortAdmin"),
+			Procedure:  SwitchServiceSetPortAdminProcedure,
+		}
+	})
+	switchServiceSetPortConfigSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetPortConfig"),
+			Procedure:  SwitchServiceSetPortConfigProcedure,
+		}
+	})
+	switchServiceSetVlanSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetVlan"),
+			Procedure:  SwitchServiceSetVlanProcedure,
+		}
+	})
+	switchServiceDeleteVlanSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteVlan"),
+			Procedure:  SwitchServiceDeleteVlanProcedure,
+		}
+	})
+	switchServiceSetRstpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetRstp"),
+			Procedure:  SwitchServiceSetRstpProcedure,
+		}
+	})
+	switchServiceSetRstpPortSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetRstpPort"),
+			Procedure:  SwitchServiceSetRstpPortProcedure,
+		}
+	})
+	switchServiceSetLagSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetLag"),
+			Procedure:  SwitchServiceSetLagProcedure,
+		}
+	})
+	switchServiceDeleteLagSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteLag"),
+			Procedure:  SwitchServiceDeleteLagProcedure,
+		}
+	})
+	switchServiceSetIgmpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetIgmp"),
+			Procedure:  SwitchServiceSetIgmpProcedure,
+		}
+	})
+	switchServiceSetStormControlSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetStormControl"),
+			Procedure:  SwitchServiceSetStormControlProcedure,
+		}
+	})
+	switchServiceSetQosSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetQos"),
+			Procedure:  SwitchServiceSetQosProcedure,
+		}
+	})
+	switchServiceSetQosPortSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetQosPort"),
+			Procedure:  SwitchServiceSetQosPortProcedure,
+		}
+	})
+	switchServiceSetMirrorSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetMirror"),
+			Procedure:  SwitchServiceSetMirrorProcedure,
+		}
+	})
+	switchServiceDeleteMirrorSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteMirror"),
+			Procedure:  SwitchServiceDeleteMirrorProcedure,
+		}
+	})
+	switchServiceSetAclSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetAcl"),
+			Procedure:  SwitchServiceSetAclProcedure,
+		}
+	})
+	switchServiceDeleteAclSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteAcl"),
+			Procedure:  SwitchServiceDeleteAclProcedure,
+		}
+	})
+	switchServiceReorderAclSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("ReorderAcl"),
+			Procedure:  SwitchServiceReorderAclProcedure,
+		}
+	})
+	switchServiceSetErpsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetErps"),
+			Procedure:  SwitchServiceSetErpsProcedure,
+		}
+	})
+	switchServiceDeleteErpsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteErps"),
+			Procedure:  SwitchServiceDeleteErpsProcedure,
+		}
+	})
+	switchServiceSetDot1XSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetDot1x"),
+			Procedure:  SwitchServiceSetDot1XProcedure,
+		}
+	})
+	switchServiceSetDot1XPortSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetDot1xPort"),
+			Procedure:  SwitchServiceSetDot1XPortProcedure,
+		}
+	})
+	switchServiceSetSnmpSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetSnmp"),
+			Procedure:  SwitchServiceSetSnmpProcedure,
+		}
+	})
+	switchServiceSetSnmpCommunitySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetSnmpCommunity"),
+			Procedure:  SwitchServiceSetSnmpCommunityProcedure,
+		}
+	})
+	switchServiceDeleteSnmpCommunitySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteSnmpCommunity"),
+			Procedure:  SwitchServiceDeleteSnmpCommunityProcedure,
+		}
+	})
+	switchServiceSetSnmpV3UserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("SetSnmpV3User"),
+			Procedure:  SwitchServiceSetSnmpV3UserProcedure,
+		}
+	})
+	switchServiceDeleteSnmpV3UserSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods().ByName("DeleteSnmpV3User"),
+			Procedure:  SwitchServiceDeleteSnmpV3UserProcedure,
+		}
+	})
+)
+
 // SwitchServiceClient is a client for the schema.v1.SwitchService service.
 type SwitchServiceClient interface {
-	GetSwitch(context.Context, *connect.Request[v1.GetSwitchRequest]) (*connect.Response[v1.GetSwitchResponse], error)
-	SetPortAdmin(context.Context, *connect.Request[v1.SetPortAdminRequest]) (*connect.Response[v1.SetPortAdminResponse], error)
-	SetPortConfig(context.Context, *connect.Request[v1.SetPortConfigRequest]) (*connect.Response[v1.SetPortConfigResponse], error)
-	SetVlan(context.Context, *connect.Request[v1.SetVlanRequest]) (*connect.Response[v1.SetVlanResponse], error)
-	DeleteVlan(context.Context, *connect.Request[v1.DeleteVlanRequest]) (*connect.Response[v1.DeleteVlanResponse], error)
-	SetRstp(context.Context, *connect.Request[v1.SetRstpRequest]) (*connect.Response[v1.SetRstpResponse], error)
-	SetRstpPort(context.Context, *connect.Request[v1.SetRstpPortRequest]) (*connect.Response[v1.SetRstpPortResponse], error)
-	SetLag(context.Context, *connect.Request[v1.SetLagRequest]) (*connect.Response[v1.SetLagResponse], error)
-	DeleteLag(context.Context, *connect.Request[v1.DeleteLagRequest]) (*connect.Response[v1.DeleteLagResponse], error)
-	SetIgmp(context.Context, *connect.Request[v1.SetIgmpRequest]) (*connect.Response[v1.SetIgmpResponse], error)
-	SetStormControl(context.Context, *connect.Request[v1.SetStormControlRequest]) (*connect.Response[v1.SetStormControlResponse], error)
-	SetQos(context.Context, *connect.Request[v1.SetQosRequest]) (*connect.Response[v1.SetQosResponse], error)
-	SetQosPort(context.Context, *connect.Request[v1.SetQosPortRequest]) (*connect.Response[v1.SetQosPortResponse], error)
-	SetMirror(context.Context, *connect.Request[v1.SetMirrorRequest]) (*connect.Response[v1.SetMirrorResponse], error)
-	DeleteMirror(context.Context, *connect.Request[v1.DeleteMirrorRequest]) (*connect.Response[v1.DeleteMirrorResponse], error)
-	SetAcl(context.Context, *connect.Request[v1.SetAclRequest]) (*connect.Response[v1.SetAclResponse], error)
-	DeleteAcl(context.Context, *connect.Request[v1.DeleteAclRequest]) (*connect.Response[v1.DeleteAclResponse], error)
-	ReorderAcl(context.Context, *connect.Request[v1.ReorderAclRequest]) (*connect.Response[v1.ReorderAclResponse], error)
-	SetErps(context.Context, *connect.Request[v1.SetErpsRequest]) (*connect.Response[v1.SetErpsResponse], error)
-	DeleteErps(context.Context, *connect.Request[v1.DeleteErpsRequest]) (*connect.Response[v1.DeleteErpsResponse], error)
-	SetDot1X(context.Context, *connect.Request[v1.SetDot1XRequest]) (*connect.Response[v1.SetDot1XResponse], error)
-	SetDot1XPort(context.Context, *connect.Request[v1.SetDot1XPortRequest]) (*connect.Response[v1.SetDot1XPortResponse], error)
-	SetSnmp(context.Context, *connect.Request[v1.SetSnmpRequest]) (*connect.Response[v1.SetSnmpResponse], error)
-	SetSnmpCommunity(context.Context, *connect.Request[v1.SetSnmpCommunityRequest]) (*connect.Response[v1.SetSnmpCommunityResponse], error)
-	DeleteSnmpCommunity(context.Context, *connect.Request[v1.DeleteSnmpCommunityRequest]) (*connect.Response[v1.DeleteSnmpCommunityResponse], error)
-	SetSnmpV3User(context.Context, *connect.Request[v1.SetSnmpV3UserRequest]) (*connect.Response[v1.SetSnmpV3UserResponse], error)
-	DeleteSnmpV3User(context.Context, *connect.Request[v1.DeleteSnmpV3UserRequest]) (*connect.Response[v1.DeleteSnmpV3UserResponse], error)
+	GetSwitch(context.Context, *v1.GetSwitchRequest) (*v1.GetSwitchResponse, error)
+	SetPortAdmin(context.Context, *v1.SetPortAdminRequest) (*v1.SetPortAdminResponse, error)
+	SetPortConfig(context.Context, *v1.SetPortConfigRequest) (*v1.SetPortConfigResponse, error)
+	SetVlan(context.Context, *v1.SetVlanRequest) (*v1.SetVlanResponse, error)
+	DeleteVlan(context.Context, *v1.DeleteVlanRequest) (*v1.DeleteVlanResponse, error)
+	SetRstp(context.Context, *v1.SetRstpRequest) (*v1.SetRstpResponse, error)
+	SetRstpPort(context.Context, *v1.SetRstpPortRequest) (*v1.SetRstpPortResponse, error)
+	SetLag(context.Context, *v1.SetLagRequest) (*v1.SetLagResponse, error)
+	DeleteLag(context.Context, *v1.DeleteLagRequest) (*v1.DeleteLagResponse, error)
+	SetIgmp(context.Context, *v1.SetIgmpRequest) (*v1.SetIgmpResponse, error)
+	SetStormControl(context.Context, *v1.SetStormControlRequest) (*v1.SetStormControlResponse, error)
+	SetQos(context.Context, *v1.SetQosRequest) (*v1.SetQosResponse, error)
+	SetQosPort(context.Context, *v1.SetQosPortRequest) (*v1.SetQosPortResponse, error)
+	SetMirror(context.Context, *v1.SetMirrorRequest) (*v1.SetMirrorResponse, error)
+	DeleteMirror(context.Context, *v1.DeleteMirrorRequest) (*v1.DeleteMirrorResponse, error)
+	SetAcl(context.Context, *v1.SetAclRequest) (*v1.SetAclResponse, error)
+	DeleteAcl(context.Context, *v1.DeleteAclRequest) (*v1.DeleteAclResponse, error)
+	ReorderAcl(context.Context, *v1.ReorderAclRequest) (*v1.ReorderAclResponse, error)
+	SetErps(context.Context, *v1.SetErpsRequest) (*v1.SetErpsResponse, error)
+	DeleteErps(context.Context, *v1.DeleteErpsRequest) (*v1.DeleteErpsResponse, error)
+	SetDot1X(context.Context, *v1.SetDot1XRequest) (*v1.SetDot1XResponse, error)
+	SetDot1XPort(context.Context, *v1.SetDot1XPortRequest) (*v1.SetDot1XPortResponse, error)
+	SetSnmp(context.Context, *v1.SetSnmpRequest) (*v1.SetSnmpResponse, error)
+	SetSnmpCommunity(context.Context, *v1.SetSnmpCommunityRequest) (*v1.SetSnmpCommunityResponse, error)
+	DeleteSnmpCommunity(context.Context, *v1.DeleteSnmpCommunityRequest) (*v1.DeleteSnmpCommunityResponse, error)
+	SetSnmpV3User(context.Context, *v1.SetSnmpV3UserRequest) (*v1.SetSnmpV3UserResponse, error)
+	DeleteSnmpV3User(context.Context, *v1.DeleteSnmpV3UserRequest) (*v1.DeleteSnmpV3UserResponse, error)
 }
 
-// NewSwitchServiceClient constructs a client for the schema.v1.SwitchService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSwitchServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SwitchServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	switchServiceMethods := v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods()
-	return &switchServiceClient{
-		getSwitch: connect.NewClient[v1.GetSwitchRequest, v1.GetSwitchResponse](
-			httpClient,
-			baseURL+SwitchServiceGetSwitchProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("GetSwitch")),
-			connect.WithClientOptions(opts...),
-		),
-		setPortAdmin: connect.NewClient[v1.SetPortAdminRequest, v1.SetPortAdminResponse](
-			httpClient,
-			baseURL+SwitchServiceSetPortAdminProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetPortAdmin")),
-			connect.WithClientOptions(opts...),
-		),
-		setPortConfig: connect.NewClient[v1.SetPortConfigRequest, v1.SetPortConfigResponse](
-			httpClient,
-			baseURL+SwitchServiceSetPortConfigProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetPortConfig")),
-			connect.WithClientOptions(opts...),
-		),
-		setVlan: connect.NewClient[v1.SetVlanRequest, v1.SetVlanResponse](
-			httpClient,
-			baseURL+SwitchServiceSetVlanProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetVlan")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteVlan: connect.NewClient[v1.DeleteVlanRequest, v1.DeleteVlanResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteVlanProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteVlan")),
-			connect.WithClientOptions(opts...),
-		),
-		setRstp: connect.NewClient[v1.SetRstpRequest, v1.SetRstpResponse](
-			httpClient,
-			baseURL+SwitchServiceSetRstpProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetRstp")),
-			connect.WithClientOptions(opts...),
-		),
-		setRstpPort: connect.NewClient[v1.SetRstpPortRequest, v1.SetRstpPortResponse](
-			httpClient,
-			baseURL+SwitchServiceSetRstpPortProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetRstpPort")),
-			connect.WithClientOptions(opts...),
-		),
-		setLag: connect.NewClient[v1.SetLagRequest, v1.SetLagResponse](
-			httpClient,
-			baseURL+SwitchServiceSetLagProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetLag")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteLag: connect.NewClient[v1.DeleteLagRequest, v1.DeleteLagResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteLagProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteLag")),
-			connect.WithClientOptions(opts...),
-		),
-		setIgmp: connect.NewClient[v1.SetIgmpRequest, v1.SetIgmpResponse](
-			httpClient,
-			baseURL+SwitchServiceSetIgmpProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetIgmp")),
-			connect.WithClientOptions(opts...),
-		),
-		setStormControl: connect.NewClient[v1.SetStormControlRequest, v1.SetStormControlResponse](
-			httpClient,
-			baseURL+SwitchServiceSetStormControlProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetStormControl")),
-			connect.WithClientOptions(opts...),
-		),
-		setQos: connect.NewClient[v1.SetQosRequest, v1.SetQosResponse](
-			httpClient,
-			baseURL+SwitchServiceSetQosProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetQos")),
-			connect.WithClientOptions(opts...),
-		),
-		setQosPort: connect.NewClient[v1.SetQosPortRequest, v1.SetQosPortResponse](
-			httpClient,
-			baseURL+SwitchServiceSetQosPortProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetQosPort")),
-			connect.WithClientOptions(opts...),
-		),
-		setMirror: connect.NewClient[v1.SetMirrorRequest, v1.SetMirrorResponse](
-			httpClient,
-			baseURL+SwitchServiceSetMirrorProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetMirror")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteMirror: connect.NewClient[v1.DeleteMirrorRequest, v1.DeleteMirrorResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteMirrorProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteMirror")),
-			connect.WithClientOptions(opts...),
-		),
-		setAcl: connect.NewClient[v1.SetAclRequest, v1.SetAclResponse](
-			httpClient,
-			baseURL+SwitchServiceSetAclProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetAcl")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteAcl: connect.NewClient[v1.DeleteAclRequest, v1.DeleteAclResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteAclProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteAcl")),
-			connect.WithClientOptions(opts...),
-		),
-		reorderAcl: connect.NewClient[v1.ReorderAclRequest, v1.ReorderAclResponse](
-			httpClient,
-			baseURL+SwitchServiceReorderAclProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("ReorderAcl")),
-			connect.WithClientOptions(opts...),
-		),
-		setErps: connect.NewClient[v1.SetErpsRequest, v1.SetErpsResponse](
-			httpClient,
-			baseURL+SwitchServiceSetErpsProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetErps")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteErps: connect.NewClient[v1.DeleteErpsRequest, v1.DeleteErpsResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteErpsProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteErps")),
-			connect.WithClientOptions(opts...),
-		),
-		setDot1X: connect.NewClient[v1.SetDot1XRequest, v1.SetDot1XResponse](
-			httpClient,
-			baseURL+SwitchServiceSetDot1XProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetDot1x")),
-			connect.WithClientOptions(opts...),
-		),
-		setDot1XPort: connect.NewClient[v1.SetDot1XPortRequest, v1.SetDot1XPortResponse](
-			httpClient,
-			baseURL+SwitchServiceSetDot1XPortProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetDot1xPort")),
-			connect.WithClientOptions(opts...),
-		),
-		setSnmp: connect.NewClient[v1.SetSnmpRequest, v1.SetSnmpResponse](
-			httpClient,
-			baseURL+SwitchServiceSetSnmpProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetSnmp")),
-			connect.WithClientOptions(opts...),
-		),
-		setSnmpCommunity: connect.NewClient[v1.SetSnmpCommunityRequest, v1.SetSnmpCommunityResponse](
-			httpClient,
-			baseURL+SwitchServiceSetSnmpCommunityProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetSnmpCommunity")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteSnmpCommunity: connect.NewClient[v1.DeleteSnmpCommunityRequest, v1.DeleteSnmpCommunityResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteSnmpCommunityProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteSnmpCommunity")),
-			connect.WithClientOptions(opts...),
-		),
-		setSnmpV3User: connect.NewClient[v1.SetSnmpV3UserRequest, v1.SetSnmpV3UserResponse](
-			httpClient,
-			baseURL+SwitchServiceSetSnmpV3UserProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("SetSnmpV3User")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteSnmpV3User: connect.NewClient[v1.DeleteSnmpV3UserRequest, v1.DeleteSnmpV3UserResponse](
-			httpClient,
-			baseURL+SwitchServiceDeleteSnmpV3UserProcedure,
-			connect.WithSchema(switchServiceMethods.ByName("DeleteSnmpV3User")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// switchServiceClient implements SwitchServiceClient.
-type switchServiceClient struct {
-	getSwitch           *connect.Client[v1.GetSwitchRequest, v1.GetSwitchResponse]
-	setPortAdmin        *connect.Client[v1.SetPortAdminRequest, v1.SetPortAdminResponse]
-	setPortConfig       *connect.Client[v1.SetPortConfigRequest, v1.SetPortConfigResponse]
-	setVlan             *connect.Client[v1.SetVlanRequest, v1.SetVlanResponse]
-	deleteVlan          *connect.Client[v1.DeleteVlanRequest, v1.DeleteVlanResponse]
-	setRstp             *connect.Client[v1.SetRstpRequest, v1.SetRstpResponse]
-	setRstpPort         *connect.Client[v1.SetRstpPortRequest, v1.SetRstpPortResponse]
-	setLag              *connect.Client[v1.SetLagRequest, v1.SetLagResponse]
-	deleteLag           *connect.Client[v1.DeleteLagRequest, v1.DeleteLagResponse]
-	setIgmp             *connect.Client[v1.SetIgmpRequest, v1.SetIgmpResponse]
-	setStormControl     *connect.Client[v1.SetStormControlRequest, v1.SetStormControlResponse]
-	setQos              *connect.Client[v1.SetQosRequest, v1.SetQosResponse]
-	setQosPort          *connect.Client[v1.SetQosPortRequest, v1.SetQosPortResponse]
-	setMirror           *connect.Client[v1.SetMirrorRequest, v1.SetMirrorResponse]
-	deleteMirror        *connect.Client[v1.DeleteMirrorRequest, v1.DeleteMirrorResponse]
-	setAcl              *connect.Client[v1.SetAclRequest, v1.SetAclResponse]
-	deleteAcl           *connect.Client[v1.DeleteAclRequest, v1.DeleteAclResponse]
-	reorderAcl          *connect.Client[v1.ReorderAclRequest, v1.ReorderAclResponse]
-	setErps             *connect.Client[v1.SetErpsRequest, v1.SetErpsResponse]
-	deleteErps          *connect.Client[v1.DeleteErpsRequest, v1.DeleteErpsResponse]
-	setDot1X            *connect.Client[v1.SetDot1XRequest, v1.SetDot1XResponse]
-	setDot1XPort        *connect.Client[v1.SetDot1XPortRequest, v1.SetDot1XPortResponse]
-	setSnmp             *connect.Client[v1.SetSnmpRequest, v1.SetSnmpResponse]
-	setSnmpCommunity    *connect.Client[v1.SetSnmpCommunityRequest, v1.SetSnmpCommunityResponse]
-	deleteSnmpCommunity *connect.Client[v1.DeleteSnmpCommunityRequest, v1.DeleteSnmpCommunityResponse]
-	setSnmpV3User       *connect.Client[v1.SetSnmpV3UserRequest, v1.SetSnmpV3UserResponse]
-	deleteSnmpV3User    *connect.Client[v1.DeleteSnmpV3UserRequest, v1.DeleteSnmpV3UserResponse]
-}
-
-// GetSwitch calls schema.v1.SwitchService.GetSwitch.
-func (c *switchServiceClient) GetSwitch(ctx context.Context, req *connect.Request[v1.GetSwitchRequest]) (*connect.Response[v1.GetSwitchResponse], error) {
-	return c.getSwitch.CallUnary(ctx, req)
-}
-
-// SetPortAdmin calls schema.v1.SwitchService.SetPortAdmin.
-func (c *switchServiceClient) SetPortAdmin(ctx context.Context, req *connect.Request[v1.SetPortAdminRequest]) (*connect.Response[v1.SetPortAdminResponse], error) {
-	return c.setPortAdmin.CallUnary(ctx, req)
-}
-
-// SetPortConfig calls schema.v1.SwitchService.SetPortConfig.
-func (c *switchServiceClient) SetPortConfig(ctx context.Context, req *connect.Request[v1.SetPortConfigRequest]) (*connect.Response[v1.SetPortConfigResponse], error) {
-	return c.setPortConfig.CallUnary(ctx, req)
-}
-
-// SetVlan calls schema.v1.SwitchService.SetVlan.
-func (c *switchServiceClient) SetVlan(ctx context.Context, req *connect.Request[v1.SetVlanRequest]) (*connect.Response[v1.SetVlanResponse], error) {
-	return c.setVlan.CallUnary(ctx, req)
-}
-
-// DeleteVlan calls schema.v1.SwitchService.DeleteVlan.
-func (c *switchServiceClient) DeleteVlan(ctx context.Context, req *connect.Request[v1.DeleteVlanRequest]) (*connect.Response[v1.DeleteVlanResponse], error) {
-	return c.deleteVlan.CallUnary(ctx, req)
-}
-
-// SetRstp calls schema.v1.SwitchService.SetRstp.
-func (c *switchServiceClient) SetRstp(ctx context.Context, req *connect.Request[v1.SetRstpRequest]) (*connect.Response[v1.SetRstpResponse], error) {
-	return c.setRstp.CallUnary(ctx, req)
-}
-
-// SetRstpPort calls schema.v1.SwitchService.SetRstpPort.
-func (c *switchServiceClient) SetRstpPort(ctx context.Context, req *connect.Request[v1.SetRstpPortRequest]) (*connect.Response[v1.SetRstpPortResponse], error) {
-	return c.setRstpPort.CallUnary(ctx, req)
-}
-
-// SetLag calls schema.v1.SwitchService.SetLag.
-func (c *switchServiceClient) SetLag(ctx context.Context, req *connect.Request[v1.SetLagRequest]) (*connect.Response[v1.SetLagResponse], error) {
-	return c.setLag.CallUnary(ctx, req)
-}
-
-// DeleteLag calls schema.v1.SwitchService.DeleteLag.
-func (c *switchServiceClient) DeleteLag(ctx context.Context, req *connect.Request[v1.DeleteLagRequest]) (*connect.Response[v1.DeleteLagResponse], error) {
-	return c.deleteLag.CallUnary(ctx, req)
-}
-
-// SetIgmp calls schema.v1.SwitchService.SetIgmp.
-func (c *switchServiceClient) SetIgmp(ctx context.Context, req *connect.Request[v1.SetIgmpRequest]) (*connect.Response[v1.SetIgmpResponse], error) {
-	return c.setIgmp.CallUnary(ctx, req)
-}
-
-// SetStormControl calls schema.v1.SwitchService.SetStormControl.
-func (c *switchServiceClient) SetStormControl(ctx context.Context, req *connect.Request[v1.SetStormControlRequest]) (*connect.Response[v1.SetStormControlResponse], error) {
-	return c.setStormControl.CallUnary(ctx, req)
-}
-
-// SetQos calls schema.v1.SwitchService.SetQos.
-func (c *switchServiceClient) SetQos(ctx context.Context, req *connect.Request[v1.SetQosRequest]) (*connect.Response[v1.SetQosResponse], error) {
-	return c.setQos.CallUnary(ctx, req)
-}
-
-// SetQosPort calls schema.v1.SwitchService.SetQosPort.
-func (c *switchServiceClient) SetQosPort(ctx context.Context, req *connect.Request[v1.SetQosPortRequest]) (*connect.Response[v1.SetQosPortResponse], error) {
-	return c.setQosPort.CallUnary(ctx, req)
-}
-
-// SetMirror calls schema.v1.SwitchService.SetMirror.
-func (c *switchServiceClient) SetMirror(ctx context.Context, req *connect.Request[v1.SetMirrorRequest]) (*connect.Response[v1.SetMirrorResponse], error) {
-	return c.setMirror.CallUnary(ctx, req)
-}
-
-// DeleteMirror calls schema.v1.SwitchService.DeleteMirror.
-func (c *switchServiceClient) DeleteMirror(ctx context.Context, req *connect.Request[v1.DeleteMirrorRequest]) (*connect.Response[v1.DeleteMirrorResponse], error) {
-	return c.deleteMirror.CallUnary(ctx, req)
-}
-
-// SetAcl calls schema.v1.SwitchService.SetAcl.
-func (c *switchServiceClient) SetAcl(ctx context.Context, req *connect.Request[v1.SetAclRequest]) (*connect.Response[v1.SetAclResponse], error) {
-	return c.setAcl.CallUnary(ctx, req)
-}
-
-// DeleteAcl calls schema.v1.SwitchService.DeleteAcl.
-func (c *switchServiceClient) DeleteAcl(ctx context.Context, req *connect.Request[v1.DeleteAclRequest]) (*connect.Response[v1.DeleteAclResponse], error) {
-	return c.deleteAcl.CallUnary(ctx, req)
-}
-
-// ReorderAcl calls schema.v1.SwitchService.ReorderAcl.
-func (c *switchServiceClient) ReorderAcl(ctx context.Context, req *connect.Request[v1.ReorderAclRequest]) (*connect.Response[v1.ReorderAclResponse], error) {
-	return c.reorderAcl.CallUnary(ctx, req)
-}
-
-// SetErps calls schema.v1.SwitchService.SetErps.
-func (c *switchServiceClient) SetErps(ctx context.Context, req *connect.Request[v1.SetErpsRequest]) (*connect.Response[v1.SetErpsResponse], error) {
-	return c.setErps.CallUnary(ctx, req)
-}
-
-// DeleteErps calls schema.v1.SwitchService.DeleteErps.
-func (c *switchServiceClient) DeleteErps(ctx context.Context, req *connect.Request[v1.DeleteErpsRequest]) (*connect.Response[v1.DeleteErpsResponse], error) {
-	return c.deleteErps.CallUnary(ctx, req)
-}
-
-// SetDot1X calls schema.v1.SwitchService.SetDot1x.
-func (c *switchServiceClient) SetDot1X(ctx context.Context, req *connect.Request[v1.SetDot1XRequest]) (*connect.Response[v1.SetDot1XResponse], error) {
-	return c.setDot1X.CallUnary(ctx, req)
-}
-
-// SetDot1XPort calls schema.v1.SwitchService.SetDot1xPort.
-func (c *switchServiceClient) SetDot1XPort(ctx context.Context, req *connect.Request[v1.SetDot1XPortRequest]) (*connect.Response[v1.SetDot1XPortResponse], error) {
-	return c.setDot1XPort.CallUnary(ctx, req)
-}
-
-// SetSnmp calls schema.v1.SwitchService.SetSnmp.
-func (c *switchServiceClient) SetSnmp(ctx context.Context, req *connect.Request[v1.SetSnmpRequest]) (*connect.Response[v1.SetSnmpResponse], error) {
-	return c.setSnmp.CallUnary(ctx, req)
-}
-
-// SetSnmpCommunity calls schema.v1.SwitchService.SetSnmpCommunity.
-func (c *switchServiceClient) SetSnmpCommunity(ctx context.Context, req *connect.Request[v1.SetSnmpCommunityRequest]) (*connect.Response[v1.SetSnmpCommunityResponse], error) {
-	return c.setSnmpCommunity.CallUnary(ctx, req)
-}
-
-// DeleteSnmpCommunity calls schema.v1.SwitchService.DeleteSnmpCommunity.
-func (c *switchServiceClient) DeleteSnmpCommunity(ctx context.Context, req *connect.Request[v1.DeleteSnmpCommunityRequest]) (*connect.Response[v1.DeleteSnmpCommunityResponse], error) {
-	return c.deleteSnmpCommunity.CallUnary(ctx, req)
-}
-
-// SetSnmpV3User calls schema.v1.SwitchService.SetSnmpV3User.
-func (c *switchServiceClient) SetSnmpV3User(ctx context.Context, req *connect.Request[v1.SetSnmpV3UserRequest]) (*connect.Response[v1.SetSnmpV3UserResponse], error) {
-	return c.setSnmpV3User.CallUnary(ctx, req)
-}
-
-// DeleteSnmpV3User calls schema.v1.SwitchService.DeleteSnmpV3User.
-func (c *switchServiceClient) DeleteSnmpV3User(ctx context.Context, req *connect.Request[v1.DeleteSnmpV3UserRequest]) (*connect.Response[v1.DeleteSnmpV3UserResponse], error) {
-	return c.deleteSnmpV3User.CallUnary(ctx, req)
+// NewSwitchServiceClient constructs a client for the schema.v1.SwitchService service. Multiple
+// service clients may share a single connect.Client.
+func NewSwitchServiceClient(client *connect.Client) SwitchServiceClient {
+	return &switchServiceClient{client: client}
 }
 
 // SwitchServiceHandler is an implementation of the schema.v1.SwitchService service.
 type SwitchServiceHandler interface {
-	GetSwitch(context.Context, *connect.Request[v1.GetSwitchRequest]) (*connect.Response[v1.GetSwitchResponse], error)
-	SetPortAdmin(context.Context, *connect.Request[v1.SetPortAdminRequest]) (*connect.Response[v1.SetPortAdminResponse], error)
-	SetPortConfig(context.Context, *connect.Request[v1.SetPortConfigRequest]) (*connect.Response[v1.SetPortConfigResponse], error)
-	SetVlan(context.Context, *connect.Request[v1.SetVlanRequest]) (*connect.Response[v1.SetVlanResponse], error)
-	DeleteVlan(context.Context, *connect.Request[v1.DeleteVlanRequest]) (*connect.Response[v1.DeleteVlanResponse], error)
-	SetRstp(context.Context, *connect.Request[v1.SetRstpRequest]) (*connect.Response[v1.SetRstpResponse], error)
-	SetRstpPort(context.Context, *connect.Request[v1.SetRstpPortRequest]) (*connect.Response[v1.SetRstpPortResponse], error)
-	SetLag(context.Context, *connect.Request[v1.SetLagRequest]) (*connect.Response[v1.SetLagResponse], error)
-	DeleteLag(context.Context, *connect.Request[v1.DeleteLagRequest]) (*connect.Response[v1.DeleteLagResponse], error)
-	SetIgmp(context.Context, *connect.Request[v1.SetIgmpRequest]) (*connect.Response[v1.SetIgmpResponse], error)
-	SetStormControl(context.Context, *connect.Request[v1.SetStormControlRequest]) (*connect.Response[v1.SetStormControlResponse], error)
-	SetQos(context.Context, *connect.Request[v1.SetQosRequest]) (*connect.Response[v1.SetQosResponse], error)
-	SetQosPort(context.Context, *connect.Request[v1.SetQosPortRequest]) (*connect.Response[v1.SetQosPortResponse], error)
-	SetMirror(context.Context, *connect.Request[v1.SetMirrorRequest]) (*connect.Response[v1.SetMirrorResponse], error)
-	DeleteMirror(context.Context, *connect.Request[v1.DeleteMirrorRequest]) (*connect.Response[v1.DeleteMirrorResponse], error)
-	SetAcl(context.Context, *connect.Request[v1.SetAclRequest]) (*connect.Response[v1.SetAclResponse], error)
-	DeleteAcl(context.Context, *connect.Request[v1.DeleteAclRequest]) (*connect.Response[v1.DeleteAclResponse], error)
-	ReorderAcl(context.Context, *connect.Request[v1.ReorderAclRequest]) (*connect.Response[v1.ReorderAclResponse], error)
-	SetErps(context.Context, *connect.Request[v1.SetErpsRequest]) (*connect.Response[v1.SetErpsResponse], error)
-	DeleteErps(context.Context, *connect.Request[v1.DeleteErpsRequest]) (*connect.Response[v1.DeleteErpsResponse], error)
-	SetDot1X(context.Context, *connect.Request[v1.SetDot1XRequest]) (*connect.Response[v1.SetDot1XResponse], error)
-	SetDot1XPort(context.Context, *connect.Request[v1.SetDot1XPortRequest]) (*connect.Response[v1.SetDot1XPortResponse], error)
-	SetSnmp(context.Context, *connect.Request[v1.SetSnmpRequest]) (*connect.Response[v1.SetSnmpResponse], error)
-	SetSnmpCommunity(context.Context, *connect.Request[v1.SetSnmpCommunityRequest]) (*connect.Response[v1.SetSnmpCommunityResponse], error)
-	DeleteSnmpCommunity(context.Context, *connect.Request[v1.DeleteSnmpCommunityRequest]) (*connect.Response[v1.DeleteSnmpCommunityResponse], error)
-	SetSnmpV3User(context.Context, *connect.Request[v1.SetSnmpV3UserRequest]) (*connect.Response[v1.SetSnmpV3UserResponse], error)
-	DeleteSnmpV3User(context.Context, *connect.Request[v1.DeleteSnmpV3UserRequest]) (*connect.Response[v1.DeleteSnmpV3UserResponse], error)
+	GetSwitch(context.Context, *v1.GetSwitchRequest) (*v1.GetSwitchResponse, error)
+	SetPortAdmin(context.Context, *v1.SetPortAdminRequest) (*v1.SetPortAdminResponse, error)
+	SetPortConfig(context.Context, *v1.SetPortConfigRequest) (*v1.SetPortConfigResponse, error)
+	SetVlan(context.Context, *v1.SetVlanRequest) (*v1.SetVlanResponse, error)
+	DeleteVlan(context.Context, *v1.DeleteVlanRequest) (*v1.DeleteVlanResponse, error)
+	SetRstp(context.Context, *v1.SetRstpRequest) (*v1.SetRstpResponse, error)
+	SetRstpPort(context.Context, *v1.SetRstpPortRequest) (*v1.SetRstpPortResponse, error)
+	SetLag(context.Context, *v1.SetLagRequest) (*v1.SetLagResponse, error)
+	DeleteLag(context.Context, *v1.DeleteLagRequest) (*v1.DeleteLagResponse, error)
+	SetIgmp(context.Context, *v1.SetIgmpRequest) (*v1.SetIgmpResponse, error)
+	SetStormControl(context.Context, *v1.SetStormControlRequest) (*v1.SetStormControlResponse, error)
+	SetQos(context.Context, *v1.SetQosRequest) (*v1.SetQosResponse, error)
+	SetQosPort(context.Context, *v1.SetQosPortRequest) (*v1.SetQosPortResponse, error)
+	SetMirror(context.Context, *v1.SetMirrorRequest) (*v1.SetMirrorResponse, error)
+	DeleteMirror(context.Context, *v1.DeleteMirrorRequest) (*v1.DeleteMirrorResponse, error)
+	SetAcl(context.Context, *v1.SetAclRequest) (*v1.SetAclResponse, error)
+	DeleteAcl(context.Context, *v1.DeleteAclRequest) (*v1.DeleteAclResponse, error)
+	ReorderAcl(context.Context, *v1.ReorderAclRequest) (*v1.ReorderAclResponse, error)
+	SetErps(context.Context, *v1.SetErpsRequest) (*v1.SetErpsResponse, error)
+	DeleteErps(context.Context, *v1.DeleteErpsRequest) (*v1.DeleteErpsResponse, error)
+	SetDot1X(context.Context, *v1.SetDot1XRequest) (*v1.SetDot1XResponse, error)
+	SetDot1XPort(context.Context, *v1.SetDot1XPortRequest) (*v1.SetDot1XPortResponse, error)
+	SetSnmp(context.Context, *v1.SetSnmpRequest) (*v1.SetSnmpResponse, error)
+	SetSnmpCommunity(context.Context, *v1.SetSnmpCommunityRequest) (*v1.SetSnmpCommunityResponse, error)
+	DeleteSnmpCommunity(context.Context, *v1.DeleteSnmpCommunityRequest) (*v1.DeleteSnmpCommunityResponse, error)
+	SetSnmpV3User(context.Context, *v1.SetSnmpV3UserRequest) (*v1.SetSnmpV3UserResponse, error)
+	DeleteSnmpV3User(context.Context, *v1.DeleteSnmpV3UserRequest) (*v1.DeleteSnmpV3UserResponse, error)
 }
 
-// NewSwitchServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSwitchServiceHandler(svc SwitchServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	switchServiceMethods := v1.File_schema_v1_switch_proto.Services().ByName("SwitchService").Methods()
-	switchServiceGetSwitchHandler := connect.NewUnaryHandler(
-		SwitchServiceGetSwitchProcedure,
-		svc.GetSwitch,
-		connect.WithSchema(switchServiceMethods.ByName("GetSwitch")),
-		connect.WithHandlerOptions(opts...),
+// RegisterSwitchServiceHandler registers svc as the schema.v1.SwitchService implementation on
+// server.
+func RegisterSwitchServiceHandler(server *connect.Server, svc SwitchServiceHandler) {
+	adapter := switchServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: switchServiceGetSwitchSpec(), Handler: adapter.getSwitch},
+		connect.Method{Spec: switchServiceSetPortAdminSpec(), Handler: adapter.setPortAdmin},
+		connect.Method{Spec: switchServiceSetPortConfigSpec(), Handler: adapter.setPortConfig},
+		connect.Method{Spec: switchServiceSetVlanSpec(), Handler: adapter.setVlan},
+		connect.Method{Spec: switchServiceDeleteVlanSpec(), Handler: adapter.deleteVlan},
+		connect.Method{Spec: switchServiceSetRstpSpec(), Handler: adapter.setRstp},
+		connect.Method{Spec: switchServiceSetRstpPortSpec(), Handler: adapter.setRstpPort},
+		connect.Method{Spec: switchServiceSetLagSpec(), Handler: adapter.setLag},
+		connect.Method{Spec: switchServiceDeleteLagSpec(), Handler: adapter.deleteLag},
+		connect.Method{Spec: switchServiceSetIgmpSpec(), Handler: adapter.setIgmp},
+		connect.Method{Spec: switchServiceSetStormControlSpec(), Handler: adapter.setStormControl},
+		connect.Method{Spec: switchServiceSetQosSpec(), Handler: adapter.setQos},
+		connect.Method{Spec: switchServiceSetQosPortSpec(), Handler: adapter.setQosPort},
+		connect.Method{Spec: switchServiceSetMirrorSpec(), Handler: adapter.setMirror},
+		connect.Method{Spec: switchServiceDeleteMirrorSpec(), Handler: adapter.deleteMirror},
+		connect.Method{Spec: switchServiceSetAclSpec(), Handler: adapter.setAcl},
+		connect.Method{Spec: switchServiceDeleteAclSpec(), Handler: adapter.deleteAcl},
+		connect.Method{Spec: switchServiceReorderAclSpec(), Handler: adapter.reorderAcl},
+		connect.Method{Spec: switchServiceSetErpsSpec(), Handler: adapter.setErps},
+		connect.Method{Spec: switchServiceDeleteErpsSpec(), Handler: adapter.deleteErps},
+		connect.Method{Spec: switchServiceSetDot1XSpec(), Handler: adapter.setDot1X},
+		connect.Method{Spec: switchServiceSetDot1XPortSpec(), Handler: adapter.setDot1XPort},
+		connect.Method{Spec: switchServiceSetSnmpSpec(), Handler: adapter.setSnmp},
+		connect.Method{Spec: switchServiceSetSnmpCommunitySpec(), Handler: adapter.setSnmpCommunity},
+		connect.Method{Spec: switchServiceDeleteSnmpCommunitySpec(), Handler: adapter.deleteSnmpCommunity},
+		connect.Method{Spec: switchServiceSetSnmpV3UserSpec(), Handler: adapter.setSnmpV3User},
+		connect.Method{Spec: switchServiceDeleteSnmpV3UserSpec(), Handler: adapter.deleteSnmpV3User},
 	)
-	switchServiceSetPortAdminHandler := connect.NewUnaryHandler(
-		SwitchServiceSetPortAdminProcedure,
-		svc.SetPortAdmin,
-		connect.WithSchema(switchServiceMethods.ByName("SetPortAdmin")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetPortConfigHandler := connect.NewUnaryHandler(
-		SwitchServiceSetPortConfigProcedure,
-		svc.SetPortConfig,
-		connect.WithSchema(switchServiceMethods.ByName("SetPortConfig")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetVlanHandler := connect.NewUnaryHandler(
-		SwitchServiceSetVlanProcedure,
-		svc.SetVlan,
-		connect.WithSchema(switchServiceMethods.ByName("SetVlan")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteVlanHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteVlanProcedure,
-		svc.DeleteVlan,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteVlan")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetRstpHandler := connect.NewUnaryHandler(
-		SwitchServiceSetRstpProcedure,
-		svc.SetRstp,
-		connect.WithSchema(switchServiceMethods.ByName("SetRstp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetRstpPortHandler := connect.NewUnaryHandler(
-		SwitchServiceSetRstpPortProcedure,
-		svc.SetRstpPort,
-		connect.WithSchema(switchServiceMethods.ByName("SetRstpPort")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetLagHandler := connect.NewUnaryHandler(
-		SwitchServiceSetLagProcedure,
-		svc.SetLag,
-		connect.WithSchema(switchServiceMethods.ByName("SetLag")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteLagHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteLagProcedure,
-		svc.DeleteLag,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteLag")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetIgmpHandler := connect.NewUnaryHandler(
-		SwitchServiceSetIgmpProcedure,
-		svc.SetIgmp,
-		connect.WithSchema(switchServiceMethods.ByName("SetIgmp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetStormControlHandler := connect.NewUnaryHandler(
-		SwitchServiceSetStormControlProcedure,
-		svc.SetStormControl,
-		connect.WithSchema(switchServiceMethods.ByName("SetStormControl")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetQosHandler := connect.NewUnaryHandler(
-		SwitchServiceSetQosProcedure,
-		svc.SetQos,
-		connect.WithSchema(switchServiceMethods.ByName("SetQos")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetQosPortHandler := connect.NewUnaryHandler(
-		SwitchServiceSetQosPortProcedure,
-		svc.SetQosPort,
-		connect.WithSchema(switchServiceMethods.ByName("SetQosPort")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetMirrorHandler := connect.NewUnaryHandler(
-		SwitchServiceSetMirrorProcedure,
-		svc.SetMirror,
-		connect.WithSchema(switchServiceMethods.ByName("SetMirror")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteMirrorHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteMirrorProcedure,
-		svc.DeleteMirror,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteMirror")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetAclHandler := connect.NewUnaryHandler(
-		SwitchServiceSetAclProcedure,
-		svc.SetAcl,
-		connect.WithSchema(switchServiceMethods.ByName("SetAcl")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteAclHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteAclProcedure,
-		svc.DeleteAcl,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteAcl")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceReorderAclHandler := connect.NewUnaryHandler(
-		SwitchServiceReorderAclProcedure,
-		svc.ReorderAcl,
-		connect.WithSchema(switchServiceMethods.ByName("ReorderAcl")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetErpsHandler := connect.NewUnaryHandler(
-		SwitchServiceSetErpsProcedure,
-		svc.SetErps,
-		connect.WithSchema(switchServiceMethods.ByName("SetErps")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteErpsHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteErpsProcedure,
-		svc.DeleteErps,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteErps")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetDot1XHandler := connect.NewUnaryHandler(
-		SwitchServiceSetDot1XProcedure,
-		svc.SetDot1X,
-		connect.WithSchema(switchServiceMethods.ByName("SetDot1x")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetDot1XPortHandler := connect.NewUnaryHandler(
-		SwitchServiceSetDot1XPortProcedure,
-		svc.SetDot1XPort,
-		connect.WithSchema(switchServiceMethods.ByName("SetDot1xPort")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetSnmpHandler := connect.NewUnaryHandler(
-		SwitchServiceSetSnmpProcedure,
-		svc.SetSnmp,
-		connect.WithSchema(switchServiceMethods.ByName("SetSnmp")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetSnmpCommunityHandler := connect.NewUnaryHandler(
-		SwitchServiceSetSnmpCommunityProcedure,
-		svc.SetSnmpCommunity,
-		connect.WithSchema(switchServiceMethods.ByName("SetSnmpCommunity")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteSnmpCommunityHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteSnmpCommunityProcedure,
-		svc.DeleteSnmpCommunity,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteSnmpCommunity")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceSetSnmpV3UserHandler := connect.NewUnaryHandler(
-		SwitchServiceSetSnmpV3UserProcedure,
-		svc.SetSnmpV3User,
-		connect.WithSchema(switchServiceMethods.ByName("SetSnmpV3User")),
-		connect.WithHandlerOptions(opts...),
-	)
-	switchServiceDeleteSnmpV3UserHandler := connect.NewUnaryHandler(
-		SwitchServiceDeleteSnmpV3UserProcedure,
-		svc.DeleteSnmpV3User,
-		connect.WithSchema(switchServiceMethods.ByName("DeleteSnmpV3User")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/schema.v1.SwitchService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SwitchServiceGetSwitchProcedure:
-			switchServiceGetSwitchHandler.ServeHTTP(w, r)
-		case SwitchServiceSetPortAdminProcedure:
-			switchServiceSetPortAdminHandler.ServeHTTP(w, r)
-		case SwitchServiceSetPortConfigProcedure:
-			switchServiceSetPortConfigHandler.ServeHTTP(w, r)
-		case SwitchServiceSetVlanProcedure:
-			switchServiceSetVlanHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteVlanProcedure:
-			switchServiceDeleteVlanHandler.ServeHTTP(w, r)
-		case SwitchServiceSetRstpProcedure:
-			switchServiceSetRstpHandler.ServeHTTP(w, r)
-		case SwitchServiceSetRstpPortProcedure:
-			switchServiceSetRstpPortHandler.ServeHTTP(w, r)
-		case SwitchServiceSetLagProcedure:
-			switchServiceSetLagHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteLagProcedure:
-			switchServiceDeleteLagHandler.ServeHTTP(w, r)
-		case SwitchServiceSetIgmpProcedure:
-			switchServiceSetIgmpHandler.ServeHTTP(w, r)
-		case SwitchServiceSetStormControlProcedure:
-			switchServiceSetStormControlHandler.ServeHTTP(w, r)
-		case SwitchServiceSetQosProcedure:
-			switchServiceSetQosHandler.ServeHTTP(w, r)
-		case SwitchServiceSetQosPortProcedure:
-			switchServiceSetQosPortHandler.ServeHTTP(w, r)
-		case SwitchServiceSetMirrorProcedure:
-			switchServiceSetMirrorHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteMirrorProcedure:
-			switchServiceDeleteMirrorHandler.ServeHTTP(w, r)
-		case SwitchServiceSetAclProcedure:
-			switchServiceSetAclHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteAclProcedure:
-			switchServiceDeleteAclHandler.ServeHTTP(w, r)
-		case SwitchServiceReorderAclProcedure:
-			switchServiceReorderAclHandler.ServeHTTP(w, r)
-		case SwitchServiceSetErpsProcedure:
-			switchServiceSetErpsHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteErpsProcedure:
-			switchServiceDeleteErpsHandler.ServeHTTP(w, r)
-		case SwitchServiceSetDot1XProcedure:
-			switchServiceSetDot1XHandler.ServeHTTP(w, r)
-		case SwitchServiceSetDot1XPortProcedure:
-			switchServiceSetDot1XPortHandler.ServeHTTP(w, r)
-		case SwitchServiceSetSnmpProcedure:
-			switchServiceSetSnmpHandler.ServeHTTP(w, r)
-		case SwitchServiceSetSnmpCommunityProcedure:
-			switchServiceSetSnmpCommunityHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteSnmpCommunityProcedure:
-			switchServiceDeleteSnmpCommunityHandler.ServeHTTP(w, r)
-		case SwitchServiceSetSnmpV3UserProcedure:
-			switchServiceSetSnmpV3UserHandler.ServeHTTP(w, r)
-		case SwitchServiceDeleteSnmpV3UserProcedure:
-			switchServiceDeleteSnmpV3UserHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSwitchServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSwitchServiceHandler struct{}
 
-func (UnimplementedSwitchServiceHandler) GetSwitch(context.Context, *connect.Request[v1.GetSwitchRequest]) (*connect.Response[v1.GetSwitchResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.GetSwitch is not implemented"))
+func (UnimplementedSwitchServiceHandler) GetSwitch(context.Context, *v1.GetSwitchRequest) (*v1.GetSwitchResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.GetSwitch is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetPortAdmin(context.Context, *connect.Request[v1.SetPortAdminRequest]) (*connect.Response[v1.SetPortAdminResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetPortAdmin is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetPortAdmin(context.Context, *v1.SetPortAdminRequest) (*v1.SetPortAdminResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetPortAdmin is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetPortConfig(context.Context, *connect.Request[v1.SetPortConfigRequest]) (*connect.Response[v1.SetPortConfigResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetPortConfig is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetPortConfig(context.Context, *v1.SetPortConfigRequest) (*v1.SetPortConfigResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetPortConfig is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetVlan(context.Context, *connect.Request[v1.SetVlanRequest]) (*connect.Response[v1.SetVlanResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetVlan is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetVlan(context.Context, *v1.SetVlanRequest) (*v1.SetVlanResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetVlan is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteVlan(context.Context, *connect.Request[v1.DeleteVlanRequest]) (*connect.Response[v1.DeleteVlanResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteVlan is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteVlan(context.Context, *v1.DeleteVlanRequest) (*v1.DeleteVlanResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteVlan is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetRstp(context.Context, *connect.Request[v1.SetRstpRequest]) (*connect.Response[v1.SetRstpResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetRstp is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetRstp(context.Context, *v1.SetRstpRequest) (*v1.SetRstpResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetRstp is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetRstpPort(context.Context, *connect.Request[v1.SetRstpPortRequest]) (*connect.Response[v1.SetRstpPortResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetRstpPort is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetRstpPort(context.Context, *v1.SetRstpPortRequest) (*v1.SetRstpPortResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetRstpPort is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetLag(context.Context, *connect.Request[v1.SetLagRequest]) (*connect.Response[v1.SetLagResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetLag is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetLag(context.Context, *v1.SetLagRequest) (*v1.SetLagResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetLag is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteLag(context.Context, *connect.Request[v1.DeleteLagRequest]) (*connect.Response[v1.DeleteLagResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteLag is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteLag(context.Context, *v1.DeleteLagRequest) (*v1.DeleteLagResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteLag is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetIgmp(context.Context, *connect.Request[v1.SetIgmpRequest]) (*connect.Response[v1.SetIgmpResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetIgmp is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetIgmp(context.Context, *v1.SetIgmpRequest) (*v1.SetIgmpResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetIgmp is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetStormControl(context.Context, *connect.Request[v1.SetStormControlRequest]) (*connect.Response[v1.SetStormControlResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetStormControl is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetStormControl(context.Context, *v1.SetStormControlRequest) (*v1.SetStormControlResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetStormControl is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetQos(context.Context, *connect.Request[v1.SetQosRequest]) (*connect.Response[v1.SetQosResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetQos is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetQos(context.Context, *v1.SetQosRequest) (*v1.SetQosResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetQos is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetQosPort(context.Context, *connect.Request[v1.SetQosPortRequest]) (*connect.Response[v1.SetQosPortResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetQosPort is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetQosPort(context.Context, *v1.SetQosPortRequest) (*v1.SetQosPortResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetQosPort is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetMirror(context.Context, *connect.Request[v1.SetMirrorRequest]) (*connect.Response[v1.SetMirrorResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetMirror is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetMirror(context.Context, *v1.SetMirrorRequest) (*v1.SetMirrorResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetMirror is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteMirror(context.Context, *connect.Request[v1.DeleteMirrorRequest]) (*connect.Response[v1.DeleteMirrorResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteMirror is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteMirror(context.Context, *v1.DeleteMirrorRequest) (*v1.DeleteMirrorResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteMirror is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetAcl(context.Context, *connect.Request[v1.SetAclRequest]) (*connect.Response[v1.SetAclResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetAcl is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetAcl(context.Context, *v1.SetAclRequest) (*v1.SetAclResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetAcl is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteAcl(context.Context, *connect.Request[v1.DeleteAclRequest]) (*connect.Response[v1.DeleteAclResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteAcl is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteAcl(context.Context, *v1.DeleteAclRequest) (*v1.DeleteAclResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteAcl is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) ReorderAcl(context.Context, *connect.Request[v1.ReorderAclRequest]) (*connect.Response[v1.ReorderAclResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.ReorderAcl is not implemented"))
+func (UnimplementedSwitchServiceHandler) ReorderAcl(context.Context, *v1.ReorderAclRequest) (*v1.ReorderAclResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.ReorderAcl is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetErps(context.Context, *connect.Request[v1.SetErpsRequest]) (*connect.Response[v1.SetErpsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetErps is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetErps(context.Context, *v1.SetErpsRequest) (*v1.SetErpsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetErps is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteErps(context.Context, *connect.Request[v1.DeleteErpsRequest]) (*connect.Response[v1.DeleteErpsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteErps is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteErps(context.Context, *v1.DeleteErpsRequest) (*v1.DeleteErpsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteErps is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetDot1X(context.Context, *connect.Request[v1.SetDot1XRequest]) (*connect.Response[v1.SetDot1XResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetDot1x is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetDot1X(context.Context, *v1.SetDot1XRequest) (*v1.SetDot1XResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetDot1x is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetDot1XPort(context.Context, *connect.Request[v1.SetDot1XPortRequest]) (*connect.Response[v1.SetDot1XPortResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetDot1xPort is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetDot1XPort(context.Context, *v1.SetDot1XPortRequest) (*v1.SetDot1XPortResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetDot1xPort is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetSnmp(context.Context, *connect.Request[v1.SetSnmpRequest]) (*connect.Response[v1.SetSnmpResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetSnmp is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetSnmp(context.Context, *v1.SetSnmpRequest) (*v1.SetSnmpResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetSnmp is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetSnmpCommunity(context.Context, *connect.Request[v1.SetSnmpCommunityRequest]) (*connect.Response[v1.SetSnmpCommunityResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetSnmpCommunity is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetSnmpCommunity(context.Context, *v1.SetSnmpCommunityRequest) (*v1.SetSnmpCommunityResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetSnmpCommunity is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteSnmpCommunity(context.Context, *connect.Request[v1.DeleteSnmpCommunityRequest]) (*connect.Response[v1.DeleteSnmpCommunityResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteSnmpCommunity is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteSnmpCommunity(context.Context, *v1.DeleteSnmpCommunityRequest) (*v1.DeleteSnmpCommunityResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteSnmpCommunity is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) SetSnmpV3User(context.Context, *connect.Request[v1.SetSnmpV3UserRequest]) (*connect.Response[v1.SetSnmpV3UserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.SetSnmpV3User is not implemented"))
+func (UnimplementedSwitchServiceHandler) SetSnmpV3User(context.Context, *v1.SetSnmpV3UserRequest) (*v1.SetSnmpV3UserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.SetSnmpV3User is not implemented")
 }
 
-func (UnimplementedSwitchServiceHandler) DeleteSnmpV3User(context.Context, *connect.Request[v1.DeleteSnmpV3UserRequest]) (*connect.Response[v1.DeleteSnmpV3UserResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SwitchService.DeleteSnmpV3User is not implemented"))
+func (UnimplementedSwitchServiceHandler) DeleteSnmpV3User(context.Context, *v1.DeleteSnmpV3UserRequest) (*v1.DeleteSnmpV3UserResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SwitchService.DeleteSnmpV3User is not implemented")
+}
+
+type switchServiceClient struct {
+	client *connect.Client
+}
+
+func (c *switchServiceClient) GetSwitch(ctx context.Context, req *v1.GetSwitchRequest) (*v1.GetSwitchResponse, error) {
+	var res v1.GetSwitchResponse
+	if err := c.client.CallUnary(ctx, switchServiceGetSwitchSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetPortAdmin(ctx context.Context, req *v1.SetPortAdminRequest) (*v1.SetPortAdminResponse, error) {
+	var res v1.SetPortAdminResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetPortAdminSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetPortConfig(ctx context.Context, req *v1.SetPortConfigRequest) (*v1.SetPortConfigResponse, error) {
+	var res v1.SetPortConfigResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetPortConfigSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetVlan(ctx context.Context, req *v1.SetVlanRequest) (*v1.SetVlanResponse, error) {
+	var res v1.SetVlanResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetVlanSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteVlan(ctx context.Context, req *v1.DeleteVlanRequest) (*v1.DeleteVlanResponse, error) {
+	var res v1.DeleteVlanResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteVlanSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetRstp(ctx context.Context, req *v1.SetRstpRequest) (*v1.SetRstpResponse, error) {
+	var res v1.SetRstpResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetRstpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetRstpPort(ctx context.Context, req *v1.SetRstpPortRequest) (*v1.SetRstpPortResponse, error) {
+	var res v1.SetRstpPortResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetRstpPortSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetLag(ctx context.Context, req *v1.SetLagRequest) (*v1.SetLagResponse, error) {
+	var res v1.SetLagResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetLagSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteLag(ctx context.Context, req *v1.DeleteLagRequest) (*v1.DeleteLagResponse, error) {
+	var res v1.DeleteLagResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteLagSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetIgmp(ctx context.Context, req *v1.SetIgmpRequest) (*v1.SetIgmpResponse, error) {
+	var res v1.SetIgmpResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetIgmpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetStormControl(ctx context.Context, req *v1.SetStormControlRequest) (*v1.SetStormControlResponse, error) {
+	var res v1.SetStormControlResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetStormControlSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetQos(ctx context.Context, req *v1.SetQosRequest) (*v1.SetQosResponse, error) {
+	var res v1.SetQosResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetQosSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetQosPort(ctx context.Context, req *v1.SetQosPortRequest) (*v1.SetQosPortResponse, error) {
+	var res v1.SetQosPortResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetQosPortSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetMirror(ctx context.Context, req *v1.SetMirrorRequest) (*v1.SetMirrorResponse, error) {
+	var res v1.SetMirrorResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetMirrorSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteMirror(ctx context.Context, req *v1.DeleteMirrorRequest) (*v1.DeleteMirrorResponse, error) {
+	var res v1.DeleteMirrorResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteMirrorSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetAcl(ctx context.Context, req *v1.SetAclRequest) (*v1.SetAclResponse, error) {
+	var res v1.SetAclResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetAclSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteAcl(ctx context.Context, req *v1.DeleteAclRequest) (*v1.DeleteAclResponse, error) {
+	var res v1.DeleteAclResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteAclSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) ReorderAcl(ctx context.Context, req *v1.ReorderAclRequest) (*v1.ReorderAclResponse, error) {
+	var res v1.ReorderAclResponse
+	if err := c.client.CallUnary(ctx, switchServiceReorderAclSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetErps(ctx context.Context, req *v1.SetErpsRequest) (*v1.SetErpsResponse, error) {
+	var res v1.SetErpsResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetErpsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteErps(ctx context.Context, req *v1.DeleteErpsRequest) (*v1.DeleteErpsResponse, error) {
+	var res v1.DeleteErpsResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteErpsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetDot1X(ctx context.Context, req *v1.SetDot1XRequest) (*v1.SetDot1XResponse, error) {
+	var res v1.SetDot1XResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetDot1XSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetDot1XPort(ctx context.Context, req *v1.SetDot1XPortRequest) (*v1.SetDot1XPortResponse, error) {
+	var res v1.SetDot1XPortResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetDot1XPortSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetSnmp(ctx context.Context, req *v1.SetSnmpRequest) (*v1.SetSnmpResponse, error) {
+	var res v1.SetSnmpResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetSnmpSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetSnmpCommunity(ctx context.Context, req *v1.SetSnmpCommunityRequest) (*v1.SetSnmpCommunityResponse, error) {
+	var res v1.SetSnmpCommunityResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetSnmpCommunitySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteSnmpCommunity(ctx context.Context, req *v1.DeleteSnmpCommunityRequest) (*v1.DeleteSnmpCommunityResponse, error) {
+	var res v1.DeleteSnmpCommunityResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteSnmpCommunitySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) SetSnmpV3User(ctx context.Context, req *v1.SetSnmpV3UserRequest) (*v1.SetSnmpV3UserResponse, error) {
+	var res v1.SetSnmpV3UserResponse
+	if err := c.client.CallUnary(ctx, switchServiceSetSnmpV3UserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *switchServiceClient) DeleteSnmpV3User(ctx context.Context, req *v1.DeleteSnmpV3UserRequest) (*v1.DeleteSnmpV3UserResponse, error) {
+	var res v1.DeleteSnmpV3UserResponse
+	if err := c.client.CallUnary(ctx, switchServiceDeleteSnmpV3UserSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type switchServiceHandler struct{ svc SwitchServiceHandler }
+
+func (h switchServiceHandler) getSwitch(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSwitchRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSwitch(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setPortAdmin(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPortAdminRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPortAdmin(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setPortConfig(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetPortConfigRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetPortConfig(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setVlan(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetVlanRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetVlan(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteVlan(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteVlanRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteVlan(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setRstp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetRstpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetRstp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setRstpPort(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetRstpPortRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetRstpPort(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setLag(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetLagRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetLag(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteLag(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteLagRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteLag(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setIgmp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetIgmpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetIgmp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setStormControl(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetStormControlRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetStormControl(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setQos(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetQosRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetQos(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setQosPort(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetQosPortRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetQosPort(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setMirror(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetMirrorRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetMirror(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteMirror(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteMirrorRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteMirror(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setAcl(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetAclRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetAcl(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteAcl(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAclRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAcl(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) reorderAcl(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReorderAclRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReorderAcl(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setErps(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetErpsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetErps(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteErps(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteErpsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteErps(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setDot1X(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetDot1XRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetDot1X(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setDot1XPort(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetDot1XPortRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetDot1XPort(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setSnmp(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetSnmpRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetSnmp(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setSnmpCommunity(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetSnmpCommunityRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetSnmpCommunity(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteSnmpCommunity(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteSnmpCommunityRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteSnmpCommunity(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) setSnmpV3User(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetSnmpV3UserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetSnmpV3User(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h switchServiceHandler) deleteSnmpV3User(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteSnmpV3UserRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteSnmpV3User(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }
