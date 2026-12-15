@@ -5,133 +5,129 @@
 package schemav1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
-	http "net/http"
 	v1 "src.kyanite.computer/schema/gen/go/schema/v1"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// SensorServiceName is the fully-qualified name of the SensorService service.
 	SensorServiceName = "schema.v1.SensorService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// SensorServiceGetSensorProcedure is the fully-qualified name of the SensorService's GetSensor RPC.
+	// SensorServiceGetSensorProcedure is the procedure name of the SensorService's GetSensor RPC.
 	SensorServiceGetSensorProcedure = "/schema.v1.SensorService/GetSensor"
-	// SensorServiceListSensorsProcedure is the fully-qualified name of the SensorService's ListSensors
-	// RPC.
+	// SensorServiceListSensorsProcedure is the procedure name of the SensorService's ListSensors RPC.
 	SensorServiceListSensorsProcedure = "/schema.v1.SensorService/ListSensors"
+)
+
+var (
+	sensorServiceGetSensorSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_sensor_proto.Services().ByName("SensorService").Methods().ByName("GetSensor"),
+			Procedure:  SensorServiceGetSensorProcedure,
+		}
+	})
+	sensorServiceListSensorsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_sensor_proto.Services().ByName("SensorService").Methods().ByName("ListSensors"),
+			Procedure:  SensorServiceListSensorsProcedure,
+		}
+	})
 )
 
 // SensorServiceClient is a client for the schema.v1.SensorService service.
 type SensorServiceClient interface {
-	GetSensor(context.Context, *connect.Request[v1.GetSensorRequest]) (*connect.Response[v1.GetSensorResponse], error)
-	ListSensors(context.Context, *connect.Request[v1.ListSensorsRequest]) (*connect.Response[v1.ListSensorsResponse], error)
+	GetSensor(context.Context, *v1.GetSensorRequest) (*v1.GetSensorResponse, error)
+	ListSensors(context.Context, *v1.ListSensorsRequest) (*v1.ListSensorsResponse, error)
 }
 
-// NewSensorServiceClient constructs a client for the schema.v1.SensorService service. By default,
-// it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and
-// sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC()
-// or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewSensorServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) SensorServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	sensorServiceMethods := v1.File_schema_v1_sensor_proto.Services().ByName("SensorService").Methods()
-	return &sensorServiceClient{
-		getSensor: connect.NewClient[v1.GetSensorRequest, v1.GetSensorResponse](
-			httpClient,
-			baseURL+SensorServiceGetSensorProcedure,
-			connect.WithSchema(sensorServiceMethods.ByName("GetSensor")),
-			connect.WithClientOptions(opts...),
-		),
-		listSensors: connect.NewClient[v1.ListSensorsRequest, v1.ListSensorsResponse](
-			httpClient,
-			baseURL+SensorServiceListSensorsProcedure,
-			connect.WithSchema(sensorServiceMethods.ByName("ListSensors")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// sensorServiceClient implements SensorServiceClient.
-type sensorServiceClient struct {
-	getSensor   *connect.Client[v1.GetSensorRequest, v1.GetSensorResponse]
-	listSensors *connect.Client[v1.ListSensorsRequest, v1.ListSensorsResponse]
-}
-
-// GetSensor calls schema.v1.SensorService.GetSensor.
-func (c *sensorServiceClient) GetSensor(ctx context.Context, req *connect.Request[v1.GetSensorRequest]) (*connect.Response[v1.GetSensorResponse], error) {
-	return c.getSensor.CallUnary(ctx, req)
-}
-
-// ListSensors calls schema.v1.SensorService.ListSensors.
-func (c *sensorServiceClient) ListSensors(ctx context.Context, req *connect.Request[v1.ListSensorsRequest]) (*connect.Response[v1.ListSensorsResponse], error) {
-	return c.listSensors.CallUnary(ctx, req)
+// NewSensorServiceClient constructs a client for the schema.v1.SensorService service. Multiple
+// service clients may share a single connect.Client.
+func NewSensorServiceClient(client *connect.Client) SensorServiceClient {
+	return &sensorServiceClient{client: client}
 }
 
 // SensorServiceHandler is an implementation of the schema.v1.SensorService service.
 type SensorServiceHandler interface {
-	GetSensor(context.Context, *connect.Request[v1.GetSensorRequest]) (*connect.Response[v1.GetSensorResponse], error)
-	ListSensors(context.Context, *connect.Request[v1.ListSensorsRequest]) (*connect.Response[v1.ListSensorsResponse], error)
+	GetSensor(context.Context, *v1.GetSensorRequest) (*v1.GetSensorResponse, error)
+	ListSensors(context.Context, *v1.ListSensorsRequest) (*v1.ListSensorsResponse, error)
 }
 
-// NewSensorServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewSensorServiceHandler(svc SensorServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	sensorServiceMethods := v1.File_schema_v1_sensor_proto.Services().ByName("SensorService").Methods()
-	sensorServiceGetSensorHandler := connect.NewUnaryHandler(
-		SensorServiceGetSensorProcedure,
-		svc.GetSensor,
-		connect.WithSchema(sensorServiceMethods.ByName("GetSensor")),
-		connect.WithHandlerOptions(opts...),
+// RegisterSensorServiceHandler registers svc as the schema.v1.SensorService implementation on
+// server.
+func RegisterSensorServiceHandler(server *connect.Server, svc SensorServiceHandler) {
+	adapter := sensorServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: sensorServiceGetSensorSpec(), Handler: adapter.getSensor},
+		connect.Method{Spec: sensorServiceListSensorsSpec(), Handler: adapter.listSensors},
 	)
-	sensorServiceListSensorsHandler := connect.NewUnaryHandler(
-		SensorServiceListSensorsProcedure,
-		svc.ListSensors,
-		connect.WithSchema(sensorServiceMethods.ByName("ListSensors")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/schema.v1.SensorService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case SensorServiceGetSensorProcedure:
-			sensorServiceGetSensorHandler.ServeHTTP(w, r)
-		case SensorServiceListSensorsProcedure:
-			sensorServiceListSensorsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedSensorServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSensorServiceHandler struct{}
 
-func (UnimplementedSensorServiceHandler) GetSensor(context.Context, *connect.Request[v1.GetSensorRequest]) (*connect.Response[v1.GetSensorResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SensorService.GetSensor is not implemented"))
+func (UnimplementedSensorServiceHandler) GetSensor(context.Context, *v1.GetSensorRequest) (*v1.GetSensorResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SensorService.GetSensor is not implemented")
 }
 
-func (UnimplementedSensorServiceHandler) ListSensors(context.Context, *connect.Request[v1.ListSensorsRequest]) (*connect.Response[v1.ListSensorsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.SensorService.ListSensors is not implemented"))
+func (UnimplementedSensorServiceHandler) ListSensors(context.Context, *v1.ListSensorsRequest) (*v1.ListSensorsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.SensorService.ListSensors is not implemented")
+}
+
+type sensorServiceClient struct {
+	client *connect.Client
+}
+
+func (c *sensorServiceClient) GetSensor(ctx context.Context, req *v1.GetSensorRequest) (*v1.GetSensorResponse, error) {
+	var res v1.GetSensorResponse
+	if err := c.client.CallUnary(ctx, sensorServiceGetSensorSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *sensorServiceClient) ListSensors(ctx context.Context, req *v1.ListSensorsRequest) (*v1.ListSensorsResponse, error) {
+	var res v1.ListSensorsResponse
+	if err := c.client.CallUnary(ctx, sensorServiceListSensorsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type sensorServiceHandler struct{ svc SensorServiceHandler }
+
+func (h sensorServiceHandler) getSensor(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSensorRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSensor(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h sensorServiceHandler) listSensors(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSensorsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSensors(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

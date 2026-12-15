@@ -5,132 +5,128 @@
 package schemav1connect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
-	http "net/http"
 	v1 "src.kyanite.computer/schema/gen/go/schema/v1"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// StateServiceName is the fully-qualified name of the StateService service.
 	StateServiceName = "schema.v1.StateService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// StateServiceGetStateProcedure is the fully-qualified name of the StateService's GetState RPC.
+	// StateServiceGetStateProcedure is the procedure name of the StateService's GetState RPC.
 	StateServiceGetStateProcedure = "/schema.v1.StateService/GetState"
-	// StateServiceListStatesProcedure is the fully-qualified name of the StateService's ListStates RPC.
+	// StateServiceListStatesProcedure is the procedure name of the StateService's ListStates RPC.
 	StateServiceListStatesProcedure = "/schema.v1.StateService/ListStates"
+)
+
+var (
+	stateServiceGetStateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_state_proto.Services().ByName("StateService").Methods().ByName("GetState"),
+			Procedure:  StateServiceGetStateProcedure,
+		}
+	})
+	stateServiceListStatesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_schema_v1_state_proto.Services().ByName("StateService").Methods().ByName("ListStates"),
+			Procedure:  StateServiceListStatesProcedure,
+		}
+	})
 )
 
 // StateServiceClient is a client for the schema.v1.StateService service.
 type StateServiceClient interface {
-	GetState(context.Context, *connect.Request[v1.GetStateRequest]) (*connect.Response[v1.GetStateResponse], error)
-	ListStates(context.Context, *connect.Request[v1.ListStatesRequest]) (*connect.Response[v1.ListStatesResponse], error)
+	GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error)
+	ListStates(context.Context, *v1.ListStatesRequest) (*v1.ListStatesResponse, error)
 }
 
-// NewStateServiceClient constructs a client for the schema.v1.StateService service. By default, it
-// uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses, and sends
-// uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the connect.WithGRPC() or
-// connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewStateServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) StateServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	stateServiceMethods := v1.File_schema_v1_state_proto.Services().ByName("StateService").Methods()
-	return &stateServiceClient{
-		getState: connect.NewClient[v1.GetStateRequest, v1.GetStateResponse](
-			httpClient,
-			baseURL+StateServiceGetStateProcedure,
-			connect.WithSchema(stateServiceMethods.ByName("GetState")),
-			connect.WithClientOptions(opts...),
-		),
-		listStates: connect.NewClient[v1.ListStatesRequest, v1.ListStatesResponse](
-			httpClient,
-			baseURL+StateServiceListStatesProcedure,
-			connect.WithSchema(stateServiceMethods.ByName("ListStates")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// stateServiceClient implements StateServiceClient.
-type stateServiceClient struct {
-	getState   *connect.Client[v1.GetStateRequest, v1.GetStateResponse]
-	listStates *connect.Client[v1.ListStatesRequest, v1.ListStatesResponse]
-}
-
-// GetState calls schema.v1.StateService.GetState.
-func (c *stateServiceClient) GetState(ctx context.Context, req *connect.Request[v1.GetStateRequest]) (*connect.Response[v1.GetStateResponse], error) {
-	return c.getState.CallUnary(ctx, req)
-}
-
-// ListStates calls schema.v1.StateService.ListStates.
-func (c *stateServiceClient) ListStates(ctx context.Context, req *connect.Request[v1.ListStatesRequest]) (*connect.Response[v1.ListStatesResponse], error) {
-	return c.listStates.CallUnary(ctx, req)
+// NewStateServiceClient constructs a client for the schema.v1.StateService service. Multiple
+// service clients may share a single connect.Client.
+func NewStateServiceClient(client *connect.Client) StateServiceClient {
+	return &stateServiceClient{client: client}
 }
 
 // StateServiceHandler is an implementation of the schema.v1.StateService service.
 type StateServiceHandler interface {
-	GetState(context.Context, *connect.Request[v1.GetStateRequest]) (*connect.Response[v1.GetStateResponse], error)
-	ListStates(context.Context, *connect.Request[v1.ListStatesRequest]) (*connect.Response[v1.ListStatesResponse], error)
+	GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error)
+	ListStates(context.Context, *v1.ListStatesRequest) (*v1.ListStatesResponse, error)
 }
 
-// NewStateServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewStateServiceHandler(svc StateServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	stateServiceMethods := v1.File_schema_v1_state_proto.Services().ByName("StateService").Methods()
-	stateServiceGetStateHandler := connect.NewUnaryHandler(
-		StateServiceGetStateProcedure,
-		svc.GetState,
-		connect.WithSchema(stateServiceMethods.ByName("GetState")),
-		connect.WithHandlerOptions(opts...),
+// RegisterStateServiceHandler registers svc as the schema.v1.StateService implementation on server.
+func RegisterStateServiceHandler(server *connect.Server, svc StateServiceHandler) {
+	adapter := stateServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: stateServiceGetStateSpec(), Handler: adapter.getState},
+		connect.Method{Spec: stateServiceListStatesSpec(), Handler: adapter.listStates},
 	)
-	stateServiceListStatesHandler := connect.NewUnaryHandler(
-		StateServiceListStatesProcedure,
-		svc.ListStates,
-		connect.WithSchema(stateServiceMethods.ByName("ListStates")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/schema.v1.StateService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case StateServiceGetStateProcedure:
-			stateServiceGetStateHandler.ServeHTTP(w, r)
-		case StateServiceListStatesProcedure:
-			stateServiceListStatesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedStateServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedStateServiceHandler struct{}
 
-func (UnimplementedStateServiceHandler) GetState(context.Context, *connect.Request[v1.GetStateRequest]) (*connect.Response[v1.GetStateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.StateService.GetState is not implemented"))
+func (UnimplementedStateServiceHandler) GetState(context.Context, *v1.GetStateRequest) (*v1.GetStateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.StateService.GetState is not implemented")
 }
 
-func (UnimplementedStateServiceHandler) ListStates(context.Context, *connect.Request[v1.ListStatesRequest]) (*connect.Response[v1.ListStatesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("schema.v1.StateService.ListStates is not implemented"))
+func (UnimplementedStateServiceHandler) ListStates(context.Context, *v1.ListStatesRequest) (*v1.ListStatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "schema.v1.StateService.ListStates is not implemented")
+}
+
+type stateServiceClient struct {
+	client *connect.Client
+}
+
+func (c *stateServiceClient) GetState(ctx context.Context, req *v1.GetStateRequest) (*v1.GetStateResponse, error) {
+	var res v1.GetStateResponse
+	if err := c.client.CallUnary(ctx, stateServiceGetStateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *stateServiceClient) ListStates(ctx context.Context, req *v1.ListStatesRequest) (*v1.ListStatesResponse, error) {
+	var res v1.ListStatesResponse
+	if err := c.client.CallUnary(ctx, stateServiceListStatesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type stateServiceHandler struct{ svc StateServiceHandler }
+
+func (h stateServiceHandler) getState(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetStateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetState(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h stateServiceHandler) listStates(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListStatesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListStates(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }
