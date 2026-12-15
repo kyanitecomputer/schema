@@ -44,7 +44,7 @@ message SwitchPort {
 // Vlan is an 802.1Q VLAN and its member ports.
 message Vlan {
   uint32 vid = 1 [(buf.validate.field).uint32 = {
-    gte: 1,
+    gte: 1
     lte: 4094
   }];
   string name = 2;
@@ -364,7 +364,7 @@ message SetVlanRequest {
 message DeleteVlanRequest {
   string node_id = 1 [(buf.validate.field).string.min_len = 1];
   uint32 vid = 2 [(buf.validate.field).uint32 = {
-    gte: 2,
+    gte: 2
     lte: 4094
   }];
 }
@@ -484,7 +484,7 @@ message SetErpsRequest {
   uint32 port0 = 3;
   uint32 port1 = 4;
   uint32 control_vlan = 5 [(buf.validate.field).uint32 = {
-    gte: 1,
+    gte: 1
     lte: 4094
   }];
 }
