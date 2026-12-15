@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  buf:
+    runs-on: ubuntu-latest
+    env:
+      BUF_VERSION: 1.76.0
+      BUF_SHA256: 438d5cb18211b3109897eeb2b5665c4e34a649613cbec305f3088417a4e07f1d
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # buf breaking compares against origin/main, so it needs the history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install buf
+        run: |
+          tgz="buf-Linux-x86_64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$tgz" "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/$tgz"
+          echo "$BUF_SHA256  $RUNNER_TEMP/$tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tgz" -C "$RUNNER_TEMP" buf/bin/buf
+          echo "$RUNNER_TEMP/buf/bin" >> "$GITHUB_PATH"
+
+      - name: buf lint
+        run: buf lint
+
+      - name: buf format
+        run: buf format -d --exit-code
+
+      - name: buf breaking
+        if: github.event_name == 'pull_request'
+        run: buf breaking --against '.git#branch=origin/main'
+
+      # The remote BSR plugins are rate limited per IP; retry before failing.
+      - name: buf generate is up to date
+        run: |
+          for attempt in 1 2 3; do
+            if buf generate; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
+          git add --intent-to-add --all
+          git diff --exit-code
+
+  go:
+    runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
+    defaults:
+      run:
+        working-directory: gen/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: gen/go/go.mod
+          cache-dependency-path: gen/go/go.sum
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go build
+        run: go build ./...
