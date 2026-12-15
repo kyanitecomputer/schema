@@ -36,7 +36,9 @@ plugins:
     opt:
       - paths=source_relative
       - features=marshal+unmarshal+size
-  - remote: buf.build/connectrpc/go:v1.20.0
+  # connect-go v2 (module connectrpc.com/connect/v2): unwrapped message
+  # signatures, services register on a *connect.Server, any connect.Transport.
+  - remote: buf.build/connectrpc/go:v2.2.0
     out: gen/go
     opt: paths=source_relative
 
