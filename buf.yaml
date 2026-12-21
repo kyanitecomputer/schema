@@ -7,6 +7,9 @@ lint:
 breaking:
   use:
     - FILE
+# Dependencies are adopted 14 days after release. wellknowntypes is pinned to
+# the newest commit past that age (ae7faa09, 2026-12-10, is still too young);
+# drop the pin once the tip is old enough.
 deps:
   - buf.build/bufbuild/protovalidate
-  - buf.build/protocolbuffers/wellknowntypes
+  - buf.build/protocolbuffers/wellknowntypes:f1151727eddb493abf82a1d919dc35e4
