@@ -48,7 +48,7 @@ plugins:
   # include_imports: true emits the buf.validate (and other imported) descriptors
   # so the validate rules compile into our descriptors and protovalidate-es can
   # read them — and so the relative `buf/validate/validate_pb` import resolves.
-  - remote: buf.build/bufbuild/es:v2.12.1
+  - remote: buf.build/bufbuild/es:v2.17.0
     out: gen/ts
     opt:
       - target=ts
