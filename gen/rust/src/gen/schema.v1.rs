@@ -703,6 +703,11 @@ pub struct GetCurrentUserResponse {
     pub access_token: ::buffa::alloc::string::String,
     /// Field 4: `expires_at`
     pub expires_at: ::buffa::MessageField<::buffa_types::google::protobuf::Timestamp>,
+    /// True when the user has to change the password before doing anything else,
+    /// as in LoginResponse: a page that was reloaded only has this answer.
+    ///
+    /// Field 5: `must_change_password`
+    pub must_change_password: bool,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -713,6 +718,7 @@ impl ::core::fmt::Debug for GetCurrentUserResponse {
             .field("role", &self.role)
             .field("access_token", &self.access_token)
             .field("expires_at", &self.expires_at)
+            .field("must_change_password", &self.must_change_password)
             .finish()
     }
 }
@@ -766,6 +772,9 @@ impl ::buffa::Message for GetCurrentUserResponse {
                 += 1u32 + ::buffa::encoding::varint_len(inner_size as u64) as u32
                     + inner_size;
         }
+        if self.must_change_password {
+            size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u32;
         size
     }
@@ -808,6 +817,11 @@ impl ::buffa::Message for GetCurrentUserResponse {
                 .encode(buf);
             ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
             self.expires_at.write_to(__cache, buf);
+        }
+        if self.must_change_password {
+            ::buffa::encoding::Tag::new(5u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_bool(self.must_change_password, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -866,6 +880,16 @@ impl ::buffa::Message for GetCurrentUserResponse {
                     depth,
                 )?;
             }
+            5u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 5u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.must_change_password = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
@@ -878,6 +902,7 @@ impl ::buffa::Message for GetCurrentUserResponse {
         self.role = ::buffa::EnumValue::from(0);
         self.access_token.clear();
         self.expires_at = ::buffa::MessageField::none();
+        self.must_change_password = false;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -30210,6 +30235,11 @@ pub mod __buffa {
             pub expires_at: ::buffa::MessageFieldView<
                 ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
             >,
+            /// True when the user has to change the password before doing anything else,
+            /// as in LoginResponse: a page that was reloaded only has this answer.
+            ///
+            /// Field 5: `must_change_password`
+            pub must_change_password: bool,
             pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
         }
         impl<'a> GetCurrentUserResponseView<'a> {
@@ -30312,6 +30342,18 @@ pub mod __buffa {
                                 }
                             }
                         }
+                        5u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 5u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.must_change_password = ::buffa::types::decode_bool(
+                                &mut cur,
+                            )?;
+                        }
                         _ => {
                             ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
                             let span_len = before_tag.len() - cur.len();
@@ -30359,6 +30401,7 @@ pub mod __buffa {
                         }
                         None => ::buffa::MessageField::none(),
                     },
+                    must_change_password: self.must_change_password,
                     __buffa_unknown_fields: self
                         .__buffa_unknown_fields
                         .to_owned()
@@ -30398,6 +30441,9 @@ pub mod __buffa {
                     size
                         += 1u32 + ::buffa::encoding::varint_len(inner_size as u64) as u32
                             + inner_size;
+                }
+                if self.must_change_password {
+                    size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
                 }
                 size += self.__buffa_unknown_fields.encoded_len() as u32;
                 size
@@ -30445,6 +30491,14 @@ pub mod __buffa {
                         .encode(buf);
                     ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
                     self.expires_at.write_to(__cache, buf);
+                }
+                if self.must_change_password {
+                    ::buffa::encoding::Tag::new(
+                            5u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_bool(self.must_change_password, buf);
                 }
                 self.__buffa_unknown_fields.write_to(buf);
             }
@@ -30578,6 +30632,14 @@ pub mod __buffa {
                 ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
             > {
                 &self.0.reborrow().expires_at
+            }
+            /// True when the user has to change the password before doing anything else,
+            /// as in LoginResponse: a page that was reloaded only has this answer.
+            ///
+            /// Field 5: `must_change_password`
+            #[must_use]
+            pub fn must_change_password(&self) -> bool {
+                self.0.reborrow().must_change_password
             }
         }
         impl ::core::convert::From<

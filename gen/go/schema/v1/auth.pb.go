@@ -324,10 +324,13 @@ type GetCurrentUserResponse struct {
 	// Fresh short-lived access token — re-issued on every call (authorized by the
 	// HttpOnly refresh cookie) so page reloads and token rotation never require a
 	// re-login. This RPC doubles as the boot/refresh endpoint.
-	AccessToken   string                 `protobuf:"bytes,3,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AccessToken string                 `protobuf:"bytes,3,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	ExpiresAt   *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// True when the user has to change the password before doing anything else,
+	// as in LoginResponse: a page that was reloaded only has this answer.
+	MustChangePassword bool `protobuf:"varint,5,opt,name=must_change_password,json=mustChangePassword,proto3" json:"must_change_password,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GetCurrentUserResponse) Reset() {
@@ -386,6 +389,13 @@ func (x *GetCurrentUserResponse) GetExpiresAt() *timestamppb.Timestamp {
 		return x.ExpiresAt
 	}
 	return nil
+}
+
+func (x *GetCurrentUserResponse) GetMustChangePassword() bool {
+	if x != nil {
+		return x.MustChangePassword
+	}
+	return false
 }
 
 type ChangePasswordRequest struct {
@@ -2085,13 +2095,14 @@ const file_schema_v1_auth_proto_rawDesc = "" +
 	"\x14must_change_password\x18\x05 \x01(\bR\x12mustChangePassword\"\x0f\n" +
 	"\rLogoutRequest\"\x10\n" +
 	"\x0eLogoutResponse\"\x17\n" +
-	"\x15GetCurrentUserRequest\"\xbb\x01\n" +
+	"\x15GetCurrentUserRequest\"\xed\x01\n" +
 	"\x16GetCurrentUserResponse\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12'\n" +
 	"\x04role\x18\x02 \x01(\x0e2\x13.schema.v1.UserRoleR\x04role\x12!\n" +
 	"\faccess_token\x18\x03 \x01(\tR\vaccessToken\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"e\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x120\n" +
+	"\x14must_change_password\x18\x05 \x01(\bR\x12mustChangePassword\"e\n" +
 	"\x15ChangePasswordRequest\x12)\n" +
 	"\x10current_password\x18\x01 \x01(\tR\x0fcurrentPassword\x12!\n" +
 	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"\x18\n" +

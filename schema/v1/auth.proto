@@ -52,6 +52,9 @@ message GetCurrentUserResponse {
   // re-login. This RPC doubles as the boot/refresh endpoint.
   string access_token = 3;
   google.protobuf.Timestamp expires_at = 4;
+  // True when the user has to change the password before doing anything else,
+  // as in LoginResponse: a page that was reloaded only has this answer.
+  bool must_change_password = 5;
 }
 
 message ChangePasswordRequest {
