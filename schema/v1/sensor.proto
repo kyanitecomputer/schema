@@ -4,6 +4,7 @@ package schema.v1;
 
 import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
+import "schema/v1/common.proto";
 
 // SensorType classifies the measurement kind.
 enum SensorType {
@@ -35,6 +36,11 @@ message SensorReading {
   double value = 4;
   string unit = 5;
   google.protobuf.Timestamp timestamp = 6;
+  // The sensor cannot be read, so value means nothing.
+  bool unavailable = 7;
+  // The value judged by the limits of the sensor. HEALTH_UNSPECIFIED if it has
+  // none, or if they do not apply while the host is off.
+  Health health = 8;
 }
 
 // SensorAlert is a Tier 3 event published when thresholds are breached.
