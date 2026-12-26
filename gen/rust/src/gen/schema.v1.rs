@@ -13829,10 +13829,296 @@ pub mod get_config_response {
     #[doc(inline)]
     pub use super::__buffa::view::oneof::get_config_response::Config as ConfigView;
 }
-/// Inter-core IPC messages exchanged over the AST2700 hardware mailbox between
-/// the BootMCU RoT (Rust/no_std), the CA35 PSP (Go), and the SSP/TSP
-/// coprocessors (Rust/no_std). One IpcEnvelope is one logical message; the
-/// transport layer frames it across the 32-byte mailbox slots.
+/// ControlLoopState is what the loop does with the fans.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum ControlLoopState {
+    /// Not configured. All fans are released.
+    CONTROL_LOOP_STATE_UNSPECIFIED = 0i32,
+    /// At least one fan is released because of a fault.
+    CONTROL_LOOP_STATE_RELEASED = 1i32,
+    /// Every fan follows its curve.
+    CONTROL_LOOP_STATE_CONTROLLED = 2i32,
+}
+impl ControlLoopState {
+    ///Idiomatic alias for [`Self::CONTROL_LOOP_STATE_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::CONTROL_LOOP_STATE_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::CONTROL_LOOP_STATE_RELEASED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Released: Self = Self::CONTROL_LOOP_STATE_RELEASED;
+    ///Idiomatic alias for [`Self::CONTROL_LOOP_STATE_CONTROLLED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Controlled: Self = Self::CONTROL_LOOP_STATE_CONTROLLED;
+}
+impl ::core::default::Default for ControlLoopState {
+    fn default() -> Self {
+        Self::CONTROL_LOOP_STATE_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for ControlLoopState {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::CONTROL_LOOP_STATE_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::CONTROL_LOOP_STATE_RELEASED),
+            2i32 => ::core::option::Option::Some(Self::CONTROL_LOOP_STATE_CONTROLLED),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::CONTROL_LOOP_STATE_UNSPECIFIED => "CONTROL_LOOP_STATE_UNSPECIFIED",
+            Self::CONTROL_LOOP_STATE_RELEASED => "CONTROL_LOOP_STATE_RELEASED",
+            Self::CONTROL_LOOP_STATE_CONTROLLED => "CONTROL_LOOP_STATE_CONTROLLED",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "CONTROL_LOOP_STATE_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::CONTROL_LOOP_STATE_UNSPECIFIED)
+            }
+            "CONTROL_LOOP_STATE_RELEASED" => {
+                ::core::option::Option::Some(Self::CONTROL_LOOP_STATE_RELEASED)
+            }
+            "CONTROL_LOOP_STATE_CONTROLLED" => {
+                ::core::option::Option::Some(Self::CONTROL_LOOP_STATE_CONTROLLED)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::CONTROL_LOOP_STATE_UNSPECIFIED,
+            Self::CONTROL_LOOP_STATE_RELEASED,
+            Self::CONTROL_LOOP_STATE_CONTROLLED,
+        ]
+    }
+}
+/// ControlSensorKind is how a sensor is read. The numbers are bits in
+/// ControlHello.sensor_kinds.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum ControlSensorKind {
+    CONTROL_SENSOR_KIND_UNSPECIFIED = 0i32,
+    /// channel is the ADC channel.
+    CONTROL_SENSOR_KIND_ADC = 1i32,
+    /// channel is the tachometer input.
+    CONTROL_SENSOR_KIND_TACH = 2i32,
+    /// bus and address are those of the TMP75.
+    CONTROL_SENSOR_KIND_TMP75 = 3i32,
+    /// bus and address are those of the SB-TSI of an AMD processor.
+    CONTROL_SENSOR_KIND_SBTSI = 4i32,
+    /// address is that of the processor on the PECI bus.
+    CONTROL_SENSOR_KIND_PECI = 5i32,
+}
+impl ControlSensorKind {
+    ///Idiomatic alias for [`Self::CONTROL_SENSOR_KIND_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::CONTROL_SENSOR_KIND_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::CONTROL_SENSOR_KIND_ADC`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Adc: Self = Self::CONTROL_SENSOR_KIND_ADC;
+    ///Idiomatic alias for [`Self::CONTROL_SENSOR_KIND_TACH`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Tach: Self = Self::CONTROL_SENSOR_KIND_TACH;
+    ///Idiomatic alias for [`Self::CONTROL_SENSOR_KIND_TMP75`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Tmp75: Self = Self::CONTROL_SENSOR_KIND_TMP75;
+    ///Idiomatic alias for [`Self::CONTROL_SENSOR_KIND_SBTSI`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Sbtsi: Self = Self::CONTROL_SENSOR_KIND_SBTSI;
+    ///Idiomatic alias for [`Self::CONTROL_SENSOR_KIND_PECI`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Peci: Self = Self::CONTROL_SENSOR_KIND_PECI;
+}
+impl ::core::default::Default for ControlSensorKind {
+    fn default() -> Self {
+        Self::CONTROL_SENSOR_KIND_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for ControlSensorKind {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_UNSPECIFIED),
+            1i32 => ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_ADC),
+            2i32 => ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_TACH),
+            3i32 => ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_TMP75),
+            4i32 => ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_SBTSI),
+            5i32 => ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_PECI),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::CONTROL_SENSOR_KIND_UNSPECIFIED => "CONTROL_SENSOR_KIND_UNSPECIFIED",
+            Self::CONTROL_SENSOR_KIND_ADC => "CONTROL_SENSOR_KIND_ADC",
+            Self::CONTROL_SENSOR_KIND_TACH => "CONTROL_SENSOR_KIND_TACH",
+            Self::CONTROL_SENSOR_KIND_TMP75 => "CONTROL_SENSOR_KIND_TMP75",
+            Self::CONTROL_SENSOR_KIND_SBTSI => "CONTROL_SENSOR_KIND_SBTSI",
+            Self::CONTROL_SENSOR_KIND_PECI => "CONTROL_SENSOR_KIND_PECI",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "CONTROL_SENSOR_KIND_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_UNSPECIFIED)
+            }
+            "CONTROL_SENSOR_KIND_ADC" => {
+                ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_ADC)
+            }
+            "CONTROL_SENSOR_KIND_TACH" => {
+                ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_TACH)
+            }
+            "CONTROL_SENSOR_KIND_TMP75" => {
+                ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_TMP75)
+            }
+            "CONTROL_SENSOR_KIND_SBTSI" => {
+                ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_SBTSI)
+            }
+            "CONTROL_SENSOR_KIND_PECI" => {
+                ::core::option::Option::Some(Self::CONTROL_SENSOR_KIND_PECI)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::CONTROL_SENSOR_KIND_UNSPECIFIED,
+            Self::CONTROL_SENSOR_KIND_ADC,
+            Self::CONTROL_SENSOR_KIND_TACH,
+            Self::CONTROL_SENSOR_KIND_TMP75,
+            Self::CONTROL_SENSOR_KIND_SBTSI,
+            Self::CONTROL_SENSOR_KIND_PECI,
+        ]
+    }
+}
+/// ControlReleaseReason is why a fan is released.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[repr(i32)]
+pub enum ControlReleaseReason {
+    /// It is not released.
+    CONTROL_RELEASE_REASON_UNSPECIFIED = 0i32,
+    /// Not started yet, or just started.
+    CONTROL_RELEASE_REASON_START = 1i32,
+    CONTROL_RELEASE_REASON_HOST_OFF = 2i32,
+    /// The input is missing, too old or implausible.
+    CONTROL_RELEASE_REASON_NO_INPUT = 3i32,
+    CONTROL_RELEASE_REASON_CRITICAL = 4i32,
+    /// The fan stands still while it should turn.
+    CONTROL_RELEASE_REASON_STALLED = 5i32,
+    /// The PWM could not be set.
+    CONTROL_RELEASE_REASON_HARDWARE = 6i32,
+}
+impl ControlReleaseReason {
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_UNSPECIFIED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Unspecified: Self = Self::CONTROL_RELEASE_REASON_UNSPECIFIED;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_START`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Start: Self = Self::CONTROL_RELEASE_REASON_START;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_HOST_OFF`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const HostOff: Self = Self::CONTROL_RELEASE_REASON_HOST_OFF;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_NO_INPUT`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const NoInput: Self = Self::CONTROL_RELEASE_REASON_NO_INPUT;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_CRITICAL`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Critical: Self = Self::CONTROL_RELEASE_REASON_CRITICAL;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_STALLED`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Stalled: Self = Self::CONTROL_RELEASE_REASON_STALLED;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_HARDWARE`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Hardware: Self = Self::CONTROL_RELEASE_REASON_HARDWARE;
+}
+impl ::core::default::Default for ControlReleaseReason {
+    fn default() -> Self {
+        Self::CONTROL_RELEASE_REASON_UNSPECIFIED
+    }
+}
+impl ::buffa::Enumeration for ControlReleaseReason {
+    fn from_i32(value: i32) -> ::core::option::Option<Self> {
+        match value {
+            0i32 => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_UNSPECIFIED)
+            }
+            1i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_START),
+            2i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HOST_OFF),
+            3i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_NO_INPUT),
+            4i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_CRITICAL),
+            5i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_STALLED),
+            6i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HARDWARE),
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn to_i32(&self) -> i32 {
+        *self as i32
+    }
+    fn proto_name(&self) -> &'static str {
+        match self {
+            Self::CONTROL_RELEASE_REASON_UNSPECIFIED => {
+                "CONTROL_RELEASE_REASON_UNSPECIFIED"
+            }
+            Self::CONTROL_RELEASE_REASON_START => "CONTROL_RELEASE_REASON_START",
+            Self::CONTROL_RELEASE_REASON_HOST_OFF => "CONTROL_RELEASE_REASON_HOST_OFF",
+            Self::CONTROL_RELEASE_REASON_NO_INPUT => "CONTROL_RELEASE_REASON_NO_INPUT",
+            Self::CONTROL_RELEASE_REASON_CRITICAL => "CONTROL_RELEASE_REASON_CRITICAL",
+            Self::CONTROL_RELEASE_REASON_STALLED => "CONTROL_RELEASE_REASON_STALLED",
+            Self::CONTROL_RELEASE_REASON_HARDWARE => "CONTROL_RELEASE_REASON_HARDWARE",
+        }
+    }
+    fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
+        match name {
+            "CONTROL_RELEASE_REASON_UNSPECIFIED" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_UNSPECIFIED)
+            }
+            "CONTROL_RELEASE_REASON_START" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_START)
+            }
+            "CONTROL_RELEASE_REASON_HOST_OFF" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HOST_OFF)
+            }
+            "CONTROL_RELEASE_REASON_NO_INPUT" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_NO_INPUT)
+            }
+            "CONTROL_RELEASE_REASON_CRITICAL" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_CRITICAL)
+            }
+            "CONTROL_RELEASE_REASON_STALLED" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_STALLED)
+            }
+            "CONTROL_RELEASE_REASON_HARDWARE" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HARDWARE)
+            }
+            _ => ::core::option::Option::None,
+        }
+    }
+    fn values() -> &'static [Self] {
+        &[
+            Self::CONTROL_RELEASE_REASON_UNSPECIFIED,
+            Self::CONTROL_RELEASE_REASON_START,
+            Self::CONTROL_RELEASE_REASON_HOST_OFF,
+            Self::CONTROL_RELEASE_REASON_NO_INPUT,
+            Self::CONTROL_RELEASE_REASON_CRITICAL,
+            Self::CONTROL_RELEASE_REASON_STALLED,
+            Self::CONTROL_RELEASE_REASON_HARDWARE,
+        ]
+    }
+}
+/// Inter-core IPC messages. One IpcEnvelope is one logical message.
+///
+/// - Ping to RotStatus go over the hardware mailbox of the AST2700, between the
+///   BootMCU RoT (Rust/no_std) and the CA35 PSP (Go), in slots of 32 bytes.
+/// - The Control messages go through rings in shared memory, in slots of 128
+///   bytes, between the main core (Go) and an auxiliary core that reads sensors
+///   and drives fans (Rust/no_std): ColdFire, Cortex-M3 or M4, by the chip.
 ///
 /// Kept deliberately scalar (no strings/repeated fields) in this first revision
 /// so the buffa runtime's allocations on the memory-constrained cores stay
@@ -13923,6 +14209,70 @@ impl ::buffa::Message for IpcEnvelope {
                         += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
                             + inner;
                 }
+                __buffa::oneof::ipc_envelope::Payload::ControlHello(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlHeartbeat(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlSensor(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlFan(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlCurvePoint(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlStart(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlReading(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlFanStatus(x) => {
+                    let __slot = __cache.reserve();
+                    let inner = x.compute_size(__cache);
+                    __cache.set(__slot, inner);
+                    size
+                        += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                            + inner;
+                }
             }
         }
         size += self.__buffa_unknown_fields.encoded_len() as u32;
@@ -13972,6 +14322,78 @@ impl ::buffa::Message for IpcEnvelope {
                 __buffa::oneof::ipc_envelope::Payload::RotStatus(x) => {
                     ::buffa::encoding::Tag::new(
                             5u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlHello(x) => {
+                    ::buffa::encoding::Tag::new(
+                            6u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlHeartbeat(x) => {
+                    ::buffa::encoding::Tag::new(
+                            7u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlSensor(x) => {
+                    ::buffa::encoding::Tag::new(
+                            8u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlFan(x) => {
+                    ::buffa::encoding::Tag::new(
+                            9u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlCurvePoint(x) => {
+                    ::buffa::encoding::Tag::new(
+                            10u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlStart(x) => {
+                    ::buffa::encoding::Tag::new(
+                            11u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlReading(x) => {
+                    ::buffa::encoding::Tag::new(
+                            12u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
+                    x.write_to(__cache, buf);
+                }
+                __buffa::oneof::ipc_envelope::Payload::ControlFanStatus(x) => {
+                    ::buffa::encoding::Tag::new(
+                            13u32,
                             ::buffa::encoding::WireType::LengthDelimited,
                         )
                         .encode(buf);
@@ -14106,6 +14528,232 @@ impl ::buffa::Message for IpcEnvelope {
                     ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
                     self.payload = ::core::option::Option::Some(
                         __buffa::oneof::ipc_envelope::Payload::RotStatus(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            6u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 6u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlHello(ref mut existing),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlHello(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            7u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 7u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                        ref mut existing,
+                    ),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            8u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 8u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlSensor(
+                        ref mut existing,
+                    ),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlSensor(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            9u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 9u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlFan(ref mut existing),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlFan(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            10u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 10u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                        ref mut existing,
+                    ),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            11u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 11u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlStart(ref mut existing),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlStart(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            12u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 12u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlReading(
+                        ref mut existing,
+                    ),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlReading(
+                            ::buffa::alloc::boxed::Box::new(val),
+                        ),
+                    );
+                }
+            }
+            13u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 13u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                if let ::core::option::Option::Some(
+                    __buffa::oneof::ipc_envelope::Payload::ControlFanStatus(
+                        ref mut existing,
+                    ),
+                ) = self.payload
+                {
+                    ::buffa::Message::merge_length_delimited(
+                        &mut **existing,
+                        buf,
+                        depth,
+                    )?;
+                } else {
+                    let mut val = ::core::default::Default::default();
+                    ::buffa::Message::merge_length_delimited(&mut val, buf, depth)?;
+                    self.payload = ::core::option::Option::Some(
+                        __buffa::oneof::ipc_envelope::Payload::ControlFanStatus(
                             ::buffa::alloc::boxed::Box::new(val),
                         ),
                     );
@@ -14641,6 +15289,1727 @@ impl ::buffa::Message for RotStatus {
 }
 impl ::buffa::ExtensionSet for RotStatus {
     const PROTO_FQN: &'static str = "schema.v1.RotStatus";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlHello is the first message of each side, and its answer to one. A
+/// peer with another version is not talked to.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlHello {
+    /// Field 1: `version`
+    pub version: u32,
+    /// The chip that the firmware was built for, such as 2600.
+    ///
+    /// Field 2: `chip`
+    pub chip: u32,
+    /// The first four bytes of the source revision, for the log.
+    ///
+    /// Field 3: `build`
+    pub build: u32,
+    /// The kinds of sensors it can read: bit n is ControlSensorKind n.
+    ///
+    /// Field 4: `sensor_kinds`
+    pub sensor_kinds: u32,
+    /// Field 5: `max_sensors`
+    pub max_sensors: u32,
+    /// Field 6: `max_fans`
+    pub max_fans: u32,
+    /// The ControlStart.checksum that it runs with, 0 before the first one.
+    ///
+    /// Field 7: `checksum`
+    pub checksum: u32,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlHello {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlHello")
+            .field("version", &self.version)
+            .field("chip", &self.chip)
+            .field("build", &self.build)
+            .field("sensor_kinds", &self.sensor_kinds)
+            .field("max_sensors", &self.max_sensors)
+            .field("max_fans", &self.max_fans)
+            .field("checksum", &self.checksum)
+            .finish()
+    }
+}
+impl ControlHello {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlHello";
+}
+impl ::buffa::DefaultInstance for ControlHello {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlHello> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlHello {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlHello";
+    const FULL_NAME: &'static str = "schema.v1.ControlHello";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlHello";
+}
+impl ::buffa::Message for ControlHello {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.version != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.version) as u32;
+        }
+        if self.chip != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.chip) as u32;
+        }
+        if self.build != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.build) as u32;
+        }
+        if self.sensor_kinds != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.sensor_kinds) as u32;
+        }
+        if self.max_sensors != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.max_sensors) as u32;
+        }
+        if self.max_fans != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.max_fans) as u32;
+        }
+        if self.checksum != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.checksum) as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.version != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.version, buf);
+        }
+        if self.chip != 0u32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.chip, buf);
+        }
+        if self.build != 0u32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.build, buf);
+        }
+        if self.sensor_kinds != 0u32 {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.sensor_kinds, buf);
+        }
+        if self.max_sensors != 0u32 {
+            ::buffa::encoding::Tag::new(5u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.max_sensors, buf);
+        }
+        if self.max_fans != 0u32 {
+            ::buffa::encoding::Tag::new(6u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.max_fans, buf);
+        }
+        if self.checksum != 0u32 {
+            ::buffa::encoding::Tag::new(7u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.checksum, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.version = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.chip = ::buffa::types::decode_uint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.build = ::buffa::types::decode_uint32(buf)?;
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.sensor_kinds = ::buffa::types::decode_uint32(buf)?;
+            }
+            5u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 5u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.max_sensors = ::buffa::types::decode_uint32(buf)?;
+            }
+            6u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 6u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.max_fans = ::buffa::types::decode_uint32(buf)?;
+            }
+            7u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 7u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.checksum = ::buffa::types::decode_uint32(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.version = 0u32;
+        self.chip = 0u32;
+        self.build = 0u32;
+        self.sensor_kinds = 0u32;
+        self.max_sensors = 0u32;
+        self.max_fans = 0u32;
+        self.checksum = 0u32;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlHello {
+    const PROTO_FQN: &'static str = "schema.v1.ControlHello";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlHeartbeat is sent by both sides once a second.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlHeartbeat {
+    /// Field 1: `count`
+    pub count: u32,
+    /// Field 2: `uptime_seconds`
+    pub uptime_seconds: u32,
+    /// From the auxiliary core only.
+    ///
+    /// Field 3: `loop`
+    pub r#loop: ::buffa::EnumValue<ControlLoopState>,
+    /// From the main core only: the host has power, so its sensors and fans count.
+    ///
+    /// Field 4: `host_on`
+    pub host_on: bool,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlHeartbeat {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlHeartbeat")
+            .field("count", &self.count)
+            .field("uptime_seconds", &self.uptime_seconds)
+            .field("loop", &self.r#loop)
+            .field("host_on", &self.host_on)
+            .finish()
+    }
+}
+impl ControlHeartbeat {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlHeartbeat";
+}
+impl ::buffa::DefaultInstance for ControlHeartbeat {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlHeartbeat> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlHeartbeat {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlHeartbeat";
+    const FULL_NAME: &'static str = "schema.v1.ControlHeartbeat";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlHeartbeat";
+}
+impl ::buffa::Message for ControlHeartbeat {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.count != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.count) as u32;
+        }
+        if self.uptime_seconds != 0u32 {
+            size
+                += 1u32 + ::buffa::types::uint32_encoded_len(self.uptime_seconds) as u32;
+        }
+        {
+            let val = self.r#loop.to_i32();
+            if val != 0 {
+                size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+            }
+        }
+        if self.host_on {
+            size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.count != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.count, buf);
+        }
+        if self.uptime_seconds != 0u32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.uptime_seconds, buf);
+        }
+        {
+            let val = self.r#loop.to_i32();
+            if val != 0 {
+                ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                    .encode(buf);
+                ::buffa::types::encode_int32(val, buf);
+            }
+        }
+        if self.host_on {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_bool(self.host_on, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.count = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.uptime_seconds = ::buffa::types::decode_uint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.r#loop = ::buffa::EnumValue::from(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.host_on = ::buffa::types::decode_bool(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.count = 0u32;
+        self.uptime_seconds = 0u32;
+        self.r#loop = ::buffa::EnumValue::from(0);
+        self.host_on = false;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlHeartbeat {
+    const PROTO_FQN: &'static str = "schema.v1.ControlHeartbeat";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlSensor describes a sensor to the auxiliary core.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlSensor {
+    /// Counts from 0.
+    ///
+    /// Field 1: `index`
+    pub index: u32,
+    /// Field 2: `kind`
+    pub kind: ::buffa::EnumValue<ControlSensorKind>,
+    /// Field 3: `bus`
+    pub bus: u32,
+    /// Field 4: `address`
+    pub address: u32,
+    /// Field 5: `channel`
+    pub channel: u32,
+    /// The value in thousandths of the unit is raw * multiplier / divisor +
+    /// offset. The raw value of a TMP75, SB-TSI or PECI sensor is in thousandths
+    /// of a degree, that of a tachometer in turns per minute.
+    ///
+    /// Field 6: `multiplier`
+    pub multiplier: i32,
+    /// Field 7: `divisor`
+    pub divisor: u32,
+    /// Field 8: `offset`
+    pub offset: i32,
+    /// Field 9: `interval_ms`
+    pub interval_ms: u32,
+    /// The sensor only means something while the host has power.
+    ///
+    /// Field 10: `host_only`
+    pub host_only: bool,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlSensor {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlSensor")
+            .field("index", &self.index)
+            .field("kind", &self.kind)
+            .field("bus", &self.bus)
+            .field("address", &self.address)
+            .field("channel", &self.channel)
+            .field("multiplier", &self.multiplier)
+            .field("divisor", &self.divisor)
+            .field("offset", &self.offset)
+            .field("interval_ms", &self.interval_ms)
+            .field("host_only", &self.host_only)
+            .finish()
+    }
+}
+impl ControlSensor {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlSensor";
+}
+impl ::buffa::DefaultInstance for ControlSensor {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlSensor> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlSensor {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlSensor";
+    const FULL_NAME: &'static str = "schema.v1.ControlSensor";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlSensor";
+}
+impl ::buffa::Message for ControlSensor {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.index != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+        }
+        {
+            let val = self.kind.to_i32();
+            if val != 0 {
+                size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+            }
+        }
+        if self.bus != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.bus) as u32;
+        }
+        if self.address != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.address) as u32;
+        }
+        if self.channel != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.channel) as u32;
+        }
+        if self.multiplier != 0i32 {
+            size += 1u32 + ::buffa::types::sint32_encoded_len(self.multiplier) as u32;
+        }
+        if self.divisor != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.divisor) as u32;
+        }
+        if self.offset != 0i32 {
+            size += 1u32 + ::buffa::types::sint32_encoded_len(self.offset) as u32;
+        }
+        if self.interval_ms != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.interval_ms) as u32;
+        }
+        if self.host_only {
+            size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.index != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.index, buf);
+        }
+        {
+            let val = self.kind.to_i32();
+            if val != 0 {
+                ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                    .encode(buf);
+                ::buffa::types::encode_int32(val, buf);
+            }
+        }
+        if self.bus != 0u32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.bus, buf);
+        }
+        if self.address != 0u32 {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.address, buf);
+        }
+        if self.channel != 0u32 {
+            ::buffa::encoding::Tag::new(5u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.channel, buf);
+        }
+        if self.multiplier != 0i32 {
+            ::buffa::encoding::Tag::new(6u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_sint32(self.multiplier, buf);
+        }
+        if self.divisor != 0u32 {
+            ::buffa::encoding::Tag::new(7u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.divisor, buf);
+        }
+        if self.offset != 0i32 {
+            ::buffa::encoding::Tag::new(8u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_sint32(self.offset, buf);
+        }
+        if self.interval_ms != 0u32 {
+            ::buffa::encoding::Tag::new(9u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.interval_ms, buf);
+        }
+        if self.host_only {
+            ::buffa::encoding::Tag::new(10u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_bool(self.host_only, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.index = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.kind = ::buffa::EnumValue::from(::buffa::types::decode_int32(buf)?);
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.bus = ::buffa::types::decode_uint32(buf)?;
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.address = ::buffa::types::decode_uint32(buf)?;
+            }
+            5u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 5u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.channel = ::buffa::types::decode_uint32(buf)?;
+            }
+            6u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 6u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.multiplier = ::buffa::types::decode_sint32(buf)?;
+            }
+            7u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 7u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.divisor = ::buffa::types::decode_uint32(buf)?;
+            }
+            8u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 8u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.offset = ::buffa::types::decode_sint32(buf)?;
+            }
+            9u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 9u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.interval_ms = ::buffa::types::decode_uint32(buf)?;
+            }
+            10u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 10u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.host_only = ::buffa::types::decode_bool(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.index = 0u32;
+        self.kind = ::buffa::EnumValue::from(0);
+        self.bus = 0u32;
+        self.address = 0u32;
+        self.channel = 0u32;
+        self.multiplier = 0i32;
+        self.divisor = 0u32;
+        self.offset = 0i32;
+        self.interval_ms = 0u32;
+        self.host_only = false;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlSensor {
+    const PROTO_FQN: &'static str = "schema.v1.ControlSensor";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlFan describes a fan to the auxiliary core.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlFan {
+    /// Counts from 0.
+    ///
+    /// Field 1: `index`
+    pub index: u32,
+    /// Field 2: `pwm`
+    pub pwm: u32,
+    /// The index of the sensor that measures its speed.
+    ///
+    /// Field 3: `tach`
+    pub tach: u32,
+    /// The index of the sensor that the curve is about.
+    ///
+    /// Field 4: `input`
+    pub input: u32,
+    /// Never less than this, whatever the curve says.
+    ///
+    /// Field 5: `min_duty_percent`
+    pub min_duty_percent: u32,
+    /// From this temperature on the fan is released, in thousandths of a degree.
+    ///
+    /// Field 6: `critical`
+    pub critical: i32,
+    /// How many ControlCurvePoint belong to it.
+    ///
+    /// Field 7: `points`
+    pub points: u32,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlFan {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlFan")
+            .field("index", &self.index)
+            .field("pwm", &self.pwm)
+            .field("tach", &self.tach)
+            .field("input", &self.input)
+            .field("min_duty_percent", &self.min_duty_percent)
+            .field("critical", &self.critical)
+            .field("points", &self.points)
+            .finish()
+    }
+}
+impl ControlFan {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlFan";
+}
+impl ::buffa::DefaultInstance for ControlFan {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlFan> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlFan {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlFan";
+    const FULL_NAME: &'static str = "schema.v1.ControlFan";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlFan";
+}
+impl ::buffa::Message for ControlFan {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.index != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+        }
+        if self.pwm != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.pwm) as u32;
+        }
+        if self.tach != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.tach) as u32;
+        }
+        if self.input != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.input) as u32;
+        }
+        if self.min_duty_percent != 0u32 {
+            size
+                += 1u32
+                    + ::buffa::types::uint32_encoded_len(self.min_duty_percent) as u32;
+        }
+        if self.critical != 0i32 {
+            size += 1u32 + ::buffa::types::sint32_encoded_len(self.critical) as u32;
+        }
+        if self.points != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.points) as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.index != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.index, buf);
+        }
+        if self.pwm != 0u32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.pwm, buf);
+        }
+        if self.tach != 0u32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.tach, buf);
+        }
+        if self.input != 0u32 {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.input, buf);
+        }
+        if self.min_duty_percent != 0u32 {
+            ::buffa::encoding::Tag::new(5u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.min_duty_percent, buf);
+        }
+        if self.critical != 0i32 {
+            ::buffa::encoding::Tag::new(6u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_sint32(self.critical, buf);
+        }
+        if self.points != 0u32 {
+            ::buffa::encoding::Tag::new(7u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.points, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.index = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.pwm = ::buffa::types::decode_uint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.tach = ::buffa::types::decode_uint32(buf)?;
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.input = ::buffa::types::decode_uint32(buf)?;
+            }
+            5u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 5u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.min_duty_percent = ::buffa::types::decode_uint32(buf)?;
+            }
+            6u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 6u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.critical = ::buffa::types::decode_sint32(buf)?;
+            }
+            7u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 7u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.points = ::buffa::types::decode_uint32(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.index = 0u32;
+        self.pwm = 0u32;
+        self.tach = 0u32;
+        self.input = 0u32;
+        self.min_duty_percent = 0u32;
+        self.critical = 0i32;
+        self.points = 0u32;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlFan {
+    const PROTO_FQN: &'static str = "schema.v1.ControlFan";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlCurvePoint is one point of the curve of a fan. Between two points the
+/// duty follows a straight line, outside of them it stays that of the last one.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlCurvePoint {
+    /// Field 1: `fan`
+    pub fan: u32,
+    /// Counts from 0, with rising input values.
+    ///
+    /// Field 2: `index`
+    pub index: u32,
+    /// In thousandths of a degree.
+    ///
+    /// Field 3: `input`
+    pub input: i32,
+    /// Field 4: `duty_percent`
+    pub duty_percent: u32,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlCurvePoint {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlCurvePoint")
+            .field("fan", &self.fan)
+            .field("index", &self.index)
+            .field("input", &self.input)
+            .field("duty_percent", &self.duty_percent)
+            .finish()
+    }
+}
+impl ControlCurvePoint {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlCurvePoint";
+}
+impl ::buffa::DefaultInstance for ControlCurvePoint {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlCurvePoint> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlCurvePoint {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlCurvePoint";
+    const FULL_NAME: &'static str = "schema.v1.ControlCurvePoint";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlCurvePoint";
+}
+impl ::buffa::Message for ControlCurvePoint {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.fan != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.fan) as u32;
+        }
+        if self.index != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+        }
+        if self.input != 0i32 {
+            size += 1u32 + ::buffa::types::sint32_encoded_len(self.input) as u32;
+        }
+        if self.duty_percent != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.duty_percent) as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.fan != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.fan, buf);
+        }
+        if self.index != 0u32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.index, buf);
+        }
+        if self.input != 0i32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_sint32(self.input, buf);
+        }
+        if self.duty_percent != 0u32 {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.duty_percent, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.fan = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.index = ::buffa::types::decode_uint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.input = ::buffa::types::decode_sint32(buf)?;
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.duty_percent = ::buffa::types::decode_uint32(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.fan = 0u32;
+        self.index = 0u32;
+        self.input = 0i32;
+        self.duty_percent = 0u32;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlCurvePoint {
+    const PROTO_FQN: &'static str = "schema.v1.ControlCurvePoint";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlStart ends the description. The auxiliary core starts only if it has
+/// received all of it, and keeps the fans released otherwise.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlStart {
+    /// Field 1: `sensors`
+    pub sensors: u32,
+    /// Field 2: `fans`
+    pub fans: u32,
+    /// CRC-32 (IEEE) over the encoded ControlSensor, ControlFan and
+    /// ControlCurvePoint messages in the order they were sent. Never 0.
+    ///
+    /// Field 3: `checksum`
+    pub checksum: u32,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlStart {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlStart")
+            .field("sensors", &self.sensors)
+            .field("fans", &self.fans)
+            .field("checksum", &self.checksum)
+            .finish()
+    }
+}
+impl ControlStart {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlStart";
+}
+impl ::buffa::DefaultInstance for ControlStart {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlStart> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlStart {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlStart";
+    const FULL_NAME: &'static str = "schema.v1.ControlStart";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlStart";
+}
+impl ::buffa::Message for ControlStart {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.sensors != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.sensors) as u32;
+        }
+        if self.fans != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.fans) as u32;
+        }
+        if self.checksum != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.checksum) as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.sensors != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.sensors, buf);
+        }
+        if self.fans != 0u32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.fans, buf);
+        }
+        if self.checksum != 0u32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.checksum, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.sensors = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.fans = ::buffa::types::decode_uint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.checksum = ::buffa::types::decode_uint32(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.sensors = 0u32;
+        self.fans = 0u32;
+        self.checksum = 0u32;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlStart {
+    const PROTO_FQN: &'static str = "schema.v1.ControlStart";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlReading is sent for every measurement of a sensor.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlReading {
+    /// Field 1: `index`
+    pub index: u32,
+    /// In thousandths of the unit. Means nothing unless valid.
+    ///
+    /// Field 2: `value`
+    pub value: i32,
+    /// How long ago it was measured.
+    ///
+    /// Field 3: `age_ms`
+    pub age_ms: u32,
+    /// Field 4: `valid`
+    pub valid: bool,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlReading {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlReading")
+            .field("index", &self.index)
+            .field("value", &self.value)
+            .field("age_ms", &self.age_ms)
+            .field("valid", &self.valid)
+            .finish()
+    }
+}
+impl ControlReading {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlReading";
+}
+impl ::buffa::DefaultInstance for ControlReading {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlReading> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlReading {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlReading";
+    const FULL_NAME: &'static str = "schema.v1.ControlReading";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlReading";
+}
+impl ::buffa::Message for ControlReading {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.index != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+        }
+        if self.value != 0i32 {
+            size += 1u32 + ::buffa::types::sint32_encoded_len(self.value) as u32;
+        }
+        if self.age_ms != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.age_ms) as u32;
+        }
+        if self.valid {
+            size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.index != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.index, buf);
+        }
+        if self.value != 0i32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_sint32(self.value, buf);
+        }
+        if self.age_ms != 0u32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.age_ms, buf);
+        }
+        if self.valid {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_bool(self.valid, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.index = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.value = ::buffa::types::decode_sint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.age_ms = ::buffa::types::decode_uint32(buf)?;
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.valid = ::buffa::types::decode_bool(buf)?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.index = 0u32;
+        self.value = 0i32;
+        self.age_ms = 0u32;
+        self.valid = false;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlReading {
+    const PROTO_FQN: &'static str = "schema.v1.ControlReading";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// ControlFanStatus is sent once a second and on every change.
+#[derive(Clone, PartialEq, Default)]
+pub struct ControlFanStatus {
+    /// Field 1: `index`
+    pub index: u32,
+    /// What the PWM is set to. 100 while the fan is released.
+    ///
+    /// Field 2: `duty_percent`
+    pub duty_percent: u32,
+    /// Field 3: `rpm`
+    pub rpm: u32,
+    /// Field 4: `released`
+    pub released: bool,
+    /// Field 5: `reason`
+    pub reason: ::buffa::EnumValue<ControlReleaseReason>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ControlFanStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ControlFanStatus")
+            .field("index", &self.index)
+            .field("duty_percent", &self.duty_percent)
+            .field("rpm", &self.rpm)
+            .field("released", &self.released)
+            .field("reason", &self.reason)
+            .finish()
+    }
+}
+impl ControlFanStatus {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlFanStatus";
+}
+impl ::buffa::DefaultInstance for ControlFanStatus {
+    fn default_instance() -> &'static Self {
+        static VALUE: ::buffa::__private::OnceBox<ControlFanStatus> = ::buffa::__private::OnceBox::new();
+        VALUE.get_or_init(|| ::buffa::alloc::boxed::Box::new(Self::default()))
+    }
+}
+impl ::buffa::MessageName for ControlFanStatus {
+    const PACKAGE: &'static str = "schema.v1";
+    const NAME: &'static str = "ControlFanStatus";
+    const FULL_NAME: &'static str = "schema.v1.ControlFanStatus";
+    const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlFanStatus";
+}
+impl ::buffa::Message for ControlFanStatus {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// The result is a `u32`; the protobuf specification requires all
+    /// messages to fit within 2 GiB (2,147,483,647 bytes), so a
+    /// compliant message will never overflow this type.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u32;
+        if self.index != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+        }
+        if self.duty_percent != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.duty_percent) as u32;
+        }
+        if self.rpm != 0u32 {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(self.rpm) as u32;
+        }
+        if self.released {
+            size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+        }
+        {
+            let val = self.reason.to_i32();
+            if val != 0 {
+                size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+            }
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u32;
+        size
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::bytes::BufMut,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.index != 0u32 {
+            ::buffa::encoding::Tag::new(1u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.index, buf);
+        }
+        if self.duty_percent != 0u32 {
+            ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.duty_percent, buf);
+        }
+        if self.rpm != 0u32 {
+            ::buffa::encoding::Tag::new(3u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(self.rpm, buf);
+        }
+        if self.released {
+            ::buffa::encoding::Tag::new(4u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_bool(self.released, buf);
+        }
+        {
+            let val = self.reason.to_i32();
+            if val != 0 {
+                ::buffa::encoding::Tag::new(5u32, ::buffa::encoding::WireType::Varint)
+                    .encode(buf);
+                ::buffa::types::encode_int32(val, buf);
+            }
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        depth: u32,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 1u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.index = ::buffa::types::decode_uint32(buf)?;
+            }
+            2u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 2u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.duty_percent = ::buffa::types::decode_uint32(buf)?;
+            }
+            3u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 3u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.rpm = ::buffa::types::decode_uint32(buf)?;
+            }
+            4u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 4u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.released = ::buffa::types::decode_bool(buf)?;
+            }
+            5u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 5u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.reason = ::buffa::EnumValue::from(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.index = 0u32;
+        self.duty_percent = 0u32;
+        self.rpm = 0u32;
+        self.released = false;
+        self.reason = ::buffa::EnumValue::from(0);
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ControlFanStatus {
+    const PROTO_FQN: &'static str = "schema.v1.ControlFanStatus";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }
@@ -58185,10 +60554,13 @@ pub mod __buffa {
             type View<'a> = GetConfigResponseView<'a>;
             type ViewHandle = GetConfigResponseOwnedView;
         }
-        /// Inter-core IPC messages exchanged over the AST2700 hardware mailbox between
-        /// the BootMCU RoT (Rust/no_std), the CA35 PSP (Go), and the SSP/TSP
-        /// coprocessors (Rust/no_std). One IpcEnvelope is one logical message; the
-        /// transport layer frames it across the 32-byte mailbox slots.
+        /// Inter-core IPC messages. One IpcEnvelope is one logical message.
+        ///
+        /// - Ping to RotStatus go over the hardware mailbox of the AST2700, between the
+        ///   BootMCU RoT (Rust/no_std) and the CA35 PSP (Go), in slots of 32 bytes.
+        /// - The Control messages go through rings in shared memory, in slots of 128
+        ///   bytes, between the main core (Go) and an auxiliary core that reads sensors
+        ///   and drives fans (Rust/no_std): ColdFire, Cortex-M3 or M4, by the chip.
         ///
         /// Kept deliberately scalar (no strings/repeated fields) in this first revision
         /// so the buffa runtime's allocations on the memory-constrained cores stay
@@ -58389,6 +60761,278 @@ pub mod __buffa {
                                 );
                             }
                         }
+                        6u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 6u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHello(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHello(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlHelloView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        7u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 7u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlHeartbeatView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        8u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 8u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlSensor(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlSensor(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlSensorView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        9u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 9u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFan(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFan(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlFanView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        10u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 10u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlCurvePointView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        11u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 11u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlStart(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlStart(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlStartView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        12u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 12u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlReading(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlReading(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlReadingView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
+                        13u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 13u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            if depth == 0 {
+                                return Err(::buffa::DecodeError::RecursionLimitExceeded);
+                            }
+                            let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                            if let Some(
+                                super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFanStatus(
+                                    ref mut existing,
+                                ),
+                            ) = view.payload
+                            {
+                                existing._merge_into_view(sub, depth - 1)?;
+                            } else {
+                                view.payload = Some(
+                                    super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFanStatus(
+                                        ::buffa::alloc::boxed::Box::new(
+                                            super::super::__buffa::view::ControlFanStatusView::_decode_depth(
+                                                sub,
+                                                depth - 1,
+                                            )?,
+                                        ),
+                                    ),
+                                );
+                            }
+                        }
                         _ => {
                             ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
                             let span_len = before_tag.len() - cur.len();
@@ -58466,6 +61110,78 @@ pub mod __buffa {
                                     ),
                                 )
                             }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHello(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlHello(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlSensor(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlSensor(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFan(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlFan(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlStart(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlStart(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlReading(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlReading(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
+                            super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFanStatus(
+                                v,
+                            ) => {
+                                super::super::__buffa::oneof::ipc_envelope::Payload::ControlFanStatus(
+                                    ::buffa::alloc::boxed::Box::new(
+                                        v.to_owned_from_source(__buffa_src),
+                                    ),
+                                )
+                            }
                         }),
                     __buffa_unknown_fields: self
                         .__buffa_unknown_fields
@@ -58518,6 +61234,86 @@ pub mod __buffa {
                                     + inner;
                         }
                         super::super::__buffa::view::oneof::ipc_envelope::Payload::RotStatus(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHello(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlSensor(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFan(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlStart(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlReading(
+                            x,
+                        ) => {
+                            let __slot = __cache.reserve();
+                            let inner = x.compute_size(__cache);
+                            __cache.set(__slot, inner);
+                            size
+                                += 1u32 + ::buffa::encoding::varint_len(inner as u64) as u32
+                                    + inner;
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFanStatus(
                             x,
                         ) => {
                             let __slot = __cache.reserve();
@@ -58597,6 +61393,118 @@ pub mod __buffa {
                         ) => {
                             ::buffa::encoding::Tag::new(
                                     5u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHello(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    6u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlHeartbeat(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    7u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlSensor(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    8u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFan(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    9u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlCurvePoint(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    10u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlStart(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    11u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlReading(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    12u32,
+                                    ::buffa::encoding::WireType::LengthDelimited,
+                                )
+                                .encode(buf);
+                            ::buffa::encoding::encode_varint(
+                                __cache.consume_next() as u64,
+                                buf,
+                            );
+                            x.write_to(__cache, buf);
+                        }
+                        super::super::__buffa::view::oneof::ipc_envelope::Payload::ControlFanStatus(
+                            x,
+                        ) => {
+                            ::buffa::encoding::Tag::new(
+                                    13u32,
                                     ::buffa::encoding::WireType::LengthDelimited,
                                 )
                                 .encode(buf);
@@ -59901,6 +62809,3297 @@ pub mod __buffa {
         impl ::buffa::HasMessageView for super::super::RotStatus {
             type View<'a> = RotStatusView<'a>;
             type ViewHandle = RotStatusOwnedView;
+        }
+        /// ControlHello is the first message of each side, and its answer to one. A
+        /// peer with another version is not talked to.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlHelloView<'a> {
+            /// Field 1: `version`
+            pub version: u32,
+            /// The chip that the firmware was built for, such as 2600.
+            ///
+            /// Field 2: `chip`
+            pub chip: u32,
+            /// The first four bytes of the source revision, for the log.
+            ///
+            /// Field 3: `build`
+            pub build: u32,
+            /// The kinds of sensors it can read: bit n is ControlSensorKind n.
+            ///
+            /// Field 4: `sensor_kinds`
+            pub sensor_kinds: u32,
+            /// Field 5: `max_sensors`
+            pub max_sensors: u32,
+            /// Field 6: `max_fans`
+            pub max_fans: u32,
+            /// The ControlStart.checksum that it runs with, 0 before the first one.
+            ///
+            /// Field 7: `checksum`
+            pub checksum: u32,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlHelloView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.version = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.chip = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.build = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.sensor_kinds = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        5u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 5u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.max_sensors = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        6u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 6u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.max_fans = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        7u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 7u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.checksum = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlHelloView<'a> {
+            type Owned = super::super::ControlHello;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlHello {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlHello {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlHello {
+                    version: self.version,
+                    chip: self.chip,
+                    build: self.build,
+                    sensor_kinds: self.sensor_kinds,
+                    max_sensors: self.max_sensors,
+                    max_fans: self.max_fans,
+                    checksum: self.checksum,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlHelloView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.version != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.version) as u32;
+                }
+                if self.chip != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.chip) as u32;
+                }
+                if self.build != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.build) as u32;
+                }
+                if self.sensor_kinds != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.sensor_kinds)
+                                as u32;
+                }
+                if self.max_sensors != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.max_sensors)
+                                as u32;
+                }
+                if self.max_fans != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.max_fans) as u32;
+                }
+                if self.checksum != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.checksum) as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.version != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.version, buf);
+                }
+                if self.chip != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.chip, buf);
+                }
+                if self.build != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.build, buf);
+                }
+                if self.sensor_kinds != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.sensor_kinds, buf);
+                }
+                if self.max_sensors != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            5u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.max_sensors, buf);
+                }
+                if self.max_fans != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            6u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.max_fans, buf);
+                }
+                if self.checksum != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            7u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.checksum, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlHelloView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlHello";
+            const FULL_NAME: &'static str = "schema.v1.ControlHello";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlHello";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlHelloView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<ControlHelloView<'static>> = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlHelloView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlHelloView<'static> {
+            type Reborrowed<'b> = ControlHelloView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlHello` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlHelloView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlHelloView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlHelloOwnedView(::buffa::OwnedView<ControlHelloView<'static>>);
+        impl ControlHelloOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlHelloOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlHelloOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlHello,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlHelloOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlHelloView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlHelloView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlHello {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `version`
+            #[must_use]
+            pub fn version(&self) -> u32 {
+                self.0.reborrow().version
+            }
+            /// The chip that the firmware was built for, such as 2600.
+            ///
+            /// Field 2: `chip`
+            #[must_use]
+            pub fn chip(&self) -> u32 {
+                self.0.reborrow().chip
+            }
+            /// The first four bytes of the source revision, for the log.
+            ///
+            /// Field 3: `build`
+            #[must_use]
+            pub fn build(&self) -> u32 {
+                self.0.reborrow().build
+            }
+            /// The kinds of sensors it can read: bit n is ControlSensorKind n.
+            ///
+            /// Field 4: `sensor_kinds`
+            #[must_use]
+            pub fn sensor_kinds(&self) -> u32 {
+                self.0.reborrow().sensor_kinds
+            }
+            /// Field 5: `max_sensors`
+            #[must_use]
+            pub fn max_sensors(&self) -> u32 {
+                self.0.reborrow().max_sensors
+            }
+            /// Field 6: `max_fans`
+            #[must_use]
+            pub fn max_fans(&self) -> u32 {
+                self.0.reborrow().max_fans
+            }
+            /// The ControlStart.checksum that it runs with, 0 before the first one.
+            ///
+            /// Field 7: `checksum`
+            #[must_use]
+            pub fn checksum(&self) -> u32 {
+                self.0.reborrow().checksum
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlHelloView<'static>>>
+        for ControlHelloOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlHelloView<'static>>) -> Self {
+                ControlHelloOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlHelloOwnedView>
+        for ::buffa::OwnedView<ControlHelloView<'static>> {
+            fn from(wrapper: ControlHelloOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlHelloView<'static>>>
+        for ControlHelloOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlHelloView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlHello {
+            type View<'a> = ControlHelloView<'a>;
+            type ViewHandle = ControlHelloOwnedView;
+        }
+        /// ControlHeartbeat is sent by both sides once a second.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlHeartbeatView<'a> {
+            /// Field 1: `count`
+            pub count: u32,
+            /// Field 2: `uptime_seconds`
+            pub uptime_seconds: u32,
+            /// From the auxiliary core only.
+            ///
+            /// Field 3: `loop`
+            pub r#loop: ::buffa::EnumValue<super::super::ControlLoopState>,
+            /// From the main core only: the host has power, so its sensors and fans count.
+            ///
+            /// Field 4: `host_on`
+            pub host_on: bool,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlHeartbeatView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.count = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.uptime_seconds = ::buffa::types::decode_uint32(
+                                &mut cur,
+                            )?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.r#loop = ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            );
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.host_on = ::buffa::types::decode_bool(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlHeartbeatView<'a> {
+            type Owned = super::super::ControlHeartbeat;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlHeartbeat {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlHeartbeat {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlHeartbeat {
+                    count: self.count,
+                    uptime_seconds: self.uptime_seconds,
+                    r#loop: self.r#loop,
+                    host_on: self.host_on,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlHeartbeatView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.count != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.count) as u32;
+                }
+                if self.uptime_seconds != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.uptime_seconds)
+                                as u32;
+                }
+                {
+                    let val = self.r#loop.to_i32();
+                    if val != 0 {
+                        size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+                    }
+                }
+                if self.host_on {
+                    size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.count != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.count, buf);
+                }
+                if self.uptime_seconds != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.uptime_seconds, buf);
+                }
+                {
+                    let val = self.r#loop.to_i32();
+                    if val != 0 {
+                        ::buffa::encoding::Tag::new(
+                                3u32,
+                                ::buffa::encoding::WireType::Varint,
+                            )
+                            .encode(buf);
+                        ::buffa::types::encode_int32(val, buf);
+                    }
+                }
+                if self.host_on {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_bool(self.host_on, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlHeartbeatView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlHeartbeat";
+            const FULL_NAME: &'static str = "schema.v1.ControlHeartbeat";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlHeartbeat";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlHeartbeatView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<
+                    ControlHeartbeatView<'static>,
+                > = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlHeartbeatView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlHeartbeatView<'static> {
+            type Reborrowed<'b> = ControlHeartbeatView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlHeartbeat` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlHeartbeatView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlHeartbeatView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlHeartbeatOwnedView(
+            ::buffa::OwnedView<ControlHeartbeatView<'static>>,
+        );
+        impl ControlHeartbeatOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlHeartbeatOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlHeartbeatOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlHeartbeat,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlHeartbeatOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlHeartbeatView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlHeartbeatView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlHeartbeat {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `count`
+            #[must_use]
+            pub fn count(&self) -> u32 {
+                self.0.reborrow().count
+            }
+            /// Field 2: `uptime_seconds`
+            #[must_use]
+            pub fn uptime_seconds(&self) -> u32 {
+                self.0.reborrow().uptime_seconds
+            }
+            /// From the auxiliary core only.
+            ///
+            /// Field 3: `loop`
+            #[must_use]
+            pub fn r#loop(&self) -> ::buffa::EnumValue<super::super::ControlLoopState> {
+                self.0.reborrow().r#loop
+            }
+            /// From the main core only: the host has power, so its sensors and fans count.
+            ///
+            /// Field 4: `host_on`
+            #[must_use]
+            pub fn host_on(&self) -> bool {
+                self.0.reborrow().host_on
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlHeartbeatView<'static>>>
+        for ControlHeartbeatOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlHeartbeatView<'static>>) -> Self {
+                ControlHeartbeatOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlHeartbeatOwnedView>
+        for ::buffa::OwnedView<ControlHeartbeatView<'static>> {
+            fn from(wrapper: ControlHeartbeatOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlHeartbeatView<'static>>>
+        for ControlHeartbeatOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlHeartbeatView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlHeartbeat {
+            type View<'a> = ControlHeartbeatView<'a>;
+            type ViewHandle = ControlHeartbeatOwnedView;
+        }
+        /// ControlSensor describes a sensor to the auxiliary core.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlSensorView<'a> {
+            /// Counts from 0.
+            ///
+            /// Field 1: `index`
+            pub index: u32,
+            /// Field 2: `kind`
+            pub kind: ::buffa::EnumValue<super::super::ControlSensorKind>,
+            /// Field 3: `bus`
+            pub bus: u32,
+            /// Field 4: `address`
+            pub address: u32,
+            /// Field 5: `channel`
+            pub channel: u32,
+            /// The value in thousandths of the unit is raw * multiplier / divisor +
+            /// offset. The raw value of a TMP75, SB-TSI or PECI sensor is in thousandths
+            /// of a degree, that of a tachometer in turns per minute.
+            ///
+            /// Field 6: `multiplier`
+            pub multiplier: i32,
+            /// Field 7: `divisor`
+            pub divisor: u32,
+            /// Field 8: `offset`
+            pub offset: i32,
+            /// Field 9: `interval_ms`
+            pub interval_ms: u32,
+            /// The sensor only means something while the host has power.
+            ///
+            /// Field 10: `host_only`
+            pub host_only: bool,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlSensorView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.index = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.kind = ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            );
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.bus = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.address = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        5u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 5u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.channel = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        6u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 6u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.multiplier = ::buffa::types::decode_sint32(&mut cur)?;
+                        }
+                        7u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 7u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.divisor = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        8u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 8u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.offset = ::buffa::types::decode_sint32(&mut cur)?;
+                        }
+                        9u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 9u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.interval_ms = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        10u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 10u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.host_only = ::buffa::types::decode_bool(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlSensorView<'a> {
+            type Owned = super::super::ControlSensor;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlSensor {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlSensor {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlSensor {
+                    index: self.index,
+                    kind: self.kind,
+                    bus: self.bus,
+                    address: self.address,
+                    channel: self.channel,
+                    multiplier: self.multiplier,
+                    divisor: self.divisor,
+                    offset: self.offset,
+                    interval_ms: self.interval_ms,
+                    host_only: self.host_only,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlSensorView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.index != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+                }
+                {
+                    let val = self.kind.to_i32();
+                    if val != 0 {
+                        size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+                    }
+                }
+                if self.bus != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.bus) as u32;
+                }
+                if self.address != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.address) as u32;
+                }
+                if self.channel != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.channel) as u32;
+                }
+                if self.multiplier != 0i32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::sint32_encoded_len(self.multiplier) as u32;
+                }
+                if self.divisor != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.divisor) as u32;
+                }
+                if self.offset != 0i32 {
+                    size
+                        += 1u32 + ::buffa::types::sint32_encoded_len(self.offset) as u32;
+                }
+                if self.interval_ms != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.interval_ms)
+                                as u32;
+                }
+                if self.host_only {
+                    size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.index != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.index, buf);
+                }
+                {
+                    let val = self.kind.to_i32();
+                    if val != 0 {
+                        ::buffa::encoding::Tag::new(
+                                2u32,
+                                ::buffa::encoding::WireType::Varint,
+                            )
+                            .encode(buf);
+                        ::buffa::types::encode_int32(val, buf);
+                    }
+                }
+                if self.bus != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.bus, buf);
+                }
+                if self.address != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.address, buf);
+                }
+                if self.channel != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            5u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.channel, buf);
+                }
+                if self.multiplier != 0i32 {
+                    ::buffa::encoding::Tag::new(
+                            6u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_sint32(self.multiplier, buf);
+                }
+                if self.divisor != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            7u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.divisor, buf);
+                }
+                if self.offset != 0i32 {
+                    ::buffa::encoding::Tag::new(
+                            8u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_sint32(self.offset, buf);
+                }
+                if self.interval_ms != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            9u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.interval_ms, buf);
+                }
+                if self.host_only {
+                    ::buffa::encoding::Tag::new(
+                            10u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_bool(self.host_only, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlSensorView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlSensor";
+            const FULL_NAME: &'static str = "schema.v1.ControlSensor";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlSensor";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlSensorView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<ControlSensorView<'static>> = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlSensorView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlSensorView<'static> {
+            type Reborrowed<'b> = ControlSensorView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlSensor` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlSensorView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlSensorView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlSensorOwnedView(
+            ::buffa::OwnedView<ControlSensorView<'static>>,
+        );
+        impl ControlSensorOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlSensorOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlSensorOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlSensor,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlSensorOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlSensorView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlSensorView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlSensor {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Counts from 0.
+            ///
+            /// Field 1: `index`
+            #[must_use]
+            pub fn index(&self) -> u32 {
+                self.0.reborrow().index
+            }
+            /// Field 2: `kind`
+            #[must_use]
+            pub fn kind(&self) -> ::buffa::EnumValue<super::super::ControlSensorKind> {
+                self.0.reborrow().kind
+            }
+            /// Field 3: `bus`
+            #[must_use]
+            pub fn bus(&self) -> u32 {
+                self.0.reborrow().bus
+            }
+            /// Field 4: `address`
+            #[must_use]
+            pub fn address(&self) -> u32 {
+                self.0.reborrow().address
+            }
+            /// Field 5: `channel`
+            #[must_use]
+            pub fn channel(&self) -> u32 {
+                self.0.reborrow().channel
+            }
+            /// The value in thousandths of the unit is raw * multiplier / divisor +
+            /// offset. The raw value of a TMP75, SB-TSI or PECI sensor is in thousandths
+            /// of a degree, that of a tachometer in turns per minute.
+            ///
+            /// Field 6: `multiplier`
+            #[must_use]
+            pub fn multiplier(&self) -> i32 {
+                self.0.reborrow().multiplier
+            }
+            /// Field 7: `divisor`
+            #[must_use]
+            pub fn divisor(&self) -> u32 {
+                self.0.reborrow().divisor
+            }
+            /// Field 8: `offset`
+            #[must_use]
+            pub fn offset(&self) -> i32 {
+                self.0.reborrow().offset
+            }
+            /// Field 9: `interval_ms`
+            #[must_use]
+            pub fn interval_ms(&self) -> u32 {
+                self.0.reborrow().interval_ms
+            }
+            /// The sensor only means something while the host has power.
+            ///
+            /// Field 10: `host_only`
+            #[must_use]
+            pub fn host_only(&self) -> bool {
+                self.0.reborrow().host_only
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlSensorView<'static>>>
+        for ControlSensorOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlSensorView<'static>>) -> Self {
+                ControlSensorOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlSensorOwnedView>
+        for ::buffa::OwnedView<ControlSensorView<'static>> {
+            fn from(wrapper: ControlSensorOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlSensorView<'static>>>
+        for ControlSensorOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlSensorView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlSensor {
+            type View<'a> = ControlSensorView<'a>;
+            type ViewHandle = ControlSensorOwnedView;
+        }
+        /// ControlFan describes a fan to the auxiliary core.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlFanView<'a> {
+            /// Counts from 0.
+            ///
+            /// Field 1: `index`
+            pub index: u32,
+            /// Field 2: `pwm`
+            pub pwm: u32,
+            /// The index of the sensor that measures its speed.
+            ///
+            /// Field 3: `tach`
+            pub tach: u32,
+            /// The index of the sensor that the curve is about.
+            ///
+            /// Field 4: `input`
+            pub input: u32,
+            /// Never less than this, whatever the curve says.
+            ///
+            /// Field 5: `min_duty_percent`
+            pub min_duty_percent: u32,
+            /// From this temperature on the fan is released, in thousandths of a degree.
+            ///
+            /// Field 6: `critical`
+            pub critical: i32,
+            /// How many ControlCurvePoint belong to it.
+            ///
+            /// Field 7: `points`
+            pub points: u32,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlFanView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.index = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.pwm = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.tach = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.input = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        5u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 5u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.min_duty_percent = ::buffa::types::decode_uint32(
+                                &mut cur,
+                            )?;
+                        }
+                        6u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 6u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.critical = ::buffa::types::decode_sint32(&mut cur)?;
+                        }
+                        7u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 7u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.points = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlFanView<'a> {
+            type Owned = super::super::ControlFan;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlFan {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlFan {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlFan {
+                    index: self.index,
+                    pwm: self.pwm,
+                    tach: self.tach,
+                    input: self.input,
+                    min_duty_percent: self.min_duty_percent,
+                    critical: self.critical,
+                    points: self.points,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlFanView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.index != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+                }
+                if self.pwm != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.pwm) as u32;
+                }
+                if self.tach != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.tach) as u32;
+                }
+                if self.input != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.input) as u32;
+                }
+                if self.min_duty_percent != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.min_duty_percent)
+                                as u32;
+                }
+                if self.critical != 0i32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::sint32_encoded_len(self.critical) as u32;
+                }
+                if self.points != 0u32 {
+                    size
+                        += 1u32 + ::buffa::types::uint32_encoded_len(self.points) as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.index != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.index, buf);
+                }
+                if self.pwm != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.pwm, buf);
+                }
+                if self.tach != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.tach, buf);
+                }
+                if self.input != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.input, buf);
+                }
+                if self.min_duty_percent != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            5u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.min_duty_percent, buf);
+                }
+                if self.critical != 0i32 {
+                    ::buffa::encoding::Tag::new(
+                            6u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_sint32(self.critical, buf);
+                }
+                if self.points != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            7u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.points, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlFanView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlFan";
+            const FULL_NAME: &'static str = "schema.v1.ControlFan";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlFan";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlFanView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<ControlFanView<'static>> = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlFanView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlFanView<'static> {
+            type Reborrowed<'b> = ControlFanView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlFan` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlFanView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlFanView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlFanOwnedView(::buffa::OwnedView<ControlFanView<'static>>);
+        impl ControlFanOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlFanOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlFanOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlFan,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlFanOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlFanView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlFanView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlFan {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Counts from 0.
+            ///
+            /// Field 1: `index`
+            #[must_use]
+            pub fn index(&self) -> u32 {
+                self.0.reborrow().index
+            }
+            /// Field 2: `pwm`
+            #[must_use]
+            pub fn pwm(&self) -> u32 {
+                self.0.reborrow().pwm
+            }
+            /// The index of the sensor that measures its speed.
+            ///
+            /// Field 3: `tach`
+            #[must_use]
+            pub fn tach(&self) -> u32 {
+                self.0.reborrow().tach
+            }
+            /// The index of the sensor that the curve is about.
+            ///
+            /// Field 4: `input`
+            #[must_use]
+            pub fn input(&self) -> u32 {
+                self.0.reborrow().input
+            }
+            /// Never less than this, whatever the curve says.
+            ///
+            /// Field 5: `min_duty_percent`
+            #[must_use]
+            pub fn min_duty_percent(&self) -> u32 {
+                self.0.reborrow().min_duty_percent
+            }
+            /// From this temperature on the fan is released, in thousandths of a degree.
+            ///
+            /// Field 6: `critical`
+            #[must_use]
+            pub fn critical(&self) -> i32 {
+                self.0.reborrow().critical
+            }
+            /// How many ControlCurvePoint belong to it.
+            ///
+            /// Field 7: `points`
+            #[must_use]
+            pub fn points(&self) -> u32 {
+                self.0.reborrow().points
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlFanView<'static>>>
+        for ControlFanOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlFanView<'static>>) -> Self {
+                ControlFanOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlFanOwnedView>
+        for ::buffa::OwnedView<ControlFanView<'static>> {
+            fn from(wrapper: ControlFanOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlFanView<'static>>>
+        for ControlFanOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlFanView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlFan {
+            type View<'a> = ControlFanView<'a>;
+            type ViewHandle = ControlFanOwnedView;
+        }
+        /// ControlCurvePoint is one point of the curve of a fan. Between two points the
+        /// duty follows a straight line, outside of them it stays that of the last one.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlCurvePointView<'a> {
+            /// Field 1: `fan`
+            pub fan: u32,
+            /// Counts from 0, with rising input values.
+            ///
+            /// Field 2: `index`
+            pub index: u32,
+            /// In thousandths of a degree.
+            ///
+            /// Field 3: `input`
+            pub input: i32,
+            /// Field 4: `duty_percent`
+            pub duty_percent: u32,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlCurvePointView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.fan = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.index = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.input = ::buffa::types::decode_sint32(&mut cur)?;
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.duty_percent = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlCurvePointView<'a> {
+            type Owned = super::super::ControlCurvePoint;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlCurvePoint {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlCurvePoint {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlCurvePoint {
+                    fan: self.fan,
+                    index: self.index,
+                    input: self.input,
+                    duty_percent: self.duty_percent,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlCurvePointView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.fan != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.fan) as u32;
+                }
+                if self.index != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+                }
+                if self.input != 0i32 {
+                    size += 1u32 + ::buffa::types::sint32_encoded_len(self.input) as u32;
+                }
+                if self.duty_percent != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.duty_percent)
+                                as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.fan != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.fan, buf);
+                }
+                if self.index != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.index, buf);
+                }
+                if self.input != 0i32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_sint32(self.input, buf);
+                }
+                if self.duty_percent != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.duty_percent, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlCurvePointView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlCurvePoint";
+            const FULL_NAME: &'static str = "schema.v1.ControlCurvePoint";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlCurvePoint";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlCurvePointView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<
+                    ControlCurvePointView<'static>,
+                > = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlCurvePointView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlCurvePointView<'static> {
+            type Reborrowed<'b> = ControlCurvePointView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlCurvePoint` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlCurvePointView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlCurvePointView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlCurvePointOwnedView(
+            ::buffa::OwnedView<ControlCurvePointView<'static>>,
+        );
+        impl ControlCurvePointOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlCurvePointOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlCurvePointOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlCurvePoint,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlCurvePointOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlCurvePointView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlCurvePointView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlCurvePoint {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `fan`
+            #[must_use]
+            pub fn fan(&self) -> u32 {
+                self.0.reborrow().fan
+            }
+            /// Counts from 0, with rising input values.
+            ///
+            /// Field 2: `index`
+            #[must_use]
+            pub fn index(&self) -> u32 {
+                self.0.reborrow().index
+            }
+            /// In thousandths of a degree.
+            ///
+            /// Field 3: `input`
+            #[must_use]
+            pub fn input(&self) -> i32 {
+                self.0.reborrow().input
+            }
+            /// Field 4: `duty_percent`
+            #[must_use]
+            pub fn duty_percent(&self) -> u32 {
+                self.0.reborrow().duty_percent
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlCurvePointView<'static>>>
+        for ControlCurvePointOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlCurvePointView<'static>>) -> Self {
+                ControlCurvePointOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlCurvePointOwnedView>
+        for ::buffa::OwnedView<ControlCurvePointView<'static>> {
+            fn from(wrapper: ControlCurvePointOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlCurvePointView<'static>>>
+        for ControlCurvePointOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlCurvePointView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlCurvePoint {
+            type View<'a> = ControlCurvePointView<'a>;
+            type ViewHandle = ControlCurvePointOwnedView;
+        }
+        /// ControlStart ends the description. The auxiliary core starts only if it has
+        /// received all of it, and keeps the fans released otherwise.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlStartView<'a> {
+            /// Field 1: `sensors`
+            pub sensors: u32,
+            /// Field 2: `fans`
+            pub fans: u32,
+            /// CRC-32 (IEEE) over the encoded ControlSensor, ControlFan and
+            /// ControlCurvePoint messages in the order they were sent. Never 0.
+            ///
+            /// Field 3: `checksum`
+            pub checksum: u32,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlStartView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.sensors = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.fans = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.checksum = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlStartView<'a> {
+            type Owned = super::super::ControlStart;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlStart {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlStart {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlStart {
+                    sensors: self.sensors,
+                    fans: self.fans,
+                    checksum: self.checksum,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlStartView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.sensors != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.sensors) as u32;
+                }
+                if self.fans != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.fans) as u32;
+                }
+                if self.checksum != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.checksum) as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.sensors != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.sensors, buf);
+                }
+                if self.fans != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.fans, buf);
+                }
+                if self.checksum != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.checksum, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlStartView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlStart";
+            const FULL_NAME: &'static str = "schema.v1.ControlStart";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlStart";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlStartView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<ControlStartView<'static>> = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlStartView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlStartView<'static> {
+            type Reborrowed<'b> = ControlStartView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlStart` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlStartView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlStartView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlStartOwnedView(::buffa::OwnedView<ControlStartView<'static>>);
+        impl ControlStartOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlStartOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlStartOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlStart,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlStartOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlStartView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlStartView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlStart {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `sensors`
+            #[must_use]
+            pub fn sensors(&self) -> u32 {
+                self.0.reborrow().sensors
+            }
+            /// Field 2: `fans`
+            #[must_use]
+            pub fn fans(&self) -> u32 {
+                self.0.reborrow().fans
+            }
+            /// CRC-32 (IEEE) over the encoded ControlSensor, ControlFan and
+            /// ControlCurvePoint messages in the order they were sent. Never 0.
+            ///
+            /// Field 3: `checksum`
+            #[must_use]
+            pub fn checksum(&self) -> u32 {
+                self.0.reborrow().checksum
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlStartView<'static>>>
+        for ControlStartOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlStartView<'static>>) -> Self {
+                ControlStartOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlStartOwnedView>
+        for ::buffa::OwnedView<ControlStartView<'static>> {
+            fn from(wrapper: ControlStartOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlStartView<'static>>>
+        for ControlStartOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlStartView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlStart {
+            type View<'a> = ControlStartView<'a>;
+            type ViewHandle = ControlStartOwnedView;
+        }
+        /// ControlReading is sent for every measurement of a sensor.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlReadingView<'a> {
+            /// Field 1: `index`
+            pub index: u32,
+            /// In thousandths of the unit. Means nothing unless valid.
+            ///
+            /// Field 2: `value`
+            pub value: i32,
+            /// How long ago it was measured.
+            ///
+            /// Field 3: `age_ms`
+            pub age_ms: u32,
+            /// Field 4: `valid`
+            pub valid: bool,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlReadingView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.index = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.value = ::buffa::types::decode_sint32(&mut cur)?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.age_ms = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.valid = ::buffa::types::decode_bool(&mut cur)?;
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlReadingView<'a> {
+            type Owned = super::super::ControlReading;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlReading {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlReading {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlReading {
+                    index: self.index,
+                    value: self.value,
+                    age_ms: self.age_ms,
+                    valid: self.valid,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlReadingView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.index != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+                }
+                if self.value != 0i32 {
+                    size += 1u32 + ::buffa::types::sint32_encoded_len(self.value) as u32;
+                }
+                if self.age_ms != 0u32 {
+                    size
+                        += 1u32 + ::buffa::types::uint32_encoded_len(self.age_ms) as u32;
+                }
+                if self.valid {
+                    size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.index != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.index, buf);
+                }
+                if self.value != 0i32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_sint32(self.value, buf);
+                }
+                if self.age_ms != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.age_ms, buf);
+                }
+                if self.valid {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_bool(self.valid, buf);
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlReadingView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlReading";
+            const FULL_NAME: &'static str = "schema.v1.ControlReading";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlReading";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlReadingView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<ControlReadingView<'static>> = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlReadingView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlReadingView<'static> {
+            type Reborrowed<'b> = ControlReadingView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlReading` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlReadingView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlReadingView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlReadingOwnedView(
+            ::buffa::OwnedView<ControlReadingView<'static>>,
+        );
+        impl ControlReadingOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlReadingOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlReadingOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlReading,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlReadingOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlReadingView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlReadingView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlReading {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `index`
+            #[must_use]
+            pub fn index(&self) -> u32 {
+                self.0.reborrow().index
+            }
+            /// In thousandths of the unit. Means nothing unless valid.
+            ///
+            /// Field 2: `value`
+            #[must_use]
+            pub fn value(&self) -> i32 {
+                self.0.reborrow().value
+            }
+            /// How long ago it was measured.
+            ///
+            /// Field 3: `age_ms`
+            #[must_use]
+            pub fn age_ms(&self) -> u32 {
+                self.0.reborrow().age_ms
+            }
+            /// Field 4: `valid`
+            #[must_use]
+            pub fn valid(&self) -> bool {
+                self.0.reborrow().valid
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlReadingView<'static>>>
+        for ControlReadingOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlReadingView<'static>>) -> Self {
+                ControlReadingOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlReadingOwnedView>
+        for ::buffa::OwnedView<ControlReadingView<'static>> {
+            fn from(wrapper: ControlReadingOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlReadingView<'static>>>
+        for ControlReadingOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlReadingView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlReading {
+            type View<'a> = ControlReadingView<'a>;
+            type ViewHandle = ControlReadingOwnedView;
+        }
+        /// ControlFanStatus is sent once a second and on every change.
+        #[derive(Clone, Debug, Default)]
+        pub struct ControlFanStatusView<'a> {
+            /// Field 1: `index`
+            pub index: u32,
+            /// What the PWM is set to. 100 while the fan is released.
+            ///
+            /// Field 2: `duty_percent`
+            pub duty_percent: u32,
+            /// Field 3: `rpm`
+            pub rpm: u32,
+            /// Field 4: `released`
+            pub released: bool,
+            /// Field 5: `reason`
+            pub reason: ::buffa::EnumValue<super::super::ControlReleaseReason>,
+            pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+        }
+        impl<'a> ControlFanStatusView<'a> {
+            /// Decode from `buf`, enforcing a recursion depth limit for nested messages.
+            ///
+            /// Called by [`::buffa::MessageView::decode_view`] with [`::buffa::RECURSION_LIMIT`]
+            /// and by generated sub-message decode arms with `depth - 1`.
+            ///
+            /// **Not part of the public API.** Named with a leading underscore to
+            /// signal that it is for generated-code use only.
+            #[doc(hidden)]
+            pub fn _decode_depth(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                let mut view = Self::default();
+                view._merge_into_view(buf, depth)?;
+                ::core::result::Result::Ok(view)
+            }
+            /// Merge fields from `buf` into this view (proto merge semantics).
+            ///
+            /// Repeated fields append; singular fields last-wins; singular
+            /// MESSAGE fields merge recursively. Used by sub-message decode
+            /// arms when the same field appears multiple times on the wire.
+            ///
+            /// **Not part of the public API.**
+            #[doc(hidden)]
+            pub fn _merge_into_view(
+                &mut self,
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+                let _ = depth;
+                #[allow(unused_variables)]
+                let view = self;
+                let mut cur: &'a [u8] = buf;
+                while !cur.is_empty() {
+                    let before_tag = cur;
+                    let tag = ::buffa::encoding::Tag::decode(&mut cur)?;
+                    match tag.field_number() {
+                        1u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 1u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.index = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        2u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 2u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.duty_percent = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        3u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 3u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.rpm = ::buffa::types::decode_uint32(&mut cur)?;
+                        }
+                        4u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 4u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.released = ::buffa::types::decode_bool(&mut cur)?;
+                        }
+                        5u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 5u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.reason = ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            );
+                        }
+                        _ => {
+                            ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
+                            let span_len = before_tag.len() - cur.len();
+                            view.__buffa_unknown_fields
+                                .push_raw(&before_tag[..span_len]);
+                        }
+                    }
+                }
+                ::core::result::Result::Ok(())
+            }
+        }
+        impl<'a> ::buffa::MessageView<'a> for ControlFanStatusView<'a> {
+            type Owned = super::super::ControlFanStatus;
+            fn decode_view(
+                buf: &'a [u8],
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, ::buffa::RECURSION_LIMIT)
+            }
+            fn decode_view_with_limit(
+                buf: &'a [u8],
+                depth: u32,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                Self::_decode_depth(buf, depth)
+            }
+            fn to_owned_message(&self) -> super::super::ControlFanStatus {
+                self.to_owned_from_source(None)
+            }
+            #[allow(clippy::useless_conversion, clippy::needless_update)]
+            fn to_owned_from_source(
+                &self,
+                __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+            ) -> super::super::ControlFanStatus {
+                #[allow(unused_imports)]
+                use ::buffa::alloc::string::ToString as _;
+                let _ = __buffa_src;
+                super::super::ControlFanStatus {
+                    index: self.index,
+                    duty_percent: self.duty_percent,
+                    rpm: self.rpm,
+                    released: self.released,
+                    reason: self.reason,
+                    __buffa_unknown_fields: self
+                        .__buffa_unknown_fields
+                        .to_owned()
+                        .unwrap_or_default()
+                        .into(),
+                    ..::core::default::Default::default()
+                }
+            }
+        }
+        impl<'a> ::buffa::ViewEncode<'a> for ControlFanStatusView<'a> {
+            #[allow(clippy::needless_borrow, clippy::let_and_return)]
+            fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                let mut size = 0u32;
+                if self.index != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.index) as u32;
+                }
+                if self.duty_percent != 0u32 {
+                    size
+                        += 1u32
+                            + ::buffa::types::uint32_encoded_len(self.duty_percent)
+                                as u32;
+                }
+                if self.rpm != 0u32 {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(self.rpm) as u32;
+                }
+                if self.released {
+                    size += 1u32 + ::buffa::types::BOOL_ENCODED_LEN as u32;
+                }
+                {
+                    let val = self.reason.to_i32();
+                    if val != 0 {
+                        size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+                    }
+                }
+                size += self.__buffa_unknown_fields.encoded_len() as u32;
+                size
+            }
+            #[allow(clippy::needless_borrow)]
+            fn write_to(
+                &self,
+                _cache: &mut ::buffa::SizeCache,
+                buf: &mut impl ::buffa::bytes::BufMut,
+            ) {
+                #[allow(unused_imports)]
+                use ::buffa::Enumeration as _;
+                if self.index != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            1u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.index, buf);
+                }
+                if self.duty_percent != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            2u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.duty_percent, buf);
+                }
+                if self.rpm != 0u32 {
+                    ::buffa::encoding::Tag::new(
+                            3u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(self.rpm, buf);
+                }
+                if self.released {
+                    ::buffa::encoding::Tag::new(
+                            4u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_bool(self.released, buf);
+                }
+                {
+                    let val = self.reason.to_i32();
+                    if val != 0 {
+                        ::buffa::encoding::Tag::new(
+                                5u32,
+                                ::buffa::encoding::WireType::Varint,
+                            )
+                            .encode(buf);
+                        ::buffa::types::encode_int32(val, buf);
+                    }
+                }
+                self.__buffa_unknown_fields.write_to(buf);
+            }
+        }
+        impl<'a> ::buffa::MessageName for ControlFanStatusView<'a> {
+            const PACKAGE: &'static str = "schema.v1";
+            const NAME: &'static str = "ControlFanStatus";
+            const FULL_NAME: &'static str = "schema.v1.ControlFanStatus";
+            const TYPE_URL: &'static str = "type.googleapis.com/schema.v1.ControlFanStatus";
+        }
+        impl<'v> ::buffa::DefaultViewInstance for ControlFanStatusView<'v> {
+            fn default_view_instance<'a>() -> &'a Self
+            where
+                Self: 'a,
+            {
+                static VALUE: ::buffa::__private::OnceBox<
+                    ControlFanStatusView<'static>,
+                > = ::buffa::__private::OnceBox::new();
+                VALUE
+                    .get_or_init(|| ::buffa::alloc::boxed::Box::new(
+                        <ControlFanStatusView<'static>>::default(),
+                    ))
+            }
+        }
+        impl ::buffa::ViewReborrow for ControlFanStatusView<'static> {
+            type Reborrowed<'b> = ControlFanStatusView<'b>;
+            fn reborrow<'b>(this: &'b Self) -> &'b Self::Reborrowed<'b> {
+                this
+            }
+        }
+        /** Self-contained, `'static` owned view of a `ControlFanStatus` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ControlFanStatusView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ControlFanStatusView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+        #[derive(Clone, Debug)]
+        pub struct ControlFanStatusOwnedView(
+            ::buffa::OwnedView<ControlFanStatusView<'static>>,
+        );
+        impl ControlFanStatusOwnedView {
+            /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+            ///
+            /// The view borrows directly from the buffer's data; the buffer is
+            /// retained inside the returned handle.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+            /// protobuf data.
+            pub fn decode(
+                bytes: ::buffa::bytes::Bytes,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlFanStatusOwnedView(::buffa::OwnedView::decode(bytes)?),
+                )
+            }
+            /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+            /// max message size).
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+            /// exceeds the configured limits.
+            pub fn decode_with_options(
+                bytes: ::buffa::bytes::Bytes,
+                opts: &::buffa::DecodeOptions,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlFanStatusOwnedView(
+                        ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+                    ),
+                )
+            }
+            /// Build from an owned message via an encode → decode round-trip.
+            ///
+            /// # Errors
+            ///
+            /// Returns [`::buffa::DecodeError`] if the re-encoded bytes are
+            /// somehow invalid (should not happen for well-formed messages).
+            pub fn from_owned(
+                msg: &super::super::ControlFanStatus,
+            ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+                ::core::result::Result::Ok(
+                    ControlFanStatusOwnedView(::buffa::OwnedView::from_owned(msg)?),
+                )
+            }
+            /// Borrow the full [`ControlFanStatusView`] with its lifetime tied to `&self`.
+            #[must_use]
+            pub fn view(&self) -> &ControlFanStatusView<'_> {
+                self.0.reborrow()
+            }
+            /// Convert to the owned message type.
+            #[must_use]
+            pub fn to_owned_message(&self) -> super::super::ControlFanStatus {
+                self.0.to_owned_message()
+            }
+            /// The underlying bytes buffer.
+            #[must_use]
+            pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+                self.0.bytes()
+            }
+            /// Consume the handle, returning the underlying bytes buffer.
+            #[must_use]
+            pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+                self.0.into_bytes()
+            }
+            /// Field 1: `index`
+            #[must_use]
+            pub fn index(&self) -> u32 {
+                self.0.reborrow().index
+            }
+            /// What the PWM is set to. 100 while the fan is released.
+            ///
+            /// Field 2: `duty_percent`
+            #[must_use]
+            pub fn duty_percent(&self) -> u32 {
+                self.0.reborrow().duty_percent
+            }
+            /// Field 3: `rpm`
+            #[must_use]
+            pub fn rpm(&self) -> u32 {
+                self.0.reborrow().rpm
+            }
+            /// Field 4: `released`
+            #[must_use]
+            pub fn released(&self) -> bool {
+                self.0.reborrow().released
+            }
+            /// Field 5: `reason`
+            #[must_use]
+            pub fn reason(
+                &self,
+            ) -> ::buffa::EnumValue<super::super::ControlReleaseReason> {
+                self.0.reborrow().reason
+            }
+        }
+        impl ::core::convert::From<::buffa::OwnedView<ControlFanStatusView<'static>>>
+        for ControlFanStatusOwnedView {
+            fn from(inner: ::buffa::OwnedView<ControlFanStatusView<'static>>) -> Self {
+                ControlFanStatusOwnedView(inner)
+            }
+        }
+        impl ::core::convert::From<ControlFanStatusOwnedView>
+        for ::buffa::OwnedView<ControlFanStatusView<'static>> {
+            fn from(wrapper: ControlFanStatusOwnedView) -> Self {
+                wrapper.0
+            }
+        }
+        impl ::core::convert::AsRef<::buffa::OwnedView<ControlFanStatusView<'static>>>
+        for ControlFanStatusOwnedView {
+            fn as_ref(&self) -> &::buffa::OwnedView<ControlFanStatusView<'static>> {
+                &self.0
+            }
+        }
+        impl ::buffa::HasMessageView for super::super::ControlFanStatus {
+            type View<'a> = ControlFanStatusView<'a>;
+            type ViewHandle = ControlFanStatusOwnedView;
         }
         /// settings.proto models the management-plane (appliance/device) system settings
         /// surfaced on Facet's Settings page: time/NTP, the management network
@@ -91676,6 +97875,60 @@ pub mod __buffa {
                             super::super::super::super::__buffa::view::RotStatusView<'a>,
                         >,
                     ),
+                    ControlHello(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlHelloView<
+                                'a,
+                            >,
+                        >,
+                    ),
+                    ControlHeartbeat(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlHeartbeatView<
+                                'a,
+                            >,
+                        >,
+                    ),
+                    ControlSensor(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlSensorView<
+                                'a,
+                            >,
+                        >,
+                    ),
+                    ControlFan(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlFanView<'a>,
+                        >,
+                    ),
+                    ControlCurvePoint(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlCurvePointView<
+                                'a,
+                            >,
+                        >,
+                    ),
+                    ControlStart(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlStartView<
+                                'a,
+                            >,
+                        >,
+                    ),
+                    ControlReading(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlReadingView<
+                                'a,
+                            >,
+                        >,
+                    ),
+                    ControlFanStatus(
+                        ::buffa::alloc::boxed::Box<
+                            super::super::super::super::__buffa::view::ControlFanStatusView<
+                                'a,
+                            >,
+                        >,
+                    ),
                 }
             }
         }
@@ -91738,6 +97991,28 @@ pub mod __buffa {
                     ::buffa::alloc::boxed::Box<super::super::super::GetRotStatus>,
                 ),
                 RotStatus(::buffa::alloc::boxed::Box<super::super::super::RotStatus>),
+                ControlHello(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlHello>,
+                ),
+                ControlHeartbeat(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlHeartbeat>,
+                ),
+                ControlSensor(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlSensor>,
+                ),
+                ControlFan(::buffa::alloc::boxed::Box<super::super::super::ControlFan>),
+                ControlCurvePoint(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlCurvePoint>,
+                ),
+                ControlStart(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlStart>,
+                ),
+                ControlReading(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlReading>,
+                ),
+                ControlFanStatus(
+                    ::buffa::alloc::boxed::Box<super::super::super::ControlFanStatus>,
+                ),
             }
             impl ::buffa::Oneof for Payload {}
             impl From<super::super::super::Ping> for Payload {
@@ -91779,6 +98054,94 @@ pub mod __buffa {
             impl From<super::super::super::RotStatus>
             for ::core::option::Option<Payload> {
                 fn from(v: super::super::super::RotStatus) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlHello> for Payload {
+                fn from(v: super::super::super::ControlHello) -> Self {
+                    Self::ControlHello(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlHello>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlHello) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlHeartbeat> for Payload {
+                fn from(v: super::super::super::ControlHeartbeat) -> Self {
+                    Self::ControlHeartbeat(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlHeartbeat>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlHeartbeat) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlSensor> for Payload {
+                fn from(v: super::super::super::ControlSensor) -> Self {
+                    Self::ControlSensor(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlSensor>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlSensor) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlFan> for Payload {
+                fn from(v: super::super::super::ControlFan) -> Self {
+                    Self::ControlFan(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlFan>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlFan) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlCurvePoint> for Payload {
+                fn from(v: super::super::super::ControlCurvePoint) -> Self {
+                    Self::ControlCurvePoint(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlCurvePoint>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlCurvePoint) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlStart> for Payload {
+                fn from(v: super::super::super::ControlStart) -> Self {
+                    Self::ControlStart(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlStart>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlStart) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlReading> for Payload {
+                fn from(v: super::super::super::ControlReading) -> Self {
+                    Self::ControlReading(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlReading>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlReading) -> Self {
+                    Self::Some(Payload::from(v))
+                }
+            }
+            impl From<super::super::super::ControlFanStatus> for Payload {
+                fn from(v: super::super::super::ControlFanStatus) -> Self {
+                    Self::ControlFanStatus(::buffa::alloc::boxed::Box::new(v))
+                }
+            }
+            impl From<super::super::super::ControlFanStatus>
+            for ::core::option::Option<Payload> {
+                fn from(v: super::super::super::ControlFanStatus) -> Self {
                     Self::Some(Payload::from(v))
                 }
             }
@@ -92141,6 +98504,38 @@ pub use self::__buffa::view::GetRotStatusOwnedView;
 pub use self::__buffa::view::RotStatusView;
 #[doc(inline)]
 pub use self::__buffa::view::RotStatusOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlHelloView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlHelloOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlHeartbeatView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlHeartbeatOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlSensorView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlSensorOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlFanView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlFanOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlCurvePointView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlCurvePointOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlStartView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlStartOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlReadingView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlReadingOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlFanStatusView;
+#[doc(inline)]
+pub use self::__buffa::view::ControlFanStatusOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::TimeSettingsView;
 #[doc(inline)]

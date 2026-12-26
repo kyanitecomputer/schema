@@ -21,6 +21,191 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ControlLoopState is what the loop does with the fans.
+type ControlLoopState int32
+
+const (
+	// Not configured. All fans are released.
+	ControlLoopState_CONTROL_LOOP_STATE_UNSPECIFIED ControlLoopState = 0
+	// At least one fan is released because of a fault.
+	ControlLoopState_CONTROL_LOOP_STATE_RELEASED ControlLoopState = 1
+	// Every fan follows its curve.
+	ControlLoopState_CONTROL_LOOP_STATE_CONTROLLED ControlLoopState = 2
+)
+
+// Enum value maps for ControlLoopState.
+var (
+	ControlLoopState_name = map[int32]string{
+		0: "CONTROL_LOOP_STATE_UNSPECIFIED",
+		1: "CONTROL_LOOP_STATE_RELEASED",
+		2: "CONTROL_LOOP_STATE_CONTROLLED",
+	}
+	ControlLoopState_value = map[string]int32{
+		"CONTROL_LOOP_STATE_UNSPECIFIED": 0,
+		"CONTROL_LOOP_STATE_RELEASED":    1,
+		"CONTROL_LOOP_STATE_CONTROLLED":  2,
+	}
+)
+
+func (x ControlLoopState) Enum() *ControlLoopState {
+	p := new(ControlLoopState)
+	*p = x
+	return p
+}
+
+func (x ControlLoopState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ControlLoopState) Descriptor() protoreflect.EnumDescriptor {
+	return file_schema_v1_ipc_proto_enumTypes[0].Descriptor()
+}
+
+func (ControlLoopState) Type() protoreflect.EnumType {
+	return &file_schema_v1_ipc_proto_enumTypes[0]
+}
+
+func (x ControlLoopState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ControlLoopState.Descriptor instead.
+func (ControlLoopState) EnumDescriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{0}
+}
+
+// ControlSensorKind is how a sensor is read. The numbers are bits in
+// ControlHello.sensor_kinds.
+type ControlSensorKind int32
+
+const (
+	ControlSensorKind_CONTROL_SENSOR_KIND_UNSPECIFIED ControlSensorKind = 0
+	// channel is the ADC channel.
+	ControlSensorKind_CONTROL_SENSOR_KIND_ADC ControlSensorKind = 1
+	// channel is the tachometer input.
+	ControlSensorKind_CONTROL_SENSOR_KIND_TACH ControlSensorKind = 2
+	// bus and address are those of the TMP75.
+	ControlSensorKind_CONTROL_SENSOR_KIND_TMP75 ControlSensorKind = 3
+	// bus and address are those of the SB-TSI of an AMD processor.
+	ControlSensorKind_CONTROL_SENSOR_KIND_SBTSI ControlSensorKind = 4
+	// address is that of the processor on the PECI bus.
+	ControlSensorKind_CONTROL_SENSOR_KIND_PECI ControlSensorKind = 5
+)
+
+// Enum value maps for ControlSensorKind.
+var (
+	ControlSensorKind_name = map[int32]string{
+		0: "CONTROL_SENSOR_KIND_UNSPECIFIED",
+		1: "CONTROL_SENSOR_KIND_ADC",
+		2: "CONTROL_SENSOR_KIND_TACH",
+		3: "CONTROL_SENSOR_KIND_TMP75",
+		4: "CONTROL_SENSOR_KIND_SBTSI",
+		5: "CONTROL_SENSOR_KIND_PECI",
+	}
+	ControlSensorKind_value = map[string]int32{
+		"CONTROL_SENSOR_KIND_UNSPECIFIED": 0,
+		"CONTROL_SENSOR_KIND_ADC":         1,
+		"CONTROL_SENSOR_KIND_TACH":        2,
+		"CONTROL_SENSOR_KIND_TMP75":       3,
+		"CONTROL_SENSOR_KIND_SBTSI":       4,
+		"CONTROL_SENSOR_KIND_PECI":        5,
+	}
+)
+
+func (x ControlSensorKind) Enum() *ControlSensorKind {
+	p := new(ControlSensorKind)
+	*p = x
+	return p
+}
+
+func (x ControlSensorKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ControlSensorKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_schema_v1_ipc_proto_enumTypes[1].Descriptor()
+}
+
+func (ControlSensorKind) Type() protoreflect.EnumType {
+	return &file_schema_v1_ipc_proto_enumTypes[1]
+}
+
+func (x ControlSensorKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ControlSensorKind.Descriptor instead.
+func (ControlSensorKind) EnumDescriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{1}
+}
+
+// ControlReleaseReason is why a fan is released.
+type ControlReleaseReason int32
+
+const (
+	// It is not released.
+	ControlReleaseReason_CONTROL_RELEASE_REASON_UNSPECIFIED ControlReleaseReason = 0
+	// Not started yet, or just started.
+	ControlReleaseReason_CONTROL_RELEASE_REASON_START    ControlReleaseReason = 1
+	ControlReleaseReason_CONTROL_RELEASE_REASON_HOST_OFF ControlReleaseReason = 2
+	// The input is missing, too old or implausible.
+	ControlReleaseReason_CONTROL_RELEASE_REASON_NO_INPUT ControlReleaseReason = 3
+	ControlReleaseReason_CONTROL_RELEASE_REASON_CRITICAL ControlReleaseReason = 4
+	// The fan stands still while it should turn.
+	ControlReleaseReason_CONTROL_RELEASE_REASON_STALLED ControlReleaseReason = 5
+	// The PWM could not be set.
+	ControlReleaseReason_CONTROL_RELEASE_REASON_HARDWARE ControlReleaseReason = 6
+)
+
+// Enum value maps for ControlReleaseReason.
+var (
+	ControlReleaseReason_name = map[int32]string{
+		0: "CONTROL_RELEASE_REASON_UNSPECIFIED",
+		1: "CONTROL_RELEASE_REASON_START",
+		2: "CONTROL_RELEASE_REASON_HOST_OFF",
+		3: "CONTROL_RELEASE_REASON_NO_INPUT",
+		4: "CONTROL_RELEASE_REASON_CRITICAL",
+		5: "CONTROL_RELEASE_REASON_STALLED",
+		6: "CONTROL_RELEASE_REASON_HARDWARE",
+	}
+	ControlReleaseReason_value = map[string]int32{
+		"CONTROL_RELEASE_REASON_UNSPECIFIED": 0,
+		"CONTROL_RELEASE_REASON_START":       1,
+		"CONTROL_RELEASE_REASON_HOST_OFF":    2,
+		"CONTROL_RELEASE_REASON_NO_INPUT":    3,
+		"CONTROL_RELEASE_REASON_CRITICAL":    4,
+		"CONTROL_RELEASE_REASON_STALLED":     5,
+		"CONTROL_RELEASE_REASON_HARDWARE":    6,
+	}
+)
+
+func (x ControlReleaseReason) Enum() *ControlReleaseReason {
+	p := new(ControlReleaseReason)
+	*p = x
+	return p
+}
+
+func (x ControlReleaseReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ControlReleaseReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_schema_v1_ipc_proto_enumTypes[2].Descriptor()
+}
+
+func (ControlReleaseReason) Type() protoreflect.EnumType {
+	return &file_schema_v1_ipc_proto_enumTypes[2]
+}
+
+func (x ControlReleaseReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ControlReleaseReason.Descriptor instead.
+func (ControlReleaseReason) EnumDescriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{2}
+}
+
 // IpcEnvelope wraps every inter-core message with a sequence number so a
 // responder can correlate a reply with its request (the reply echoes `seq`).
 type IpcEnvelope struct {
@@ -32,6 +217,14 @@ type IpcEnvelope struct {
 	//	*IpcEnvelope_Pong
 	//	*IpcEnvelope_GetRotStatus
 	//	*IpcEnvelope_RotStatus_
+	//	*IpcEnvelope_ControlHello
+	//	*IpcEnvelope_ControlHeartbeat
+	//	*IpcEnvelope_ControlSensor
+	//	*IpcEnvelope_ControlFan
+	//	*IpcEnvelope_ControlCurvePoint
+	//	*IpcEnvelope_ControlStart
+	//	*IpcEnvelope_ControlReading
+	//	*IpcEnvelope_ControlFanStatus
 	Payload       isIpcEnvelope_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -117,6 +310,78 @@ func (x *IpcEnvelope) GetRotStatus_() *RotStatus {
 	return nil
 }
 
+func (x *IpcEnvelope) GetControlHello() *ControlHello {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlHello); ok {
+			return x.ControlHello
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlHeartbeat() *ControlHeartbeat {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlHeartbeat); ok {
+			return x.ControlHeartbeat
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlSensor() *ControlSensor {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlSensor); ok {
+			return x.ControlSensor
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlFan() *ControlFan {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlFan); ok {
+			return x.ControlFan
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlCurvePoint() *ControlCurvePoint {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlCurvePoint); ok {
+			return x.ControlCurvePoint
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlStart() *ControlStart {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlStart); ok {
+			return x.ControlStart
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlReading() *ControlReading {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlReading); ok {
+			return x.ControlReading
+		}
+	}
+	return nil
+}
+
+func (x *IpcEnvelope) GetControlFanStatus() *ControlFanStatus {
+	if x != nil {
+		if x, ok := x.Payload.(*IpcEnvelope_ControlFanStatus); ok {
+			return x.ControlFanStatus
+		}
+	}
+	return nil
+}
+
 type isIpcEnvelope_Payload interface {
 	isIpcEnvelope_Payload()
 }
@@ -137,6 +402,38 @@ type IpcEnvelope_RotStatus_ struct {
 	RotStatus_ *RotStatus `protobuf:"bytes,5,opt,name=rot_status,json=rotStatus,proto3,oneof"`
 }
 
+type IpcEnvelope_ControlHello struct {
+	ControlHello *ControlHello `protobuf:"bytes,6,opt,name=control_hello,json=controlHello,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlHeartbeat struct {
+	ControlHeartbeat *ControlHeartbeat `protobuf:"bytes,7,opt,name=control_heartbeat,json=controlHeartbeat,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlSensor struct {
+	ControlSensor *ControlSensor `protobuf:"bytes,8,opt,name=control_sensor,json=controlSensor,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlFan struct {
+	ControlFan *ControlFan `protobuf:"bytes,9,opt,name=control_fan,json=controlFan,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlCurvePoint struct {
+	ControlCurvePoint *ControlCurvePoint `protobuf:"bytes,10,opt,name=control_curve_point,json=controlCurvePoint,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlStart struct {
+	ControlStart *ControlStart `protobuf:"bytes,11,opt,name=control_start,json=controlStart,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlReading struct {
+	ControlReading *ControlReading `protobuf:"bytes,12,opt,name=control_reading,json=controlReading,proto3,oneof"`
+}
+
+type IpcEnvelope_ControlFanStatus struct {
+	ControlFanStatus *ControlFanStatus `protobuf:"bytes,13,opt,name=control_fan_status,json=controlFanStatus,proto3,oneof"`
+}
+
 func (*IpcEnvelope_Ping) isIpcEnvelope_Payload() {}
 
 func (*IpcEnvelope_Pong) isIpcEnvelope_Payload() {}
@@ -144,6 +441,22 @@ func (*IpcEnvelope_Pong) isIpcEnvelope_Payload() {}
 func (*IpcEnvelope_GetRotStatus) isIpcEnvelope_Payload() {}
 
 func (*IpcEnvelope_RotStatus_) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlHello) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlHeartbeat) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlSensor) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlFan) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlCurvePoint) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlStart) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlReading) isIpcEnvelope_Payload() {}
+
+func (*IpcEnvelope_ControlFanStatus) isIpcEnvelope_Payload() {}
 
 // Ping is a liveness probe; the peer replies with Pong echoing `nonce`.
 type Ping struct {
@@ -356,18 +669,703 @@ func (x *RotStatus) GetCaliptraRtReady() bool {
 	return false
 }
 
+// ControlHello is the first message of each side, and its answer to one. A
+// peer with another version is not talked to.
+type ControlHello struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Version uint32                 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	// The chip that the firmware was built for, such as 2600.
+	Chip uint32 `protobuf:"varint,2,opt,name=chip,proto3" json:"chip,omitempty"`
+	// The first four bytes of the source revision, for the log.
+	Build uint32 `protobuf:"varint,3,opt,name=build,proto3" json:"build,omitempty"`
+	// The kinds of sensors it can read: bit n is ControlSensorKind n.
+	SensorKinds uint32 `protobuf:"varint,4,opt,name=sensor_kinds,json=sensorKinds,proto3" json:"sensor_kinds,omitempty"`
+	MaxSensors  uint32 `protobuf:"varint,5,opt,name=max_sensors,json=maxSensors,proto3" json:"max_sensors,omitempty"`
+	MaxFans     uint32 `protobuf:"varint,6,opt,name=max_fans,json=maxFans,proto3" json:"max_fans,omitempty"`
+	// The ControlStart.checksum that it runs with, 0 before the first one.
+	Checksum      uint32 `protobuf:"varint,7,opt,name=checksum,proto3" json:"checksum,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlHello) Reset() {
+	*x = ControlHello{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlHello) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlHello) ProtoMessage() {}
+
+func (x *ControlHello) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlHello.ProtoReflect.Descriptor instead.
+func (*ControlHello) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ControlHello) GetVersion() uint32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *ControlHello) GetChip() uint32 {
+	if x != nil {
+		return x.Chip
+	}
+	return 0
+}
+
+func (x *ControlHello) GetBuild() uint32 {
+	if x != nil {
+		return x.Build
+	}
+	return 0
+}
+
+func (x *ControlHello) GetSensorKinds() uint32 {
+	if x != nil {
+		return x.SensorKinds
+	}
+	return 0
+}
+
+func (x *ControlHello) GetMaxSensors() uint32 {
+	if x != nil {
+		return x.MaxSensors
+	}
+	return 0
+}
+
+func (x *ControlHello) GetMaxFans() uint32 {
+	if x != nil {
+		return x.MaxFans
+	}
+	return 0
+}
+
+func (x *ControlHello) GetChecksum() uint32 {
+	if x != nil {
+		return x.Checksum
+	}
+	return 0
+}
+
+// ControlHeartbeat is sent by both sides once a second.
+type ControlHeartbeat struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Count         uint32                 `protobuf:"varint,1,opt,name=count,proto3" json:"count,omitempty"`
+	UptimeSeconds uint32                 `protobuf:"varint,2,opt,name=uptime_seconds,json=uptimeSeconds,proto3" json:"uptime_seconds,omitempty"`
+	// From the auxiliary core only.
+	Loop ControlLoopState `protobuf:"varint,3,opt,name=loop,proto3,enum=schema.v1.ControlLoopState" json:"loop,omitempty"`
+	// From the main core only: the host has power, so its sensors and fans count.
+	HostOn        bool `protobuf:"varint,4,opt,name=host_on,json=hostOn,proto3" json:"host_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlHeartbeat) Reset() {
+	*x = ControlHeartbeat{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlHeartbeat) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlHeartbeat) ProtoMessage() {}
+
+func (x *ControlHeartbeat) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlHeartbeat.ProtoReflect.Descriptor instead.
+func (*ControlHeartbeat) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ControlHeartbeat) GetCount() uint32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *ControlHeartbeat) GetUptimeSeconds() uint32 {
+	if x != nil {
+		return x.UptimeSeconds
+	}
+	return 0
+}
+
+func (x *ControlHeartbeat) GetLoop() ControlLoopState {
+	if x != nil {
+		return x.Loop
+	}
+	return ControlLoopState_CONTROL_LOOP_STATE_UNSPECIFIED
+}
+
+func (x *ControlHeartbeat) GetHostOn() bool {
+	if x != nil {
+		return x.HostOn
+	}
+	return false
+}
+
+// ControlSensor describes a sensor to the auxiliary core.
+type ControlSensor struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Counts from 0.
+	Index   uint32            `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
+	Kind    ControlSensorKind `protobuf:"varint,2,opt,name=kind,proto3,enum=schema.v1.ControlSensorKind" json:"kind,omitempty"`
+	Bus     uint32            `protobuf:"varint,3,opt,name=bus,proto3" json:"bus,omitempty"`
+	Address uint32            `protobuf:"varint,4,opt,name=address,proto3" json:"address,omitempty"`
+	Channel uint32            `protobuf:"varint,5,opt,name=channel,proto3" json:"channel,omitempty"`
+	// The value in thousandths of the unit is raw * multiplier / divisor +
+	// offset. The raw value of a TMP75, SB-TSI or PECI sensor is in thousandths
+	// of a degree, that of a tachometer in turns per minute.
+	Multiplier int32  `protobuf:"zigzag32,6,opt,name=multiplier,proto3" json:"multiplier,omitempty"`
+	Divisor    uint32 `protobuf:"varint,7,opt,name=divisor,proto3" json:"divisor,omitempty"`
+	Offset     int32  `protobuf:"zigzag32,8,opt,name=offset,proto3" json:"offset,omitempty"`
+	IntervalMs uint32 `protobuf:"varint,9,opt,name=interval_ms,json=intervalMs,proto3" json:"interval_ms,omitempty"`
+	// The sensor only means something while the host has power.
+	HostOnly      bool `protobuf:"varint,10,opt,name=host_only,json=hostOnly,proto3" json:"host_only,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlSensor) Reset() {
+	*x = ControlSensor{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlSensor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlSensor) ProtoMessage() {}
+
+func (x *ControlSensor) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlSensor.ProtoReflect.Descriptor instead.
+func (*ControlSensor) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ControlSensor) GetIndex() uint32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetKind() ControlSensorKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ControlSensorKind_CONTROL_SENSOR_KIND_UNSPECIFIED
+}
+
+func (x *ControlSensor) GetBus() uint32 {
+	if x != nil {
+		return x.Bus
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetAddress() uint32 {
+	if x != nil {
+		return x.Address
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetChannel() uint32 {
+	if x != nil {
+		return x.Channel
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetMultiplier() int32 {
+	if x != nil {
+		return x.Multiplier
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetDivisor() uint32 {
+	if x != nil {
+		return x.Divisor
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetIntervalMs() uint32 {
+	if x != nil {
+		return x.IntervalMs
+	}
+	return 0
+}
+
+func (x *ControlSensor) GetHostOnly() bool {
+	if x != nil {
+		return x.HostOnly
+	}
+	return false
+}
+
+// ControlFan describes a fan to the auxiliary core.
+type ControlFan struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Counts from 0.
+	Index uint32 `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
+	Pwm   uint32 `protobuf:"varint,2,opt,name=pwm,proto3" json:"pwm,omitempty"`
+	// The index of the sensor that measures its speed.
+	Tach uint32 `protobuf:"varint,3,opt,name=tach,proto3" json:"tach,omitempty"`
+	// The index of the sensor that the curve is about.
+	Input uint32 `protobuf:"varint,4,opt,name=input,proto3" json:"input,omitempty"`
+	// Never less than this, whatever the curve says.
+	MinDutyPercent uint32 `protobuf:"varint,5,opt,name=min_duty_percent,json=minDutyPercent,proto3" json:"min_duty_percent,omitempty"`
+	// From this temperature on the fan is released, in thousandths of a degree.
+	Critical int32 `protobuf:"zigzag32,6,opt,name=critical,proto3" json:"critical,omitempty"`
+	// How many ControlCurvePoint belong to it.
+	Points        uint32 `protobuf:"varint,7,opt,name=points,proto3" json:"points,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlFan) Reset() {
+	*x = ControlFan{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlFan) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlFan) ProtoMessage() {}
+
+func (x *ControlFan) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlFan.ProtoReflect.Descriptor instead.
+func (*ControlFan) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ControlFan) GetIndex() uint32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ControlFan) GetPwm() uint32 {
+	if x != nil {
+		return x.Pwm
+	}
+	return 0
+}
+
+func (x *ControlFan) GetTach() uint32 {
+	if x != nil {
+		return x.Tach
+	}
+	return 0
+}
+
+func (x *ControlFan) GetInput() uint32 {
+	if x != nil {
+		return x.Input
+	}
+	return 0
+}
+
+func (x *ControlFan) GetMinDutyPercent() uint32 {
+	if x != nil {
+		return x.MinDutyPercent
+	}
+	return 0
+}
+
+func (x *ControlFan) GetCritical() int32 {
+	if x != nil {
+		return x.Critical
+	}
+	return 0
+}
+
+func (x *ControlFan) GetPoints() uint32 {
+	if x != nil {
+		return x.Points
+	}
+	return 0
+}
+
+// ControlCurvePoint is one point of the curve of a fan. Between two points the
+// duty follows a straight line, outside of them it stays that of the last one.
+type ControlCurvePoint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Fan   uint32                 `protobuf:"varint,1,opt,name=fan,proto3" json:"fan,omitempty"`
+	// Counts from 0, with rising input values.
+	Index uint32 `protobuf:"varint,2,opt,name=index,proto3" json:"index,omitempty"`
+	// In thousandths of a degree.
+	Input         int32  `protobuf:"zigzag32,3,opt,name=input,proto3" json:"input,omitempty"`
+	DutyPercent   uint32 `protobuf:"varint,4,opt,name=duty_percent,json=dutyPercent,proto3" json:"duty_percent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlCurvePoint) Reset() {
+	*x = ControlCurvePoint{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlCurvePoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlCurvePoint) ProtoMessage() {}
+
+func (x *ControlCurvePoint) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlCurvePoint.ProtoReflect.Descriptor instead.
+func (*ControlCurvePoint) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ControlCurvePoint) GetFan() uint32 {
+	if x != nil {
+		return x.Fan
+	}
+	return 0
+}
+
+func (x *ControlCurvePoint) GetIndex() uint32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ControlCurvePoint) GetInput() int32 {
+	if x != nil {
+		return x.Input
+	}
+	return 0
+}
+
+func (x *ControlCurvePoint) GetDutyPercent() uint32 {
+	if x != nil {
+		return x.DutyPercent
+	}
+	return 0
+}
+
+// ControlStart ends the description. The auxiliary core starts only if it has
+// received all of it, and keeps the fans released otherwise.
+type ControlStart struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Sensors uint32                 `protobuf:"varint,1,opt,name=sensors,proto3" json:"sensors,omitempty"`
+	Fans    uint32                 `protobuf:"varint,2,opt,name=fans,proto3" json:"fans,omitempty"`
+	// CRC-32 (IEEE) over the encoded ControlSensor, ControlFan and
+	// ControlCurvePoint messages in the order they were sent. Never 0.
+	Checksum      uint32 `protobuf:"varint,3,opt,name=checksum,proto3" json:"checksum,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlStart) Reset() {
+	*x = ControlStart{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlStart) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlStart) ProtoMessage() {}
+
+func (x *ControlStart) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlStart.ProtoReflect.Descriptor instead.
+func (*ControlStart) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ControlStart) GetSensors() uint32 {
+	if x != nil {
+		return x.Sensors
+	}
+	return 0
+}
+
+func (x *ControlStart) GetFans() uint32 {
+	if x != nil {
+		return x.Fans
+	}
+	return 0
+}
+
+func (x *ControlStart) GetChecksum() uint32 {
+	if x != nil {
+		return x.Checksum
+	}
+	return 0
+}
+
+// ControlReading is sent for every measurement of a sensor.
+type ControlReading struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Index uint32                 `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
+	// In thousandths of the unit. Means nothing unless valid.
+	Value int32 `protobuf:"zigzag32,2,opt,name=value,proto3" json:"value,omitempty"`
+	// How long ago it was measured.
+	AgeMs         uint32 `protobuf:"varint,3,opt,name=age_ms,json=ageMs,proto3" json:"age_ms,omitempty"`
+	Valid         bool   `protobuf:"varint,4,opt,name=valid,proto3" json:"valid,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlReading) Reset() {
+	*x = ControlReading{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlReading) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlReading) ProtoMessage() {}
+
+func (x *ControlReading) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlReading.ProtoReflect.Descriptor instead.
+func (*ControlReading) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ControlReading) GetIndex() uint32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ControlReading) GetValue() int32 {
+	if x != nil {
+		return x.Value
+	}
+	return 0
+}
+
+func (x *ControlReading) GetAgeMs() uint32 {
+	if x != nil {
+		return x.AgeMs
+	}
+	return 0
+}
+
+func (x *ControlReading) GetValid() bool {
+	if x != nil {
+		return x.Valid
+	}
+	return false
+}
+
+// ControlFanStatus is sent once a second and on every change.
+type ControlFanStatus struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Index uint32                 `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
+	// What the PWM is set to. 100 while the fan is released.
+	DutyPercent   uint32               `protobuf:"varint,2,opt,name=duty_percent,json=dutyPercent,proto3" json:"duty_percent,omitempty"`
+	Rpm           uint32               `protobuf:"varint,3,opt,name=rpm,proto3" json:"rpm,omitempty"`
+	Released      bool                 `protobuf:"varint,4,opt,name=released,proto3" json:"released,omitempty"`
+	Reason        ControlReleaseReason `protobuf:"varint,5,opt,name=reason,proto3,enum=schema.v1.ControlReleaseReason" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ControlFanStatus) Reset() {
+	*x = ControlFanStatus{}
+	mi := &file_schema_v1_ipc_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ControlFanStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ControlFanStatus) ProtoMessage() {}
+
+func (x *ControlFanStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_ipc_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ControlFanStatus.ProtoReflect.Descriptor instead.
+func (*ControlFanStatus) Descriptor() ([]byte, []int) {
+	return file_schema_v1_ipc_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ControlFanStatus) GetIndex() uint32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ControlFanStatus) GetDutyPercent() uint32 {
+	if x != nil {
+		return x.DutyPercent
+	}
+	return 0
+}
+
+func (x *ControlFanStatus) GetRpm() uint32 {
+	if x != nil {
+		return x.Rpm
+	}
+	return 0
+}
+
+func (x *ControlFanStatus) GetReleased() bool {
+	if x != nil {
+		return x.Released
+	}
+	return false
+}
+
+func (x *ControlFanStatus) GetReason() ControlReleaseReason {
+	if x != nil {
+		return x.Reason
+	}
+	return ControlReleaseReason_CONTROL_RELEASE_REASON_UNSPECIFIED
+}
+
 var File_schema_v1_ipc_proto protoreflect.FileDescriptor
 
 const file_schema_v1_ipc_proto_rawDesc = "" +
 	"\n" +
-	"\x13schema/v1/ipc.proto\x12\tschema.v1\"\xf0\x01\n" +
+	"\x13schema/v1/ipc.proto\x12\tschema.v1\"\x9c\x06\n" +
 	"\vIpcEnvelope\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\rR\x03seq\x12%\n" +
 	"\x04ping\x18\x02 \x01(\v2\x0f.schema.v1.PingH\x00R\x04ping\x12%\n" +
 	"\x04pong\x18\x03 \x01(\v2\x0f.schema.v1.PongH\x00R\x04pong\x12?\n" +
 	"\x0eget_rot_status\x18\x04 \x01(\v2\x17.schema.v1.GetRotStatusH\x00R\fgetRotStatus\x125\n" +
 	"\n" +
-	"rot_status\x18\x05 \x01(\v2\x14.schema.v1.RotStatusH\x00R\trotStatusB\t\n" +
+	"rot_status\x18\x05 \x01(\v2\x14.schema.v1.RotStatusH\x00R\trotStatus\x12>\n" +
+	"\rcontrol_hello\x18\x06 \x01(\v2\x17.schema.v1.ControlHelloH\x00R\fcontrolHello\x12J\n" +
+	"\x11control_heartbeat\x18\a \x01(\v2\x1b.schema.v1.ControlHeartbeatH\x00R\x10controlHeartbeat\x12A\n" +
+	"\x0econtrol_sensor\x18\b \x01(\v2\x18.schema.v1.ControlSensorH\x00R\rcontrolSensor\x128\n" +
+	"\vcontrol_fan\x18\t \x01(\v2\x15.schema.v1.ControlFanH\x00R\n" +
+	"controlFan\x12N\n" +
+	"\x13control_curve_point\x18\n" +
+	" \x01(\v2\x1c.schema.v1.ControlCurvePointH\x00R\x11controlCurvePoint\x12>\n" +
+	"\rcontrol_start\x18\v \x01(\v2\x17.schema.v1.ControlStartH\x00R\fcontrolStart\x12D\n" +
+	"\x0fcontrol_reading\x18\f \x01(\v2\x19.schema.v1.ControlReadingH\x00R\x0econtrolReading\x12K\n" +
+	"\x12control_fan_status\x18\r \x01(\v2\x1b.schema.v1.ControlFanStatusH\x00R\x10controlFanStatusB\t\n" +
 	"\apayload\"\x1c\n" +
 	"\x04Ping\x12\x14\n" +
 	"\x05nonce\x18\x01 \x01(\rR\x05nonce\"\x1c\n" +
@@ -380,7 +1378,84 @@ const file_schema_v1_ipc_proto_rawDesc = "" +
 	"\x14caliptra_flow_status\x18\x02 \x01(\rR\x12caliptraFlowStatus\x120\n" +
 	"\x14caliptra_boot_status\x18\x03 \x01(\rR\x12caliptraBootStatus\x12.\n" +
 	"\x13secure_boot_enabled\x18\x04 \x01(\bR\x11secureBootEnabled\x12*\n" +
-	"\x11caliptra_rt_ready\x18\x05 \x01(\bR\x0fcaliptraRtReadyB\x95\x01\n" +
+	"\x11caliptra_rt_ready\x18\x05 \x01(\bR\x0fcaliptraRtReady\"\xcd\x01\n" +
+	"\fControlHello\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\rR\aversion\x12\x12\n" +
+	"\x04chip\x18\x02 \x01(\rR\x04chip\x12\x14\n" +
+	"\x05build\x18\x03 \x01(\rR\x05build\x12!\n" +
+	"\fsensor_kinds\x18\x04 \x01(\rR\vsensorKinds\x12\x1f\n" +
+	"\vmax_sensors\x18\x05 \x01(\rR\n" +
+	"maxSensors\x12\x19\n" +
+	"\bmax_fans\x18\x06 \x01(\rR\amaxFans\x12\x1a\n" +
+	"\bchecksum\x18\a \x01(\rR\bchecksum\"\x99\x01\n" +
+	"\x10ControlHeartbeat\x12\x14\n" +
+	"\x05count\x18\x01 \x01(\rR\x05count\x12%\n" +
+	"\x0euptime_seconds\x18\x02 \x01(\rR\ruptimeSeconds\x12/\n" +
+	"\x04loop\x18\x03 \x01(\x0e2\x1b.schema.v1.ControlLoopStateR\x04loop\x12\x17\n" +
+	"\ahost_on\x18\x04 \x01(\bR\x06hostOn\"\xad\x02\n" +
+	"\rControlSensor\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\rR\x05index\x120\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x1c.schema.v1.ControlSensorKindR\x04kind\x12\x10\n" +
+	"\x03bus\x18\x03 \x01(\rR\x03bus\x12\x18\n" +
+	"\aaddress\x18\x04 \x01(\rR\aaddress\x12\x18\n" +
+	"\achannel\x18\x05 \x01(\rR\achannel\x12\x1e\n" +
+	"\n" +
+	"multiplier\x18\x06 \x01(\x11R\n" +
+	"multiplier\x12\x18\n" +
+	"\adivisor\x18\a \x01(\rR\adivisor\x12\x16\n" +
+	"\x06offset\x18\b \x01(\x11R\x06offset\x12\x1f\n" +
+	"\vinterval_ms\x18\t \x01(\rR\n" +
+	"intervalMs\x12\x1b\n" +
+	"\thost_only\x18\n" +
+	" \x01(\bR\bhostOnly\"\xbc\x01\n" +
+	"\n" +
+	"ControlFan\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\rR\x05index\x12\x10\n" +
+	"\x03pwm\x18\x02 \x01(\rR\x03pwm\x12\x12\n" +
+	"\x04tach\x18\x03 \x01(\rR\x04tach\x12\x14\n" +
+	"\x05input\x18\x04 \x01(\rR\x05input\x12(\n" +
+	"\x10min_duty_percent\x18\x05 \x01(\rR\x0eminDutyPercent\x12\x1a\n" +
+	"\bcritical\x18\x06 \x01(\x11R\bcritical\x12\x16\n" +
+	"\x06points\x18\a \x01(\rR\x06points\"t\n" +
+	"\x11ControlCurvePoint\x12\x10\n" +
+	"\x03fan\x18\x01 \x01(\rR\x03fan\x12\x14\n" +
+	"\x05index\x18\x02 \x01(\rR\x05index\x12\x14\n" +
+	"\x05input\x18\x03 \x01(\x11R\x05input\x12!\n" +
+	"\fduty_percent\x18\x04 \x01(\rR\vdutyPercent\"X\n" +
+	"\fControlStart\x12\x18\n" +
+	"\asensors\x18\x01 \x01(\rR\asensors\x12\x12\n" +
+	"\x04fans\x18\x02 \x01(\rR\x04fans\x12\x1a\n" +
+	"\bchecksum\x18\x03 \x01(\rR\bchecksum\"i\n" +
+	"\x0eControlReading\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\rR\x05index\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x11R\x05value\x12\x15\n" +
+	"\x06age_ms\x18\x03 \x01(\rR\x05ageMs\x12\x14\n" +
+	"\x05valid\x18\x04 \x01(\bR\x05valid\"\xb2\x01\n" +
+	"\x10ControlFanStatus\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\rR\x05index\x12!\n" +
+	"\fduty_percent\x18\x02 \x01(\rR\vdutyPercent\x12\x10\n" +
+	"\x03rpm\x18\x03 \x01(\rR\x03rpm\x12\x1a\n" +
+	"\breleased\x18\x04 \x01(\bR\breleased\x127\n" +
+	"\x06reason\x18\x05 \x01(\x0e2\x1f.schema.v1.ControlReleaseReasonR\x06reason*z\n" +
+	"\x10ControlLoopState\x12\"\n" +
+	"\x1eCONTROL_LOOP_STATE_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bCONTROL_LOOP_STATE_RELEASED\x10\x01\x12!\n" +
+	"\x1dCONTROL_LOOP_STATE_CONTROLLED\x10\x02*\xcf\x01\n" +
+	"\x11ControlSensorKind\x12#\n" +
+	"\x1fCONTROL_SENSOR_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17CONTROL_SENSOR_KIND_ADC\x10\x01\x12\x1c\n" +
+	"\x18CONTROL_SENSOR_KIND_TACH\x10\x02\x12\x1d\n" +
+	"\x19CONTROL_SENSOR_KIND_TMP75\x10\x03\x12\x1d\n" +
+	"\x19CONTROL_SENSOR_KIND_SBTSI\x10\x04\x12\x1c\n" +
+	"\x18CONTROL_SENSOR_KIND_PECI\x10\x05*\x98\x02\n" +
+	"\x14ControlReleaseReason\x12&\n" +
+	"\"CONTROL_RELEASE_REASON_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cCONTROL_RELEASE_REASON_START\x10\x01\x12#\n" +
+	"\x1fCONTROL_RELEASE_REASON_HOST_OFF\x10\x02\x12#\n" +
+	"\x1fCONTROL_RELEASE_REASON_NO_INPUT\x10\x03\x12#\n" +
+	"\x1fCONTROL_RELEASE_REASON_CRITICAL\x10\x04\x12\"\n" +
+	"\x1eCONTROL_RELEASE_REASON_STALLED\x10\x05\x12#\n" +
+	"\x1fCONTROL_RELEASE_REASON_HARDWARE\x10\x06B\x95\x01\n" +
 	"\rcom.schema.v1B\bIpcProtoP\x01Z5src.kyanite.computer/schema/gen/go/schema/v1;schemav1\xa2\x02\x03SXX\xaa\x02\tSchema.V1\xca\x02\tSchema\\V1\xe2\x02\x15Schema\\V1\\GPBMetadata\xea\x02\n" +
 	"Schema::V1b\x06proto3"
 
@@ -396,24 +1471,47 @@ func file_schema_v1_ipc_proto_rawDescGZIP() []byte {
 	return file_schema_v1_ipc_proto_rawDescData
 }
 
-var file_schema_v1_ipc_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_schema_v1_ipc_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_schema_v1_ipc_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_schema_v1_ipc_proto_goTypes = []any{
-	(*IpcEnvelope)(nil),  // 0: schema.v1.IpcEnvelope
-	(*Ping)(nil),         // 1: schema.v1.Ping
-	(*Pong)(nil),         // 2: schema.v1.Pong
-	(*GetRotStatus)(nil), // 3: schema.v1.GetRotStatus
-	(*RotStatus)(nil),    // 4: schema.v1.RotStatus
+	(ControlLoopState)(0),     // 0: schema.v1.ControlLoopState
+	(ControlSensorKind)(0),    // 1: schema.v1.ControlSensorKind
+	(ControlReleaseReason)(0), // 2: schema.v1.ControlReleaseReason
+	(*IpcEnvelope)(nil),       // 3: schema.v1.IpcEnvelope
+	(*Ping)(nil),              // 4: schema.v1.Ping
+	(*Pong)(nil),              // 5: schema.v1.Pong
+	(*GetRotStatus)(nil),      // 6: schema.v1.GetRotStatus
+	(*RotStatus)(nil),         // 7: schema.v1.RotStatus
+	(*ControlHello)(nil),      // 8: schema.v1.ControlHello
+	(*ControlHeartbeat)(nil),  // 9: schema.v1.ControlHeartbeat
+	(*ControlSensor)(nil),     // 10: schema.v1.ControlSensor
+	(*ControlFan)(nil),        // 11: schema.v1.ControlFan
+	(*ControlCurvePoint)(nil), // 12: schema.v1.ControlCurvePoint
+	(*ControlStart)(nil),      // 13: schema.v1.ControlStart
+	(*ControlReading)(nil),    // 14: schema.v1.ControlReading
+	(*ControlFanStatus)(nil),  // 15: schema.v1.ControlFanStatus
 }
 var file_schema_v1_ipc_proto_depIdxs = []int32{
-	1, // 0: schema.v1.IpcEnvelope.ping:type_name -> schema.v1.Ping
-	2, // 1: schema.v1.IpcEnvelope.pong:type_name -> schema.v1.Pong
-	3, // 2: schema.v1.IpcEnvelope.get_rot_status:type_name -> schema.v1.GetRotStatus
-	4, // 3: schema.v1.IpcEnvelope.rot_status:type_name -> schema.v1.RotStatus
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4,  // 0: schema.v1.IpcEnvelope.ping:type_name -> schema.v1.Ping
+	5,  // 1: schema.v1.IpcEnvelope.pong:type_name -> schema.v1.Pong
+	6,  // 2: schema.v1.IpcEnvelope.get_rot_status:type_name -> schema.v1.GetRotStatus
+	7,  // 3: schema.v1.IpcEnvelope.rot_status:type_name -> schema.v1.RotStatus
+	8,  // 4: schema.v1.IpcEnvelope.control_hello:type_name -> schema.v1.ControlHello
+	9,  // 5: schema.v1.IpcEnvelope.control_heartbeat:type_name -> schema.v1.ControlHeartbeat
+	10, // 6: schema.v1.IpcEnvelope.control_sensor:type_name -> schema.v1.ControlSensor
+	11, // 7: schema.v1.IpcEnvelope.control_fan:type_name -> schema.v1.ControlFan
+	12, // 8: schema.v1.IpcEnvelope.control_curve_point:type_name -> schema.v1.ControlCurvePoint
+	13, // 9: schema.v1.IpcEnvelope.control_start:type_name -> schema.v1.ControlStart
+	14, // 10: schema.v1.IpcEnvelope.control_reading:type_name -> schema.v1.ControlReading
+	15, // 11: schema.v1.IpcEnvelope.control_fan_status:type_name -> schema.v1.ControlFanStatus
+	0,  // 12: schema.v1.ControlHeartbeat.loop:type_name -> schema.v1.ControlLoopState
+	1,  // 13: schema.v1.ControlSensor.kind:type_name -> schema.v1.ControlSensorKind
+	2,  // 14: schema.v1.ControlFanStatus.reason:type_name -> schema.v1.ControlReleaseReason
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_ipc_proto_init() }
@@ -426,19 +1524,28 @@ func file_schema_v1_ipc_proto_init() {
 		(*IpcEnvelope_Pong)(nil),
 		(*IpcEnvelope_GetRotStatus)(nil),
 		(*IpcEnvelope_RotStatus_)(nil),
+		(*IpcEnvelope_ControlHello)(nil),
+		(*IpcEnvelope_ControlHeartbeat)(nil),
+		(*IpcEnvelope_ControlSensor)(nil),
+		(*IpcEnvelope_ControlFan)(nil),
+		(*IpcEnvelope_ControlCurvePoint)(nil),
+		(*IpcEnvelope_ControlStart)(nil),
+		(*IpcEnvelope_ControlReading)(nil),
+		(*IpcEnvelope_ControlFanStatus)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_schema_v1_ipc_proto_rawDesc), len(file_schema_v1_ipc_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   5,
+			NumEnums:      3,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_schema_v1_ipc_proto_goTypes,
 		DependencyIndexes: file_schema_v1_ipc_proto_depIdxs,
+		EnumInfos:         file_schema_v1_ipc_proto_enumTypes,
 		MessageInfos:      file_schema_v1_ipc_proto_msgTypes,
 	}.Build()
 	File_schema_v1_ipc_proto = out.File

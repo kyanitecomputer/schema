@@ -2,15 +2,15 @@
 // @generated from file schema/v1/ipc.proto (package schema.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file schema/v1/ipc.proto.
  */
 export const file_schema_v1_ipc: GenFile = /*@__PURE__*/
-  fileDesc("ChNzY2hlbWEvdjEvaXBjLnByb3RvEglzY2hlbWEudjEixgEKC0lwY0VudmVsb3BlEgsKA3NlcRgBIAEoDRIfCgRwaW5nGAIgASgLMg8uc2NoZW1hLnYxLlBpbmdIABIfCgRwb25nGAMgASgLMg8uc2NoZW1hLnYxLlBvbmdIABIxCg5nZXRfcm90X3N0YXR1cxgEIAEoCzIXLnNjaGVtYS52MS5HZXRSb3RTdGF0dXNIABIqCgpyb3Rfc3RhdHVzGAUgASgLMhQuc2NoZW1hLnYxLlJvdFN0YXR1c0gAQgkKB3BheWxvYWQiFQoEUGluZxINCgVub25jZRgBIAEoDSIVCgRQb25nEg0KBW5vbmNlGAEgASgNIg4KDEdldFJvdFN0YXR1cyKUAQoJUm90U3RhdHVzEhMKC3NpbGljb25fcmV2GAEgASgNEhwKFGNhbGlwdHJhX2Zsb3dfc3RhdHVzGAIgASgNEhwKFGNhbGlwdHJhX2Jvb3Rfc3RhdHVzGAMgASgNEhsKE3NlY3VyZV9ib290X2VuYWJsZWQYBCABKAgSGQoRY2FsaXB0cmFfcnRfcmVhZHkYBSABKAhClQEKDWNvbS5zY2hlbWEudjFCCElwY1Byb3RvUAFaNXNyYy5reWFuaXRlLmNvbXB1dGVyL3NjaGVtYS9nZW4vZ28vc2NoZW1hL3YxO3NjaGVtYXYxogIDU1hYqgIJU2NoZW1hLlYxygIJU2NoZW1hXFYx4gIVU2NoZW1hXFYxXEdQQk1ldGFkYXRh6gIKU2NoZW1hOjpWMWIGcHJvdG8z");
+  fileDesc("ChNzY2hlbWEvdjEvaXBjLnByb3RvEglzY2hlbWEudjEi9AQKC0lwY0VudmVsb3BlEgsKA3NlcRgBIAEoDRIfCgRwaW5nGAIgASgLMg8uc2NoZW1hLnYxLlBpbmdIABIfCgRwb25nGAMgASgLMg8uc2NoZW1hLnYxLlBvbmdIABIxCg5nZXRfcm90X3N0YXR1cxgEIAEoCzIXLnNjaGVtYS52MS5HZXRSb3RTdGF0dXNIABIqCgpyb3Rfc3RhdHVzGAUgASgLMhQuc2NoZW1hLnYxLlJvdFN0YXR1c0gAEjAKDWNvbnRyb2xfaGVsbG8YBiABKAsyFy5zY2hlbWEudjEuQ29udHJvbEhlbGxvSAASOAoRY29udHJvbF9oZWFydGJlYXQYByABKAsyGy5zY2hlbWEudjEuQ29udHJvbEhlYXJ0YmVhdEgAEjIKDmNvbnRyb2xfc2Vuc29yGAggASgLMhguc2NoZW1hLnYxLkNvbnRyb2xTZW5zb3JIABIsCgtjb250cm9sX2ZhbhgJIAEoCzIVLnNjaGVtYS52MS5Db250cm9sRmFuSAASOwoTY29udHJvbF9jdXJ2ZV9wb2ludBgKIAEoCzIcLnNjaGVtYS52MS5Db250cm9sQ3VydmVQb2ludEgAEjAKDWNvbnRyb2xfc3RhcnQYCyABKAsyFy5zY2hlbWEudjEuQ29udHJvbFN0YXJ0SAASNAoPY29udHJvbF9yZWFkaW5nGAwgASgLMhkuc2NoZW1hLnYxLkNvbnRyb2xSZWFkaW5nSAASOQoSY29udHJvbF9mYW5fc3RhdHVzGA0gASgLMhsuc2NoZW1hLnYxLkNvbnRyb2xGYW5TdGF0dXNIAEIJCgdwYXlsb2FkIhUKBFBpbmcSDQoFbm9uY2UYASABKA0iFQoEUG9uZxINCgVub25jZRgBIAEoDSIOCgxHZXRSb3RTdGF0dXMilAEKCVJvdFN0YXR1cxITCgtzaWxpY29uX3JldhgBIAEoDRIcChRjYWxpcHRyYV9mbG93X3N0YXR1cxgCIAEoDRIcChRjYWxpcHRyYV9ib290X3N0YXR1cxgDIAEoDRIbChNzZWN1cmVfYm9vdF9lbmFibGVkGAQgASgIEhkKEWNhbGlwdHJhX3J0X3JlYWR5GAUgASgIIosBCgxDb250cm9sSGVsbG8SDwoHdmVyc2lvbhgBIAEoDRIMCgRjaGlwGAIgASgNEg0KBWJ1aWxkGAMgASgNEhQKDHNlbnNvcl9raW5kcxgEIAEoDRITCgttYXhfc2Vuc29ycxgFIAEoDRIQCghtYXhfZmFucxgGIAEoDRIQCghjaGVja3N1bRgHIAEoDSJ1ChBDb250cm9sSGVhcnRiZWF0Eg0KBWNvdW50GAEgASgNEhYKDnVwdGltZV9zZWNvbmRzGAIgASgNEikKBGxvb3AYAyABKA4yGy5zY2hlbWEudjEuQ29udHJvbExvb3BTdGF0ZRIPCgdob3N0X29uGAQgASgIItYBCg1Db250cm9sU2Vuc29yEg0KBWluZGV4GAEgASgNEioKBGtpbmQYAiABKA4yHC5zY2hlbWEudjEuQ29udHJvbFNlbnNvcktpbmQSCwoDYnVzGAMgASgNEg8KB2FkZHJlc3MYBCABKA0SDwoHY2hhbm5lbBgFIAEoDRISCgptdWx0aXBsaWVyGAYgASgREg8KB2Rpdmlzb3IYByABKA0SDgoGb2Zmc2V0GAggASgREhMKC2ludGVydmFsX21zGAkgASgNEhEKCWhvc3Rfb25seRgKIAEoCCKBAQoKQ29udHJvbEZhbhINCgVpbmRleBgBIAEoDRILCgNwd20YAiABKA0SDAoEdGFjaBgDIAEoDRINCgVpbnB1dBgEIAEoDRIYChBtaW5fZHV0eV9wZXJjZW50GAUgASgNEhAKCGNyaXRpY2FsGAYgASgREg4KBnBvaW50cxgHIAEoDSJUChFDb250cm9sQ3VydmVQb2ludBILCgNmYW4YASABKA0SDQoFaW5kZXgYAiABKA0SDQoFaW5wdXQYAyABKBESFAoMZHV0eV9wZXJjZW50GAQgASgNIj8KDENvbnRyb2xTdGFydBIPCgdzZW5zb3JzGAEgASgNEgwKBGZhbnMYAiABKA0SEAoIY2hlY2tzdW0YAyABKA0iTQoOQ29udHJvbFJlYWRpbmcSDQoFaW5kZXgYASABKA0SDQoFdmFsdWUYAiABKBESDgoGYWdlX21zGAMgASgNEg0KBXZhbGlkGAQgASgIIocBChBDb250cm9sRmFuU3RhdHVzEg0KBWluZGV4GAEgASgNEhQKDGR1dHlfcGVyY2VudBgCIAEoDRILCgNycG0YAyABKA0SEAoIcmVsZWFzZWQYBCABKAgSLwoGcmVhc29uGAUgASgOMh8uc2NoZW1hLnYxLkNvbnRyb2xSZWxlYXNlUmVhc29uKnoKEENvbnRyb2xMb29wU3RhdGUSIgoeQ09OVFJPTF9MT09QX1NUQVRFX1VOU1BFQ0lGSUVEEAASHwobQ09OVFJPTF9MT09QX1NUQVRFX1JFTEVBU0VEEAESIQodQ09OVFJPTF9MT09QX1NUQVRFX0NPTlRST0xMRUQQAirPAQoRQ29udHJvbFNlbnNvcktpbmQSIwofQ09OVFJPTF9TRU5TT1JfS0lORF9VTlNQRUNJRklFRBAAEhsKF0NPTlRST0xfU0VOU09SX0tJTkRfQURDEAESHAoYQ09OVFJPTF9TRU5TT1JfS0lORF9UQUNIEAISHQoZQ09OVFJPTF9TRU5TT1JfS0lORF9UTVA3NRADEh0KGUNPTlRST0xfU0VOU09SX0tJTkRfU0JUU0kQBBIcChhDT05UUk9MX1NFTlNPUl9LSU5EX1BFQ0kQBSqYAgoUQ29udHJvbFJlbGVhc2VSZWFzb24SJgoiQ09OVFJPTF9SRUxFQVNFX1JFQVNPTl9VTlNQRUNJRklFRBAAEiAKHENPTlRST0xfUkVMRUFTRV9SRUFTT05fU1RBUlQQARIjCh9DT05UUk9MX1JFTEVBU0VfUkVBU09OX0hPU1RfT0ZGEAISIwofQ09OVFJPTF9SRUxFQVNFX1JFQVNPTl9OT19JTlBVVBADEiMKH0NPTlRST0xfUkVMRUFTRV9SRUFTT05fQ1JJVElDQUwQBBIiCh5DT05UUk9MX1JFTEVBU0VfUkVBU09OX1NUQUxMRUQQBRIjCh9DT05UUk9MX1JFTEVBU0VfUkVBU09OX0hBUkRXQVJFEAZClQEKDWNvbS5zY2hlbWEudjFCCElwY1Byb3RvUAFaNXNyYy5reWFuaXRlLmNvbXB1dGVyL3NjaGVtYS9nZW4vZ28vc2NoZW1hL3YxO3NjaGVtYXYxogIDU1hYqgIJU2NoZW1hLlYxygIJU2NoZW1hXFYx4gIVU2NoZW1hXFYxXEdQQk1ldGFkYXRh6gIKU2NoZW1hOjpWMWIGcHJvdG8z");
 
 /**
  * IpcEnvelope wraps every inter-core message with a sequence number so a
@@ -51,6 +51,54 @@ export type IpcEnvelope = Message<"schema.v1.IpcEnvelope"> & {
      */
     value: RotStatus;
     case: "rotStatus";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlHello control_hello = 6;
+     */
+    value: ControlHello;
+    case: "controlHello";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlHeartbeat control_heartbeat = 7;
+     */
+    value: ControlHeartbeat;
+    case: "controlHeartbeat";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlSensor control_sensor = 8;
+     */
+    value: ControlSensor;
+    case: "controlSensor";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlFan control_fan = 9;
+     */
+    value: ControlFan;
+    case: "controlFan";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlCurvePoint control_curve_point = 10;
+     */
+    value: ControlCurvePoint;
+    case: "controlCurvePoint";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlStart control_start = 11;
+     */
+    value: ControlStart;
+    case: "controlStart";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlReading control_reading = 12;
+     */
+    value: ControlReading;
+    case: "controlReading";
+  } | {
+    /**
+     * @generated from field: schema.v1.ControlFanStatus control_fan_status = 13;
+     */
+    value: ControlFanStatus;
+    case: "controlFanStatus";
   } | { case: undefined; value?: undefined };
 };
 
@@ -164,4 +212,530 @@ export type RotStatus = Message<"schema.v1.RotStatus"> & {
  */
 export const RotStatusSchema: GenMessage<RotStatus> = /*@__PURE__*/
   messageDesc(file_schema_v1_ipc, 4);
+
+/**
+ * ControlHello is the first message of each side, and its answer to one. A
+ * peer with another version is not talked to.
+ *
+ * @generated from message schema.v1.ControlHello
+ */
+export type ControlHello = Message<"schema.v1.ControlHello"> & {
+  /**
+   * @generated from field: uint32 version = 1;
+   */
+  version: number;
+
+  /**
+   * The chip that the firmware was built for, such as 2600.
+   *
+   * @generated from field: uint32 chip = 2;
+   */
+  chip: number;
+
+  /**
+   * The first four bytes of the source revision, for the log.
+   *
+   * @generated from field: uint32 build = 3;
+   */
+  build: number;
+
+  /**
+   * The kinds of sensors it can read: bit n is ControlSensorKind n.
+   *
+   * @generated from field: uint32 sensor_kinds = 4;
+   */
+  sensorKinds: number;
+
+  /**
+   * @generated from field: uint32 max_sensors = 5;
+   */
+  maxSensors: number;
+
+  /**
+   * @generated from field: uint32 max_fans = 6;
+   */
+  maxFans: number;
+
+  /**
+   * The ControlStart.checksum that it runs with, 0 before the first one.
+   *
+   * @generated from field: uint32 checksum = 7;
+   */
+  checksum: number;
+};
+
+/**
+ * Describes the message schema.v1.ControlHello.
+ * Use `create(ControlHelloSchema)` to create a new message.
+ */
+export const ControlHelloSchema: GenMessage<ControlHello> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 5);
+
+/**
+ * ControlHeartbeat is sent by both sides once a second.
+ *
+ * @generated from message schema.v1.ControlHeartbeat
+ */
+export type ControlHeartbeat = Message<"schema.v1.ControlHeartbeat"> & {
+  /**
+   * @generated from field: uint32 count = 1;
+   */
+  count: number;
+
+  /**
+   * @generated from field: uint32 uptime_seconds = 2;
+   */
+  uptimeSeconds: number;
+
+  /**
+   * From the auxiliary core only.
+   *
+   * @generated from field: schema.v1.ControlLoopState loop = 3;
+   */
+  loop: ControlLoopState;
+
+  /**
+   * From the main core only: the host has power, so its sensors and fans count.
+   *
+   * @generated from field: bool host_on = 4;
+   */
+  hostOn: boolean;
+};
+
+/**
+ * Describes the message schema.v1.ControlHeartbeat.
+ * Use `create(ControlHeartbeatSchema)` to create a new message.
+ */
+export const ControlHeartbeatSchema: GenMessage<ControlHeartbeat> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 6);
+
+/**
+ * ControlSensor describes a sensor to the auxiliary core.
+ *
+ * @generated from message schema.v1.ControlSensor
+ */
+export type ControlSensor = Message<"schema.v1.ControlSensor"> & {
+  /**
+   * Counts from 0.
+   *
+   * @generated from field: uint32 index = 1;
+   */
+  index: number;
+
+  /**
+   * @generated from field: schema.v1.ControlSensorKind kind = 2;
+   */
+  kind: ControlSensorKind;
+
+  /**
+   * @generated from field: uint32 bus = 3;
+   */
+  bus: number;
+
+  /**
+   * @generated from field: uint32 address = 4;
+   */
+  address: number;
+
+  /**
+   * @generated from field: uint32 channel = 5;
+   */
+  channel: number;
+
+  /**
+   * The value in thousandths of the unit is raw * multiplier / divisor +
+   * offset. The raw value of a TMP75, SB-TSI or PECI sensor is in thousandths
+   * of a degree, that of a tachometer in turns per minute.
+   *
+   * @generated from field: sint32 multiplier = 6;
+   */
+  multiplier: number;
+
+  /**
+   * @generated from field: uint32 divisor = 7;
+   */
+  divisor: number;
+
+  /**
+   * @generated from field: sint32 offset = 8;
+   */
+  offset: number;
+
+  /**
+   * @generated from field: uint32 interval_ms = 9;
+   */
+  intervalMs: number;
+
+  /**
+   * The sensor only means something while the host has power.
+   *
+   * @generated from field: bool host_only = 10;
+   */
+  hostOnly: boolean;
+};
+
+/**
+ * Describes the message schema.v1.ControlSensor.
+ * Use `create(ControlSensorSchema)` to create a new message.
+ */
+export const ControlSensorSchema: GenMessage<ControlSensor> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 7);
+
+/**
+ * ControlFan describes a fan to the auxiliary core.
+ *
+ * @generated from message schema.v1.ControlFan
+ */
+export type ControlFan = Message<"schema.v1.ControlFan"> & {
+  /**
+   * Counts from 0.
+   *
+   * @generated from field: uint32 index = 1;
+   */
+  index: number;
+
+  /**
+   * @generated from field: uint32 pwm = 2;
+   */
+  pwm: number;
+
+  /**
+   * The index of the sensor that measures its speed.
+   *
+   * @generated from field: uint32 tach = 3;
+   */
+  tach: number;
+
+  /**
+   * The index of the sensor that the curve is about.
+   *
+   * @generated from field: uint32 input = 4;
+   */
+  input: number;
+
+  /**
+   * Never less than this, whatever the curve says.
+   *
+   * @generated from field: uint32 min_duty_percent = 5;
+   */
+  minDutyPercent: number;
+
+  /**
+   * From this temperature on the fan is released, in thousandths of a degree.
+   *
+   * @generated from field: sint32 critical = 6;
+   */
+  critical: number;
+
+  /**
+   * How many ControlCurvePoint belong to it.
+   *
+   * @generated from field: uint32 points = 7;
+   */
+  points: number;
+};
+
+/**
+ * Describes the message schema.v1.ControlFan.
+ * Use `create(ControlFanSchema)` to create a new message.
+ */
+export const ControlFanSchema: GenMessage<ControlFan> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 8);
+
+/**
+ * ControlCurvePoint is one point of the curve of a fan. Between two points the
+ * duty follows a straight line, outside of them it stays that of the last one.
+ *
+ * @generated from message schema.v1.ControlCurvePoint
+ */
+export type ControlCurvePoint = Message<"schema.v1.ControlCurvePoint"> & {
+  /**
+   * @generated from field: uint32 fan = 1;
+   */
+  fan: number;
+
+  /**
+   * Counts from 0, with rising input values.
+   *
+   * @generated from field: uint32 index = 2;
+   */
+  index: number;
+
+  /**
+   * In thousandths of a degree.
+   *
+   * @generated from field: sint32 input = 3;
+   */
+  input: number;
+
+  /**
+   * @generated from field: uint32 duty_percent = 4;
+   */
+  dutyPercent: number;
+};
+
+/**
+ * Describes the message schema.v1.ControlCurvePoint.
+ * Use `create(ControlCurvePointSchema)` to create a new message.
+ */
+export const ControlCurvePointSchema: GenMessage<ControlCurvePoint> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 9);
+
+/**
+ * ControlStart ends the description. The auxiliary core starts only if it has
+ * received all of it, and keeps the fans released otherwise.
+ *
+ * @generated from message schema.v1.ControlStart
+ */
+export type ControlStart = Message<"schema.v1.ControlStart"> & {
+  /**
+   * @generated from field: uint32 sensors = 1;
+   */
+  sensors: number;
+
+  /**
+   * @generated from field: uint32 fans = 2;
+   */
+  fans: number;
+
+  /**
+   * CRC-32 (IEEE) over the encoded ControlSensor, ControlFan and
+   * ControlCurvePoint messages in the order they were sent. Never 0.
+   *
+   * @generated from field: uint32 checksum = 3;
+   */
+  checksum: number;
+};
+
+/**
+ * Describes the message schema.v1.ControlStart.
+ * Use `create(ControlStartSchema)` to create a new message.
+ */
+export const ControlStartSchema: GenMessage<ControlStart> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 10);
+
+/**
+ * ControlReading is sent for every measurement of a sensor.
+ *
+ * @generated from message schema.v1.ControlReading
+ */
+export type ControlReading = Message<"schema.v1.ControlReading"> & {
+  /**
+   * @generated from field: uint32 index = 1;
+   */
+  index: number;
+
+  /**
+   * In thousandths of the unit. Means nothing unless valid.
+   *
+   * @generated from field: sint32 value = 2;
+   */
+  value: number;
+
+  /**
+   * How long ago it was measured.
+   *
+   * @generated from field: uint32 age_ms = 3;
+   */
+  ageMs: number;
+
+  /**
+   * @generated from field: bool valid = 4;
+   */
+  valid: boolean;
+};
+
+/**
+ * Describes the message schema.v1.ControlReading.
+ * Use `create(ControlReadingSchema)` to create a new message.
+ */
+export const ControlReadingSchema: GenMessage<ControlReading> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 11);
+
+/**
+ * ControlFanStatus is sent once a second and on every change.
+ *
+ * @generated from message schema.v1.ControlFanStatus
+ */
+export type ControlFanStatus = Message<"schema.v1.ControlFanStatus"> & {
+  /**
+   * @generated from field: uint32 index = 1;
+   */
+  index: number;
+
+  /**
+   * What the PWM is set to. 100 while the fan is released.
+   *
+   * @generated from field: uint32 duty_percent = 2;
+   */
+  dutyPercent: number;
+
+  /**
+   * @generated from field: uint32 rpm = 3;
+   */
+  rpm: number;
+
+  /**
+   * @generated from field: bool released = 4;
+   */
+  released: boolean;
+
+  /**
+   * @generated from field: schema.v1.ControlReleaseReason reason = 5;
+   */
+  reason: ControlReleaseReason;
+};
+
+/**
+ * Describes the message schema.v1.ControlFanStatus.
+ * Use `create(ControlFanStatusSchema)` to create a new message.
+ */
+export const ControlFanStatusSchema: GenMessage<ControlFanStatus> = /*@__PURE__*/
+  messageDesc(file_schema_v1_ipc, 12);
+
+/**
+ * ControlLoopState is what the loop does with the fans.
+ *
+ * @generated from enum schema.v1.ControlLoopState
+ */
+export enum ControlLoopState {
+  /**
+   * Not configured. All fans are released.
+   *
+   * @generated from enum value: CONTROL_LOOP_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * At least one fan is released because of a fault.
+   *
+   * @generated from enum value: CONTROL_LOOP_STATE_RELEASED = 1;
+   */
+  RELEASED = 1,
+
+  /**
+   * Every fan follows its curve.
+   *
+   * @generated from enum value: CONTROL_LOOP_STATE_CONTROLLED = 2;
+   */
+  CONTROLLED = 2,
+}
+
+/**
+ * Describes the enum schema.v1.ControlLoopState.
+ */
+export const ControlLoopStateSchema: GenEnum<ControlLoopState> = /*@__PURE__*/
+  enumDesc(file_schema_v1_ipc, 0);
+
+/**
+ * ControlSensorKind is how a sensor is read. The numbers are bits in
+ * ControlHello.sensor_kinds.
+ *
+ * @generated from enum schema.v1.ControlSensorKind
+ */
+export enum ControlSensorKind {
+  /**
+   * @generated from enum value: CONTROL_SENSOR_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * channel is the ADC channel.
+   *
+   * @generated from enum value: CONTROL_SENSOR_KIND_ADC = 1;
+   */
+  ADC = 1,
+
+  /**
+   * channel is the tachometer input.
+   *
+   * @generated from enum value: CONTROL_SENSOR_KIND_TACH = 2;
+   */
+  TACH = 2,
+
+  /**
+   * bus and address are those of the TMP75.
+   *
+   * @generated from enum value: CONTROL_SENSOR_KIND_TMP75 = 3;
+   */
+  TMP75 = 3,
+
+  /**
+   * bus and address are those of the SB-TSI of an AMD processor.
+   *
+   * @generated from enum value: CONTROL_SENSOR_KIND_SBTSI = 4;
+   */
+  SBTSI = 4,
+
+  /**
+   * address is that of the processor on the PECI bus.
+   *
+   * @generated from enum value: CONTROL_SENSOR_KIND_PECI = 5;
+   */
+  PECI = 5,
+}
+
+/**
+ * Describes the enum schema.v1.ControlSensorKind.
+ */
+export const ControlSensorKindSchema: GenEnum<ControlSensorKind> = /*@__PURE__*/
+  enumDesc(file_schema_v1_ipc, 1);
+
+/**
+ * ControlReleaseReason is why a fan is released.
+ *
+ * @generated from enum schema.v1.ControlReleaseReason
+ */
+export enum ControlReleaseReason {
+  /**
+   * It is not released.
+   *
+   * @generated from enum value: CONTROL_RELEASE_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Not started yet, or just started.
+   *
+   * @generated from enum value: CONTROL_RELEASE_REASON_START = 1;
+   */
+  START = 1,
+
+  /**
+   * @generated from enum value: CONTROL_RELEASE_REASON_HOST_OFF = 2;
+   */
+  HOST_OFF = 2,
+
+  /**
+   * The input is missing, too old or implausible.
+   *
+   * @generated from enum value: CONTROL_RELEASE_REASON_NO_INPUT = 3;
+   */
+  NO_INPUT = 3,
+
+  /**
+   * @generated from enum value: CONTROL_RELEASE_REASON_CRITICAL = 4;
+   */
+  CRITICAL = 4,
+
+  /**
+   * The fan stands still while it should turn.
+   *
+   * @generated from enum value: CONTROL_RELEASE_REASON_STALLED = 5;
+   */
+  STALLED = 5,
+
+  /**
+   * The PWM could not be set.
+   *
+   * @generated from enum value: CONTROL_RELEASE_REASON_HARDWARE = 6;
+   */
+  HARDWARE = 6,
+}
+
+/**
+ * Describes the enum schema.v1.ControlReleaseReason.
+ */
+export const ControlReleaseReasonSchema: GenEnum<ControlReleaseReason> = /*@__PURE__*/
+  enumDesc(file_schema_v1_ipc, 2);
 
