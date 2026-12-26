@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package schema.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "schema/v1/common.proto";
+import "schema/v1/sensor.proto";
+import "schema/v1/system.proto";
+
+// The states that the services of a BMC exchange on its internal NATS bus,
+// below kyanite.<domain>.<device>. A state is published on every change; a
+// service that has just started asks for a BmcSnapshot on state.get.
+
+// BmcPhase is what the BMC itself is doing.
+enum BmcPhase {
+  BMC_PHASE_UNSPECIFIED = 0;
+  // Parts are still being brought up.
+  BMC_PHASE_STARTING = 1;
+  // No problem is open.
+  BMC_PHASE_READY = 2;
+  // The BMC runs, but at least one problem is open.
+  BMC_PHASE_DEGRADED = 3;
+  // A firmware image is being written.
+  BMC_PHASE_UPDATING = 4;
+  // On the way down. Nothing new is accepted.
+  BMC_PHASE_RESTARTING = 5;
+}
+
+// BmcProblem is something that keeps the BMC from being ready. There is at most
+// one per part; the health of the host and its sensors does not belong here.
+message BmcProblem {
+  // The part of the BMC, such as "store" or "network".
+  string part = 1 [(buf.validate.field).string.min_len = 1];
+  string text = 2;
+  // HEALTH_WARNING or HEALTH_CRITICAL.
+  Health severity = 3 [(buf.validate.field).enum = {
+    in: [
+      2,
+      3
+    ]
+  }];
+}
+
+// BmcState is published on bmc.state.
+message BmcState {
+  BmcPhase phase = 1;
+  // When the phase began.
+  google.protobuf.Timestamp since = 2;
+  repeated BmcProblem problems = 3 [(buf.validate.field).cel = {
+    id: "bmc_state.problems.unique_part"
+    message: "a part has one problem at most"
+    expression: "this.map(p, p.part).unique()"
+  }];
+}
+
+// HostState is published on host.state.
+message HostState {
+  // POWER_STATE_UNSPECIFIED while the power good input cannot be read.
+  PowerState power_state = 1;
+  // The last power action did not do what it should. power_state then tells
+  // what the input says.
+  bool fault = 2;
+  // When power_state or fault last changed.
+  google.protobuf.Timestamp since = 3;
+  // Why it changed, for people: the request, or that it was not the BMC.
+  string cause = 4;
+}
+
+// FanReading is published on fan.<id>.
+message FanReading {
+  string fan_id = 1 [(buf.validate.field).string.min_len = 1];
+  // Unset if the fan has no tachometer or it cannot be read.
+  optional uint32 rpm = 2;
+  // What the BMC drives the fan with. Unset if it does not drive it.
+  optional uint32 duty_percent = 3 [(buf.validate.field).uint32.lte = 100];
+  // The BMC has let go of the fan, which then runs at full speed.
+  bool released = 4;
+  google.protobuf.Timestamp timestamp = 5;
+}
+
+// GetBmcSnapshotRequest asks for all states at once, on state.get.
+message GetBmcSnapshotRequest {}
+
+// BmcSnapshot is the last known value of everything that is published.
+message BmcSnapshot {
+  BmcState bmc = 1;
+  // Unset on a BMC without a host.
+  HostState host = 2;
+  repeated SensorReading sensors = 3;
+  repeated FanReading fans = 4;
+}
+
+// Requester is who asked for an action, for the audit log. The service that
+// checked the login fills it in, never the client.
+message Requester {
+  string account = 1 [(buf.validate.field).string.min_len = 1];
+  // Where the request came from: an address, or "console".
+  string source = 2;
+}
+
+// HostPowerRequest is sent on host.power. It is answered with a ResetResponse
+// once the action was accepted, not once it is done.
+message HostPowerRequest {
+  ResetRequest reset = 1 [(buf.validate.field).required = true];
+  Requester requester = 2 [(buf.validate.field).required = true];
+}
+
+// BmcRestartRequest is sent on bmc.restart.
+message BmcRestartRequest {
+  Requester requester = 1 [(buf.validate.field).required = true];
+}
+
+// BmcRestartResponse tells that the restart was accepted.
+message BmcRestartResponse {}

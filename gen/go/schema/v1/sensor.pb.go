@@ -145,13 +145,18 @@ func (Severity) EnumDescriptor() ([]byte, []int) {
 
 // SensorReading is a Tier 3 event published to a JetStream stream.
 type SensorReading struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
-	SensorId      string                 `protobuf:"bytes,2,opt,name=sensor_id,json=sensorId,proto3" json:"sensor_id,omitempty"`
-	Type          SensorType             `protobuf:"varint,3,opt,name=type,proto3,enum=schema.v1.SensorType" json:"type,omitempty"`
-	Value         float64                `protobuf:"fixed64,4,opt,name=value,proto3" json:"value,omitempty"`
-	Unit          string                 `protobuf:"bytes,5,opt,name=unit,proto3" json:"unit,omitempty"`
-	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	NodeId    string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	SensorId  string                 `protobuf:"bytes,2,opt,name=sensor_id,json=sensorId,proto3" json:"sensor_id,omitempty"`
+	Type      SensorType             `protobuf:"varint,3,opt,name=type,proto3,enum=schema.v1.SensorType" json:"type,omitempty"`
+	Value     float64                `protobuf:"fixed64,4,opt,name=value,proto3" json:"value,omitempty"`
+	Unit      string                 `protobuf:"bytes,5,opt,name=unit,proto3" json:"unit,omitempty"`
+	Timestamp *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	// The sensor cannot be read, so value means nothing.
+	Unavailable bool `protobuf:"varint,7,opt,name=unavailable,proto3" json:"unavailable,omitempty"`
+	// The value judged by the limits of the sensor. HEALTH_UNSPECIFIED if it has
+	// none, or if they do not apply while the host is off.
+	Health        Health `protobuf:"varint,8,opt,name=health,proto3,enum=schema.v1.Health" json:"health,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -226,6 +231,20 @@ func (x *SensorReading) GetTimestamp() *timestamppb.Timestamp {
 		return x.Timestamp
 	}
 	return nil
+}
+
+func (x *SensorReading) GetUnavailable() bool {
+	if x != nil {
+		return x.Unavailable
+	}
+	return false
+}
+
+func (x *SensorReading) GetHealth() Health {
+	if x != nil {
+		return x.Health
+	}
+	return Health_HEALTH_UNSPECIFIED
 }
 
 // SensorAlert is a Tier 3 event published when thresholds are breached.
@@ -505,14 +524,16 @@ var File_schema_v1_sensor_proto protoreflect.FileDescriptor
 
 const file_schema_v1_sensor_proto_rawDesc = "" +
 	"\n" +
-	"\x16schema/v1/sensor.proto\x12\tschema.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd4\x01\n" +
+	"\x16schema/v1/sensor.proto\x12\tschema.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16schema/v1/common.proto\"\xa1\x02\n" +
 	"\rSensorReading\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1b\n" +
 	"\tsensor_id\x18\x02 \x01(\tR\bsensorId\x12)\n" +
 	"\x04type\x18\x03 \x01(\x0e2\x15.schema.v1.SensorTypeR\x04type\x12\x14\n" +
 	"\x05value\x18\x04 \x01(\x01R\x05value\x12\x12\n" +
 	"\x04unit\x18\x05 \x01(\tR\x04unit\x128\n" +
-	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\xa7\x02\n" +
+	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12 \n" +
+	"\vunavailable\x18\a \x01(\bR\vunavailable\x12)\n" +
+	"\x06health\x18\b \x01(\x0e2\x11.schema.v1.HealthR\x06health\"\xa7\x02\n" +
 	"\vSensorAlert\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1b\n" +
 	"\tsensor_id\x18\x02 \x01(\tR\bsensorId\x12)\n" +
@@ -574,24 +595,26 @@ var file_schema_v1_sensor_proto_goTypes = []any{
 	(*ListSensorsRequest)(nil),    // 6: schema.v1.ListSensorsRequest
 	(*ListSensorsResponse)(nil),   // 7: schema.v1.ListSensorsResponse
 	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(Health)(0),                   // 9: schema.v1.Health
 }
 var file_schema_v1_sensor_proto_depIdxs = []int32{
-	0, // 0: schema.v1.SensorReading.type:type_name -> schema.v1.SensorType
-	8, // 1: schema.v1.SensorReading.timestamp:type_name -> google.protobuf.Timestamp
-	0, // 2: schema.v1.SensorAlert.type:type_name -> schema.v1.SensorType
-	1, // 3: schema.v1.SensorAlert.severity:type_name -> schema.v1.Severity
-	8, // 4: schema.v1.SensorAlert.timestamp:type_name -> google.protobuf.Timestamp
-	2, // 5: schema.v1.GetSensorResponse.reading:type_name -> schema.v1.SensorReading
-	2, // 6: schema.v1.ListSensorsResponse.readings:type_name -> schema.v1.SensorReading
-	4, // 7: schema.v1.SensorService.GetSensor:input_type -> schema.v1.GetSensorRequest
-	6, // 8: schema.v1.SensorService.ListSensors:input_type -> schema.v1.ListSensorsRequest
-	5, // 9: schema.v1.SensorService.GetSensor:output_type -> schema.v1.GetSensorResponse
-	7, // 10: schema.v1.SensorService.ListSensors:output_type -> schema.v1.ListSensorsResponse
-	9, // [9:11] is the sub-list for method output_type
-	7, // [7:9] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	0,  // 0: schema.v1.SensorReading.type:type_name -> schema.v1.SensorType
+	8,  // 1: schema.v1.SensorReading.timestamp:type_name -> google.protobuf.Timestamp
+	9,  // 2: schema.v1.SensorReading.health:type_name -> schema.v1.Health
+	0,  // 3: schema.v1.SensorAlert.type:type_name -> schema.v1.SensorType
+	1,  // 4: schema.v1.SensorAlert.severity:type_name -> schema.v1.Severity
+	8,  // 5: schema.v1.SensorAlert.timestamp:type_name -> google.protobuf.Timestamp
+	2,  // 6: schema.v1.GetSensorResponse.reading:type_name -> schema.v1.SensorReading
+	2,  // 7: schema.v1.ListSensorsResponse.readings:type_name -> schema.v1.SensorReading
+	4,  // 8: schema.v1.SensorService.GetSensor:input_type -> schema.v1.GetSensorRequest
+	6,  // 9: schema.v1.SensorService.ListSensors:input_type -> schema.v1.ListSensorsRequest
+	5,  // 10: schema.v1.SensorService.GetSensor:output_type -> schema.v1.GetSensorResponse
+	7,  // 11: schema.v1.SensorService.ListSensors:output_type -> schema.v1.ListSensorsResponse
+	10, // [10:12] is the sub-list for method output_type
+	8,  // [8:10] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_sensor_proto_init() }
@@ -599,6 +622,7 @@ func file_schema_v1_sensor_proto_init() {
 	if File_schema_v1_sensor_proto != nil {
 		return
 	}
+	file_schema_v1_common_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
