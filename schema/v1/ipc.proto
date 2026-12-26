@@ -2,10 +2,13 @@ syntax = "proto3";
 
 package schema.v1;
 
-// Inter-core IPC messages exchanged over the AST2700 hardware mailbox between
-// the BootMCU RoT (Rust/no_std), the CA35 PSP (Go), and the SSP/TSP
-// coprocessors (Rust/no_std). One IpcEnvelope is one logical message; the
-// transport layer frames it across the 32-byte mailbox slots.
+// Inter-core IPC messages. One IpcEnvelope is one logical message.
+//
+// - Ping to RotStatus go over the hardware mailbox of the AST2700, between the
+//   BootMCU RoT (Rust/no_std) and the CA35 PSP (Go), in slots of 32 bytes.
+// - The Control messages go through rings in shared memory, in slots of 128
+//   bytes, between the main core (Go) and an auxiliary core that reads sensors
+//   and drives fans (Rust/no_std): ColdFire, Cortex-M3 or M4, by the chip.
 //
 // Kept deliberately scalar (no strings/repeated fields) in this first revision
 // so the buffa runtime's allocations on the memory-constrained cores stay
@@ -21,6 +24,14 @@ message IpcEnvelope {
     Pong pong = 3;
     GetRotStatus get_rot_status = 4;
     RotStatus rot_status = 5;
+    ControlHello control_hello = 6;
+    ControlHeartbeat control_heartbeat = 7;
+    ControlSensor control_sensor = 8;
+    ControlFan control_fan = 9;
+    ControlCurvePoint control_curve_point = 10;
+    ControlStart control_start = 11;
+    ControlReading control_reading = 12;
+    ControlFanStatus control_fan_status = 13;
   }
 }
 
@@ -51,4 +62,149 @@ message RotStatus {
   bool secure_boot_enabled = 4;
   // Caliptra reports ready-for-runtime.
   bool caliptra_rt_ready = 5;
+}
+
+// ControlHello is the first message of each side, and its answer to one. A
+// peer with another version is not talked to.
+message ControlHello {
+  uint32 version = 1;
+  // The chip that the firmware was built for, such as 2600.
+  uint32 chip = 2;
+  // The first four bytes of the source revision, for the log.
+  uint32 build = 3;
+  // The kinds of sensors it can read: bit n is ControlSensorKind n.
+  uint32 sensor_kinds = 4;
+  uint32 max_sensors = 5;
+  uint32 max_fans = 6;
+  // The ControlStart.checksum that it runs with, 0 before the first one.
+  uint32 checksum = 7;
+}
+
+// ControlLoopState is what the loop does with the fans.
+enum ControlLoopState {
+  // Not configured. All fans are released.
+  CONTROL_LOOP_STATE_UNSPECIFIED = 0;
+  // At least one fan is released because of a fault.
+  CONTROL_LOOP_STATE_RELEASED = 1;
+  // Every fan follows its curve.
+  CONTROL_LOOP_STATE_CONTROLLED = 2;
+}
+
+// ControlHeartbeat is sent by both sides once a second.
+message ControlHeartbeat {
+  uint32 count = 1;
+  uint32 uptime_seconds = 2;
+  // From the auxiliary core only.
+  ControlLoopState loop = 3;
+  // From the main core only: the host has power, so its sensors and fans count.
+  bool host_on = 4;
+}
+
+// ControlSensorKind is how a sensor is read. The numbers are bits in
+// ControlHello.sensor_kinds.
+enum ControlSensorKind {
+  CONTROL_SENSOR_KIND_UNSPECIFIED = 0;
+  // channel is the ADC channel.
+  CONTROL_SENSOR_KIND_ADC = 1;
+  // channel is the tachometer input.
+  CONTROL_SENSOR_KIND_TACH = 2;
+  // bus and address are those of the TMP75.
+  CONTROL_SENSOR_KIND_TMP75 = 3;
+  // bus and address are those of the SB-TSI of an AMD processor.
+  CONTROL_SENSOR_KIND_SBTSI = 4;
+  // address is that of the processor on the PECI bus.
+  CONTROL_SENSOR_KIND_PECI = 5;
+}
+
+// ControlSensor describes a sensor to the auxiliary core.
+message ControlSensor {
+  // Counts from 0.
+  uint32 index = 1;
+  ControlSensorKind kind = 2;
+  uint32 bus = 3;
+  uint32 address = 4;
+  uint32 channel = 5;
+  // The value in thousandths of the unit is raw * multiplier / divisor +
+  // offset. The raw value of a TMP75, SB-TSI or PECI sensor is in thousandths
+  // of a degree, that of a tachometer in turns per minute.
+  sint32 multiplier = 6;
+  uint32 divisor = 7;
+  sint32 offset = 8;
+  uint32 interval_ms = 9;
+  // The sensor only means something while the host has power.
+  bool host_only = 10;
+}
+
+// ControlFan describes a fan to the auxiliary core.
+message ControlFan {
+  // Counts from 0.
+  uint32 index = 1;
+  uint32 pwm = 2;
+  // The index of the sensor that measures its speed.
+  uint32 tach = 3;
+  // The index of the sensor that the curve is about.
+  uint32 input = 4;
+  // Never less than this, whatever the curve says.
+  uint32 min_duty_percent = 5;
+  // From this temperature on the fan is released, in thousandths of a degree.
+  sint32 critical = 6;
+  // How many ControlCurvePoint belong to it.
+  uint32 points = 7;
+}
+
+// ControlCurvePoint is one point of the curve of a fan. Between two points the
+// duty follows a straight line, outside of them it stays that of the last one.
+message ControlCurvePoint {
+  uint32 fan = 1;
+  // Counts from 0, with rising input values.
+  uint32 index = 2;
+  // In thousandths of a degree.
+  sint32 input = 3;
+  uint32 duty_percent = 4;
+}
+
+// ControlStart ends the description. The auxiliary core starts only if it has
+// received all of it, and keeps the fans released otherwise.
+message ControlStart {
+  uint32 sensors = 1;
+  uint32 fans = 2;
+  // CRC-32 (IEEE) over the encoded ControlSensor, ControlFan and
+  // ControlCurvePoint messages in the order they were sent. Never 0.
+  uint32 checksum = 3;
+}
+
+// ControlReading is sent for every measurement of a sensor.
+message ControlReading {
+  uint32 index = 1;
+  // In thousandths of the unit. Means nothing unless valid.
+  sint32 value = 2;
+  // How long ago it was measured.
+  uint32 age_ms = 3;
+  bool valid = 4;
+}
+
+// ControlReleaseReason is why a fan is released.
+enum ControlReleaseReason {
+  // It is not released.
+  CONTROL_RELEASE_REASON_UNSPECIFIED = 0;
+  // Not started yet, or just started.
+  CONTROL_RELEASE_REASON_START = 1;
+  CONTROL_RELEASE_REASON_HOST_OFF = 2;
+  // The input is missing, too old or implausible.
+  CONTROL_RELEASE_REASON_NO_INPUT = 3;
+  CONTROL_RELEASE_REASON_CRITICAL = 4;
+  // The fan stands still while it should turn.
+  CONTROL_RELEASE_REASON_STALLED = 5;
+  // The PWM could not be set.
+  CONTROL_RELEASE_REASON_HARDWARE = 6;
+}
+
+// ControlFanStatus is sent once a second and on every change.
+message ControlFanStatus {
+  uint32 index = 1;
+  // What the PWM is set to. 100 while the fan is released.
+  uint32 duty_percent = 2;
+  uint32 rpm = 3;
+  bool released = 4;
+  ControlReleaseReason reason = 5;
 }
