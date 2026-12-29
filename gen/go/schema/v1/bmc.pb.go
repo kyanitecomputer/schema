@@ -87,6 +87,64 @@ func (BmcPhase) EnumDescriptor() ([]byte, []int) {
 	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{0}
 }
 
+// PanelButtons is who handles the buttons on the front of the machine.
+type PanelButtons int32
+
+const (
+	// The machine has none, or the BMC cannot see them.
+	PanelButtons_PANEL_BUTTONS_UNSPECIFIED PanelButtons = 0
+	// They reach the host without the BMC. This is so while it starts, and after
+	// a failure.
+	PanelButtons_PANEL_BUTTONS_DIRECT PanelButtons = 1
+	// The BMC reads them and carries out what they ask for.
+	PanelButtons_PANEL_BUTTONS_MANAGED PanelButtons = 2
+	// The BMC reads them and ignores them.
+	PanelButtons_PANEL_BUTTONS_LOCKED PanelButtons = 3
+)
+
+// Enum value maps for PanelButtons.
+var (
+	PanelButtons_name = map[int32]string{
+		0: "PANEL_BUTTONS_UNSPECIFIED",
+		1: "PANEL_BUTTONS_DIRECT",
+		2: "PANEL_BUTTONS_MANAGED",
+		3: "PANEL_BUTTONS_LOCKED",
+	}
+	PanelButtons_value = map[string]int32{
+		"PANEL_BUTTONS_UNSPECIFIED": 0,
+		"PANEL_BUTTONS_DIRECT":      1,
+		"PANEL_BUTTONS_MANAGED":     2,
+		"PANEL_BUTTONS_LOCKED":      3,
+	}
+)
+
+func (x PanelButtons) Enum() *PanelButtons {
+	p := new(PanelButtons)
+	*p = x
+	return p
+}
+
+func (x PanelButtons) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PanelButtons) Descriptor() protoreflect.EnumDescriptor {
+	return file_schema_v1_bmc_proto_enumTypes[1].Descriptor()
+}
+
+func (PanelButtons) Type() protoreflect.EnumType {
+	return &file_schema_v1_bmc_proto_enumTypes[1]
+}
+
+func (x PanelButtons) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PanelButtons.Descriptor instead.
+func (PanelButtons) EnumDescriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{1}
+}
+
 // BmcProblem is something that keeps the BMC from being ready. There is at most
 // one per part; the health of the host and its sensors does not belong here.
 type BmcProblem struct {
@@ -224,7 +282,10 @@ type HostState struct {
 	// When power_state or fault last changed.
 	Since *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=since,proto3" json:"since,omitempty"`
 	// Why it changed, for people: the request, or that it was not the BMC.
-	Cause         string `protobuf:"bytes,4,opt,name=cause,proto3" json:"cause,omitempty"`
+	Cause string `protobuf:"bytes,4,opt,name=cause,proto3" json:"cause,omitempty"`
+	// What host.power accepts on this machine. Empty if it cannot be switched.
+	ResetTypes    []ResetType  `protobuf:"varint,5,rep,packed,name=reset_types,json=resetTypes,proto3,enum=schema.v1.ResetType" json:"reset_types,omitempty"`
+	PanelButtons  PanelButtons `protobuf:"varint,6,opt,name=panel_buttons,json=panelButtons,proto3,enum=schema.v1.PanelButtons" json:"panel_buttons,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -285,6 +346,20 @@ func (x *HostState) GetCause() string {
 		return x.Cause
 	}
 	return ""
+}
+
+func (x *HostState) GetResetTypes() []ResetType {
+	if x != nil {
+		return x.ResetTypes
+	}
+	return nil
+}
+
+func (x *HostState) GetPanelButtons() PanelButtons {
+	if x != nil {
+		return x.PanelButtons
+	}
+	return PanelButtons_PANEL_BUTTONS_UNSPECIFIED
 }
 
 // FanReading is published on fan.<id>.
@@ -367,6 +442,106 @@ func (x *FanReading) GetTimestamp() *timestamppb.Timestamp {
 	return nil
 }
 
+// IndicatorState is published on led.state.
+type IndicatorState struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The light that helps to find the machine in the rack.
+	LocationActive bool `protobuf:"varint,1,opt,name=location_active,json=locationActive,proto3" json:"location_active,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *IndicatorState) Reset() {
+	*x = IndicatorState{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IndicatorState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IndicatorState) ProtoMessage() {}
+
+func (x *IndicatorState) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IndicatorState.ProtoReflect.Descriptor instead.
+func (*IndicatorState) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *IndicatorState) GetLocationActive() bool {
+	if x != nil {
+		return x.LocationActive
+	}
+	return false
+}
+
+// SetLocationIndicatorRequest is sent on led.location. It is answered with the
+// IndicatorState that follows from it.
+type SetLocationIndicatorRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Active        bool                   `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
+	Requester     *Requester             `protobuf:"bytes,2,opt,name=requester,proto3" json:"requester,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetLocationIndicatorRequest) Reset() {
+	*x = SetLocationIndicatorRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetLocationIndicatorRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetLocationIndicatorRequest) ProtoMessage() {}
+
+func (x *SetLocationIndicatorRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetLocationIndicatorRequest.ProtoReflect.Descriptor instead.
+func (*SetLocationIndicatorRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SetLocationIndicatorRequest) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *SetLocationIndicatorRequest) GetRequester() *Requester {
+	if x != nil {
+		return x.Requester
+	}
+	return nil
+}
+
 // GetBmcSnapshotRequest asks for all states at once, on state.get.
 type GetBmcSnapshotRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -376,7 +551,7 @@ type GetBmcSnapshotRequest struct {
 
 func (x *GetBmcSnapshotRequest) Reset() {
 	*x = GetBmcSnapshotRequest{}
-	mi := &file_schema_v1_bmc_proto_msgTypes[4]
+	mi := &file_schema_v1_bmc_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -388,7 +563,7 @@ func (x *GetBmcSnapshotRequest) String() string {
 func (*GetBmcSnapshotRequest) ProtoMessage() {}
 
 func (x *GetBmcSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_bmc_proto_msgTypes[4]
+	mi := &file_schema_v1_bmc_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -401,7 +576,7 @@ func (x *GetBmcSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBmcSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*GetBmcSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{4}
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{6}
 }
 
 // BmcSnapshot is the last known value of everything that is published.
@@ -409,16 +584,20 @@ type BmcSnapshot struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Bmc   *BmcState              `protobuf:"bytes,1,opt,name=bmc,proto3" json:"bmc,omitempty"`
 	// Unset on a BMC without a host.
-	Host          *HostState       `protobuf:"bytes,2,opt,name=host,proto3" json:"host,omitempty"`
-	Sensors       []*SensorReading `protobuf:"bytes,3,rep,name=sensors,proto3" json:"sensors,omitempty"`
-	Fans          []*FanReading    `protobuf:"bytes,4,rep,name=fans,proto3" json:"fans,omitempty"`
+	Host    *HostState       `protobuf:"bytes,2,opt,name=host,proto3" json:"host,omitempty"`
+	Sensors []*SensorReading `protobuf:"bytes,3,rep,name=sensors,proto3" json:"sensors,omitempty"`
+	Fans    []*FanReading    `protobuf:"bytes,4,rep,name=fans,proto3" json:"fans,omitempty"`
+	// What the readings are about. It does not change while the BMC runs.
+	SensorInfos []*SensorInfo `protobuf:"bytes,5,rep,name=sensor_infos,json=sensorInfos,proto3" json:"sensor_infos,omitempty"`
+	// Unset on a BMC without a location indicator.
+	Indicators    *IndicatorState `protobuf:"bytes,6,opt,name=indicators,proto3" json:"indicators,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BmcSnapshot) Reset() {
 	*x = BmcSnapshot{}
-	mi := &file_schema_v1_bmc_proto_msgTypes[5]
+	mi := &file_schema_v1_bmc_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -430,7 +609,7 @@ func (x *BmcSnapshot) String() string {
 func (*BmcSnapshot) ProtoMessage() {}
 
 func (x *BmcSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_bmc_proto_msgTypes[5]
+	mi := &file_schema_v1_bmc_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -443,7 +622,7 @@ func (x *BmcSnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BmcSnapshot.ProtoReflect.Descriptor instead.
 func (*BmcSnapshot) Descriptor() ([]byte, []int) {
-	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{5}
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *BmcSnapshot) GetBmc() *BmcState {
@@ -474,6 +653,20 @@ func (x *BmcSnapshot) GetFans() []*FanReading {
 	return nil
 }
 
+func (x *BmcSnapshot) GetSensorInfos() []*SensorInfo {
+	if x != nil {
+		return x.SensorInfos
+	}
+	return nil
+}
+
+func (x *BmcSnapshot) GetIndicators() *IndicatorState {
+	if x != nil {
+		return x.Indicators
+	}
+	return nil
+}
+
 // Requester is who asked for an action, for the audit log. The service that
 // checked the login fills it in, never the client.
 type Requester struct {
@@ -487,7 +680,7 @@ type Requester struct {
 
 func (x *Requester) Reset() {
 	*x = Requester{}
-	mi := &file_schema_v1_bmc_proto_msgTypes[6]
+	mi := &file_schema_v1_bmc_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -499,7 +692,7 @@ func (x *Requester) String() string {
 func (*Requester) ProtoMessage() {}
 
 func (x *Requester) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_bmc_proto_msgTypes[6]
+	mi := &file_schema_v1_bmc_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -512,7 +705,7 @@ func (x *Requester) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Requester.ProtoReflect.Descriptor instead.
 func (*Requester) Descriptor() ([]byte, []int) {
-	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{6}
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Requester) GetAccount() string {
@@ -541,7 +734,7 @@ type HostPowerRequest struct {
 
 func (x *HostPowerRequest) Reset() {
 	*x = HostPowerRequest{}
-	mi := &file_schema_v1_bmc_proto_msgTypes[7]
+	mi := &file_schema_v1_bmc_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -553,7 +746,7 @@ func (x *HostPowerRequest) String() string {
 func (*HostPowerRequest) ProtoMessage() {}
 
 func (x *HostPowerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_bmc_proto_msgTypes[7]
+	mi := &file_schema_v1_bmc_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -566,7 +759,7 @@ func (x *HostPowerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HostPowerRequest.ProtoReflect.Descriptor instead.
 func (*HostPowerRequest) Descriptor() ([]byte, []int) {
-	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{7}
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *HostPowerRequest) GetReset_() *ResetRequest {
@@ -593,7 +786,7 @@ type BmcRestartRequest struct {
 
 func (x *BmcRestartRequest) Reset() {
 	*x = BmcRestartRequest{}
-	mi := &file_schema_v1_bmc_proto_msgTypes[8]
+	mi := &file_schema_v1_bmc_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +798,7 @@ func (x *BmcRestartRequest) String() string {
 func (*BmcRestartRequest) ProtoMessage() {}
 
 func (x *BmcRestartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_bmc_proto_msgTypes[8]
+	mi := &file_schema_v1_bmc_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +811,7 @@ func (x *BmcRestartRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BmcRestartRequest.ProtoReflect.Descriptor instead.
 func (*BmcRestartRequest) Descriptor() ([]byte, []int) {
-	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{8}
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *BmcRestartRequest) GetRequester() *Requester {
@@ -637,7 +830,7 @@ type BmcRestartResponse struct {
 
 func (x *BmcRestartResponse) Reset() {
 	*x = BmcRestartResponse{}
-	mi := &file_schema_v1_bmc_proto_msgTypes[9]
+	mi := &file_schema_v1_bmc_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -649,7 +842,7 @@ func (x *BmcRestartResponse) String() string {
 func (*BmcRestartResponse) ProtoMessage() {}
 
 func (x *BmcRestartResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_bmc_proto_msgTypes[9]
+	mi := &file_schema_v1_bmc_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -662,7 +855,7 @@ func (x *BmcRestartResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BmcRestartResponse.ProtoReflect.Descriptor instead.
 func (*BmcRestartResponse) Descriptor() ([]byte, []int) {
-	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{9}
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{11}
 }
 
 var File_schema_v1_bmc_proto protoreflect.FileDescriptor
@@ -680,13 +873,16 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\x05phase\x18\x01 \x01(\x0e2\x13.schema.v1.BmcPhaseR\x05phase\x120\n" +
 	"\x05since\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x12\x97\x01\n" +
 	"\bproblems\x18\x03 \x03(\v2\x15.schema.v1.BmcProblemBd\xbaHa\xba\x01^\n" +
-	"\x1ebmc_state.problems.unique_part\x12\x1ea part has one problem at most\x1a\x1cthis.map(p, p.part).unique()R\bproblems\"\xa1\x01\n" +
+	"\x1ebmc_state.problems.unique_part\x12\x1ea part has one problem at most\x1a\x1cthis.map(p, p.part).unique()R\bproblems\"\xa7\x02\n" +
 	"\tHostState\x126\n" +
 	"\vpower_state\x18\x01 \x01(\x0e2\x15.schema.v1.PowerStateR\n" +
 	"powerState\x12\x14\n" +
 	"\x05fault\x18\x02 \x01(\bR\x05fault\x120\n" +
 	"\x05since\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x12\x14\n" +
-	"\x05cause\x18\x04 \x01(\tR\x05cause\"\xe3\x01\n" +
+	"\x05cause\x18\x04 \x01(\tR\x05cause\x12F\n" +
+	"\vreset_types\x18\x05 \x03(\x0e2\x14.schema.v1.ResetTypeB\x0f\xbaH\f\x92\x01\t\x18\x01\"\x05\x82\x01\x02 \x00R\n" +
+	"resetTypes\x12<\n" +
+	"\rpanel_buttons\x18\x06 \x01(\x0e2\x17.schema.v1.PanelButtonsR\fpanelButtons\"\xe3\x01\n" +
 	"\n" +
 	"FanReading\x12\x1e\n" +
 	"\x06fan_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05fanId\x12\x15\n" +
@@ -695,13 +891,22 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\breleased\x18\x04 \x01(\bR\breleased\x128\n" +
 	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestampB\x06\n" +
 	"\x04_rpmB\x0f\n" +
-	"\r_duty_percent\"\x17\n" +
-	"\x15GetBmcSnapshotRequest\"\xbd\x01\n" +
+	"\r_duty_percent\"9\n" +
+	"\x0eIndicatorState\x12'\n" +
+	"\x0flocation_active\x18\x01 \x01(\bR\x0elocationActive\"q\n" +
+	"\x1bSetLocationIndicatorRequest\x12\x16\n" +
+	"\x06active\x18\x01 \x01(\bR\x06active\x12:\n" +
+	"\trequester\x18\x02 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"\x17\n" +
+	"\x15GetBmcSnapshotRequest\"\xb2\x02\n" +
 	"\vBmcSnapshot\x12%\n" +
 	"\x03bmc\x18\x01 \x01(\v2\x13.schema.v1.BmcStateR\x03bmc\x12(\n" +
 	"\x04host\x18\x02 \x01(\v2\x14.schema.v1.HostStateR\x04host\x122\n" +
 	"\asensors\x18\x03 \x03(\v2\x18.schema.v1.SensorReadingR\asensors\x12)\n" +
-	"\x04fans\x18\x04 \x03(\v2\x15.schema.v1.FanReadingR\x04fans\"F\n" +
+	"\x04fans\x18\x04 \x03(\v2\x15.schema.v1.FanReadingR\x04fans\x128\n" +
+	"\fsensor_infos\x18\x05 \x03(\v2\x15.schema.v1.SensorInfoR\vsensorInfos\x129\n" +
+	"\n" +
+	"indicators\x18\x06 \x01(\v2\x19.schema.v1.IndicatorStateR\n" +
+	"indicators\"F\n" +
 	"\tRequester\x12!\n" +
 	"\aaccount\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\aaccount\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\"\x85\x01\n" +
@@ -717,7 +922,12 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\x0fBMC_PHASE_READY\x10\x02\x12\x16\n" +
 	"\x12BMC_PHASE_DEGRADED\x10\x03\x12\x16\n" +
 	"\x12BMC_PHASE_UPDATING\x10\x04\x12\x18\n" +
-	"\x14BMC_PHASE_RESTARTING\x10\x05B\x95\x01\n" +
+	"\x14BMC_PHASE_RESTARTING\x10\x05*|\n" +
+	"\fPanelButtons\x12\x1d\n" +
+	"\x19PANEL_BUTTONS_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14PANEL_BUTTONS_DIRECT\x10\x01\x12\x19\n" +
+	"\x15PANEL_BUTTONS_MANAGED\x10\x02\x12\x18\n" +
+	"\x14PANEL_BUTTONS_LOCKED\x10\x03B\x95\x01\n" +
 	"\rcom.schema.v1B\bBmcProtoP\x01Z5src.kyanite.computer/schema/gen/go/schema/v1;schemav1\xa2\x02\x03SXX\xaa\x02\tSchema.V1\xca\x02\tSchema\\V1\xe2\x02\x15Schema\\V1\\GPBMetadata\xea\x02\n" +
 	"Schema::V1b\x06proto3"
 
@@ -733,46 +943,56 @@ func file_schema_v1_bmc_proto_rawDescGZIP() []byte {
 	return file_schema_v1_bmc_proto_rawDescData
 }
 
-var file_schema_v1_bmc_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_schema_v1_bmc_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_schema_v1_bmc_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_schema_v1_bmc_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_schema_v1_bmc_proto_goTypes = []any{
-	(BmcPhase)(0),                 // 0: schema.v1.BmcPhase
-	(*BmcProblem)(nil),            // 1: schema.v1.BmcProblem
-	(*BmcState)(nil),              // 2: schema.v1.BmcState
-	(*HostState)(nil),             // 3: schema.v1.HostState
-	(*FanReading)(nil),            // 4: schema.v1.FanReading
-	(*GetBmcSnapshotRequest)(nil), // 5: schema.v1.GetBmcSnapshotRequest
-	(*BmcSnapshot)(nil),           // 6: schema.v1.BmcSnapshot
-	(*Requester)(nil),             // 7: schema.v1.Requester
-	(*HostPowerRequest)(nil),      // 8: schema.v1.HostPowerRequest
-	(*BmcRestartRequest)(nil),     // 9: schema.v1.BmcRestartRequest
-	(*BmcRestartResponse)(nil),    // 10: schema.v1.BmcRestartResponse
-	(Health)(0),                   // 11: schema.v1.Health
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(PowerState)(0),               // 13: schema.v1.PowerState
-	(*SensorReading)(nil),         // 14: schema.v1.SensorReading
-	(*ResetRequest)(nil),          // 15: schema.v1.ResetRequest
+	(BmcPhase)(0),                       // 0: schema.v1.BmcPhase
+	(PanelButtons)(0),                   // 1: schema.v1.PanelButtons
+	(*BmcProblem)(nil),                  // 2: schema.v1.BmcProblem
+	(*BmcState)(nil),                    // 3: schema.v1.BmcState
+	(*HostState)(nil),                   // 4: schema.v1.HostState
+	(*FanReading)(nil),                  // 5: schema.v1.FanReading
+	(*IndicatorState)(nil),              // 6: schema.v1.IndicatorState
+	(*SetLocationIndicatorRequest)(nil), // 7: schema.v1.SetLocationIndicatorRequest
+	(*GetBmcSnapshotRequest)(nil),       // 8: schema.v1.GetBmcSnapshotRequest
+	(*BmcSnapshot)(nil),                 // 9: schema.v1.BmcSnapshot
+	(*Requester)(nil),                   // 10: schema.v1.Requester
+	(*HostPowerRequest)(nil),            // 11: schema.v1.HostPowerRequest
+	(*BmcRestartRequest)(nil),           // 12: schema.v1.BmcRestartRequest
+	(*BmcRestartResponse)(nil),          // 13: schema.v1.BmcRestartResponse
+	(Health)(0),                         // 14: schema.v1.Health
+	(*timestamppb.Timestamp)(nil),       // 15: google.protobuf.Timestamp
+	(PowerState)(0),                     // 16: schema.v1.PowerState
+	(ResetType)(0),                      // 17: schema.v1.ResetType
+	(*SensorReading)(nil),               // 18: schema.v1.SensorReading
+	(*SensorInfo)(nil),                  // 19: schema.v1.SensorInfo
+	(*ResetRequest)(nil),                // 20: schema.v1.ResetRequest
 }
 var file_schema_v1_bmc_proto_depIdxs = []int32{
-	11, // 0: schema.v1.BmcProblem.severity:type_name -> schema.v1.Health
+	14, // 0: schema.v1.BmcProblem.severity:type_name -> schema.v1.Health
 	0,  // 1: schema.v1.BmcState.phase:type_name -> schema.v1.BmcPhase
-	12, // 2: schema.v1.BmcState.since:type_name -> google.protobuf.Timestamp
-	1,  // 3: schema.v1.BmcState.problems:type_name -> schema.v1.BmcProblem
-	13, // 4: schema.v1.HostState.power_state:type_name -> schema.v1.PowerState
-	12, // 5: schema.v1.HostState.since:type_name -> google.protobuf.Timestamp
-	12, // 6: schema.v1.FanReading.timestamp:type_name -> google.protobuf.Timestamp
-	2,  // 7: schema.v1.BmcSnapshot.bmc:type_name -> schema.v1.BmcState
-	3,  // 8: schema.v1.BmcSnapshot.host:type_name -> schema.v1.HostState
-	14, // 9: schema.v1.BmcSnapshot.sensors:type_name -> schema.v1.SensorReading
-	4,  // 10: schema.v1.BmcSnapshot.fans:type_name -> schema.v1.FanReading
-	15, // 11: schema.v1.HostPowerRequest.reset:type_name -> schema.v1.ResetRequest
-	7,  // 12: schema.v1.HostPowerRequest.requester:type_name -> schema.v1.Requester
-	7,  // 13: schema.v1.BmcRestartRequest.requester:type_name -> schema.v1.Requester
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	15, // 2: schema.v1.BmcState.since:type_name -> google.protobuf.Timestamp
+	2,  // 3: schema.v1.BmcState.problems:type_name -> schema.v1.BmcProblem
+	16, // 4: schema.v1.HostState.power_state:type_name -> schema.v1.PowerState
+	15, // 5: schema.v1.HostState.since:type_name -> google.protobuf.Timestamp
+	17, // 6: schema.v1.HostState.reset_types:type_name -> schema.v1.ResetType
+	1,  // 7: schema.v1.HostState.panel_buttons:type_name -> schema.v1.PanelButtons
+	15, // 8: schema.v1.FanReading.timestamp:type_name -> google.protobuf.Timestamp
+	10, // 9: schema.v1.SetLocationIndicatorRequest.requester:type_name -> schema.v1.Requester
+	3,  // 10: schema.v1.BmcSnapshot.bmc:type_name -> schema.v1.BmcState
+	4,  // 11: schema.v1.BmcSnapshot.host:type_name -> schema.v1.HostState
+	18, // 12: schema.v1.BmcSnapshot.sensors:type_name -> schema.v1.SensorReading
+	5,  // 13: schema.v1.BmcSnapshot.fans:type_name -> schema.v1.FanReading
+	19, // 14: schema.v1.BmcSnapshot.sensor_infos:type_name -> schema.v1.SensorInfo
+	6,  // 15: schema.v1.BmcSnapshot.indicators:type_name -> schema.v1.IndicatorState
+	20, // 16: schema.v1.HostPowerRequest.reset:type_name -> schema.v1.ResetRequest
+	10, // 17: schema.v1.HostPowerRequest.requester:type_name -> schema.v1.Requester
+	10, // 18: schema.v1.BmcRestartRequest.requester:type_name -> schema.v1.Requester
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_bmc_proto_init() }
@@ -789,8 +1009,8 @@ func file_schema_v1_bmc_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_schema_v1_bmc_proto_rawDesc), len(file_schema_v1_bmc_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   10,
+			NumEnums:      2,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

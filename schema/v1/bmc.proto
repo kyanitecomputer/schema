@@ -54,6 +54,19 @@ message BmcState {
   }];
 }
 
+// PanelButtons is who handles the buttons on the front of the machine.
+enum PanelButtons {
+  // The machine has none, or the BMC cannot see them.
+  PANEL_BUTTONS_UNSPECIFIED = 0;
+  // They reach the host without the BMC. This is so while it starts, and after
+  // a failure.
+  PANEL_BUTTONS_DIRECT = 1;
+  // The BMC reads them and carries out what they ask for.
+  PANEL_BUTTONS_MANAGED = 2;
+  // The BMC reads them and ignores them.
+  PANEL_BUTTONS_LOCKED = 3;
+}
+
 // HostState is published on host.state.
 message HostState {
   // POWER_STATE_UNSPECIFIED while the power good input cannot be read.
@@ -65,6 +78,16 @@ message HostState {
   google.protobuf.Timestamp since = 3;
   // Why it changed, for people: the request, or that it was not the BMC.
   string cause = 4;
+  // What host.power accepts on this machine. Empty if it cannot be switched.
+  repeated ResetType reset_types = 5 [(buf.validate.field).repeated = {
+    unique: true
+    items: {
+      enum: {
+        not_in: [0]
+      }
+    }
+  }];
+  PanelButtons panel_buttons = 6;
 }
 
 // FanReading is published on fan.<id>.
@@ -79,6 +102,19 @@ message FanReading {
   google.protobuf.Timestamp timestamp = 5;
 }
 
+// IndicatorState is published on led.state.
+message IndicatorState {
+  // The light that helps to find the machine in the rack.
+  bool location_active = 1;
+}
+
+// SetLocationIndicatorRequest is sent on led.location. It is answered with the
+// IndicatorState that follows from it.
+message SetLocationIndicatorRequest {
+  bool active = 1;
+  Requester requester = 2 [(buf.validate.field).required = true];
+}
+
 // GetBmcSnapshotRequest asks for all states at once, on state.get.
 message GetBmcSnapshotRequest {}
 
@@ -89,6 +125,10 @@ message BmcSnapshot {
   HostState host = 2;
   repeated SensorReading sensors = 3;
   repeated FanReading fans = 4;
+  // What the readings are about. It does not change while the BMC runs.
+  repeated SensorInfo sensor_infos = 5;
+  // Unset on a BMC without a location indicator.
+  IndicatorState indicators = 6;
 }
 
 // Requester is who asked for an action, for the audit log. The service that

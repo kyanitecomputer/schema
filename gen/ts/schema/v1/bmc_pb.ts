@@ -9,9 +9,9 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Health } from "./common_pb";
 import { file_schema_v1_common } from "./common_pb";
-import type { SensorReading } from "./sensor_pb";
+import type { SensorInfo, SensorReading } from "./sensor_pb";
 import { file_schema_v1_sensor } from "./sensor_pb";
-import type { PowerState, ResetRequest } from "./system_pb";
+import type { PowerState, ResetRequest, ResetType } from "./system_pb";
 import { file_schema_v1_system } from "./system_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -19,7 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file schema/v1/bmc.proto.
  */
 export const file_schema_v1_bmc: GenFile = /*@__PURE__*/
-  fileDesc("ChNzY2hlbWEvdjEvYm1jLnByb3RvEglzY2hlbWEudjEiYgoKQm1jUHJvYmxlbRIVCgRwYXJ0GAEgASgJQge6SARyAhABEgwKBHRleHQYAiABKAkSLwoIc2V2ZXJpdHkYAyABKA4yES5zY2hlbWEudjEuSGVhbHRoQgq6SAeCAQQYAhgDIukBCghCbWNTdGF0ZRIiCgVwaGFzZRgBIAEoDjITLnNjaGVtYS52MS5CbWNQaGFzZRIpCgVzaW5jZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASjQEKCHByb2JsZW1zGAMgAygLMhUuc2NoZW1hLnYxLkJtY1Byb2JsZW1CZLpIYboBXgoeYm1jX3N0YXRlLnByb2JsZW1zLnVuaXF1ZV9wYXJ0Eh5hIHBhcnQgaGFzIG9uZSBwcm9ibGVtIGF0IG1vc3QaHHRoaXMubWFwKHAsIHAucGFydCkudW5pcXVlKCkigAEKCUhvc3RTdGF0ZRIqCgtwb3dlcl9zdGF0ZRgBIAEoDjIVLnNjaGVtYS52MS5Qb3dlclN0YXRlEg0KBWZhdWx0GAIgASgIEikKBXNpbmNlGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVjYXVzZRgEIAEoCSK1AQoKRmFuUmVhZGluZxIXCgZmYW5faWQYASABKAlCB7pIBHICEAESEAoDcnBtGAIgASgNSACIAQESIgoMZHV0eV9wZXJjZW50GAMgASgNQge6SAQqAhhkSAGIAQESEAoIcmVsZWFzZWQYBCABKAgSLQoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGCgRfcnBtQg8KDV9kdXR5X3BlcmNlbnQiFwoVR2V0Qm1jU25hcHNob3RSZXF1ZXN0IqMBCgtCbWNTbmFwc2hvdBIgCgNibWMYASABKAsyEy5zY2hlbWEudjEuQm1jU3RhdGUSIgoEaG9zdBgCIAEoCzIULnNjaGVtYS52MS5Ib3N0U3RhdGUSKQoHc2Vuc29ycxgDIAMoCzIYLnNjaGVtYS52MS5TZW5zb3JSZWFkaW5nEiMKBGZhbnMYBCADKAsyFS5zY2hlbWEudjEuRmFuUmVhZGluZyI1CglSZXF1ZXN0ZXISGAoHYWNjb3VudBgBIAEoCUIHukgEcgIQARIOCgZzb3VyY2UYAiABKAkicwoQSG9zdFBvd2VyUmVxdWVzdBIuCgVyZXNldBgBIAEoCzIXLnNjaGVtYS52MS5SZXNldFJlcXVlc3RCBrpIA8gBARIvCglyZXF1ZXN0ZXIYAiABKAsyFC5zY2hlbWEudjEuUmVxdWVzdGVyQga6SAPIAQEiRAoRQm1jUmVzdGFydFJlcXVlc3QSLwoJcmVxdWVzdGVyGAEgASgLMhQuc2NoZW1hLnYxLlJlcXVlc3RlckIGukgDyAEBIhQKEkJtY1Jlc3RhcnRSZXNwb25zZSqcAQoIQm1jUGhhc2USGQoVQk1DX1BIQVNFX1VOU1BFQ0lGSUVEEAASFgoSQk1DX1BIQVNFX1NUQVJUSU5HEAESEwoPQk1DX1BIQVNFX1JFQURZEAISFgoSQk1DX1BIQVNFX0RFR1JBREVEEAMSFgoSQk1DX1BIQVNFX1VQREFUSU5HEAQSGAoUQk1DX1BIQVNFX1JFU1RBUlRJTkcQBUKVAQoNY29tLnNjaGVtYS52MUIIQm1jUHJvdG9QAVo1c3JjLmt5YW5pdGUuY29tcHV0ZXIvc2NoZW1hL2dlbi9nby9zY2hlbWEvdjE7c2NoZW1hdjGiAgNTWFiqAglTY2hlbWEuVjHKAglTY2hlbWFcVjHiAhVTY2hlbWFcVjFcR1BCTWV0YWRhdGHqAgpTY2hlbWE6OlYxYgZwcm90bzM", [file_buf_validate_validate, file_google_protobuf_timestamp, file_schema_v1_common, file_schema_v1_sensor, file_schema_v1_system]);
+  fileDesc("ChNzY2hlbWEvdjEvYm1jLnByb3RvEglzY2hlbWEudjEiYgoKQm1jUHJvYmxlbRIVCgRwYXJ0GAEgASgJQge6SARyAhABEgwKBHRleHQYAiABKAkSLwoIc2V2ZXJpdHkYAyABKA4yES5zY2hlbWEudjEuSGVhbHRoQgq6SAeCAQQYAhgDIukBCghCbWNTdGF0ZRIiCgVwaGFzZRgBIAEoDjITLnNjaGVtYS52MS5CbWNQaGFzZRIpCgVzaW5jZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASjQEKCHByb2JsZW1zGAMgAygLMhUuc2NoZW1hLnYxLkJtY1Byb2JsZW1CZLpIYboBXgoeYm1jX3N0YXRlLnByb2JsZW1zLnVuaXF1ZV9wYXJ0Eh5hIHBhcnQgaGFzIG9uZSBwcm9ibGVtIGF0IG1vc3QaHHRoaXMubWFwKHAsIHAucGFydCkudW5pcXVlKCki7AEKCUhvc3RTdGF0ZRIqCgtwb3dlcl9zdGF0ZRgBIAEoDjIVLnNjaGVtYS52MS5Qb3dlclN0YXRlEg0KBWZhdWx0GAIgASgIEikKBXNpbmNlGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVjYXVzZRgEIAEoCRI6CgtyZXNldF90eXBlcxgFIAMoDjIULnNjaGVtYS52MS5SZXNldFR5cGVCD7pIDJIBCRgBIgWCAQIgABIuCg1wYW5lbF9idXR0b25zGAYgASgOMhcuc2NoZW1hLnYxLlBhbmVsQnV0dG9ucyK1AQoKRmFuUmVhZGluZxIXCgZmYW5faWQYASABKAlCB7pIBHICEAESEAoDcnBtGAIgASgNSACIAQESIgoMZHV0eV9wZXJjZW50GAMgASgNQge6SAQqAhhkSAGIAQESEAoIcmVsZWFzZWQYBCABKAgSLQoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGCgRfcnBtQg8KDV9kdXR5X3BlcmNlbnQiKQoOSW5kaWNhdG9yU3RhdGUSFwoPbG9jYXRpb25fYWN0aXZlGAEgASgIIl4KG1NldExvY2F0aW9uSW5kaWNhdG9yUmVxdWVzdBIOCgZhY3RpdmUYASABKAgSLwoJcmVxdWVzdGVyGAIgASgLMhQuc2NoZW1hLnYxLlJlcXVlc3RlckIGukgDyAEBIhcKFUdldEJtY1NuYXBzaG90UmVxdWVzdCL/AQoLQm1jU25hcHNob3QSIAoDYm1jGAEgASgLMhMuc2NoZW1hLnYxLkJtY1N0YXRlEiIKBGhvc3QYAiABKAsyFC5zY2hlbWEudjEuSG9zdFN0YXRlEikKB3NlbnNvcnMYAyADKAsyGC5zY2hlbWEudjEuU2Vuc29yUmVhZGluZxIjCgRmYW5zGAQgAygLMhUuc2NoZW1hLnYxLkZhblJlYWRpbmcSKwoMc2Vuc29yX2luZm9zGAUgAygLMhUuc2NoZW1hLnYxLlNlbnNvckluZm8SLQoKaW5kaWNhdG9ycxgGIAEoCzIZLnNjaGVtYS52MS5JbmRpY2F0b3JTdGF0ZSI1CglSZXF1ZXN0ZXISGAoHYWNjb3VudBgBIAEoCUIHukgEcgIQARIOCgZzb3VyY2UYAiABKAkicwoQSG9zdFBvd2VyUmVxdWVzdBIuCgVyZXNldBgBIAEoCzIXLnNjaGVtYS52MS5SZXNldFJlcXVlc3RCBrpIA8gBARIvCglyZXF1ZXN0ZXIYAiABKAsyFC5zY2hlbWEudjEuUmVxdWVzdGVyQga6SAPIAQEiRAoRQm1jUmVzdGFydFJlcXVlc3QSLwoJcmVxdWVzdGVyGAEgASgLMhQuc2NoZW1hLnYxLlJlcXVlc3RlckIGukgDyAEBIhQKEkJtY1Jlc3RhcnRSZXNwb25zZSqcAQoIQm1jUGhhc2USGQoVQk1DX1BIQVNFX1VOU1BFQ0lGSUVEEAASFgoSQk1DX1BIQVNFX1NUQVJUSU5HEAESEwoPQk1DX1BIQVNFX1JFQURZEAISFgoSQk1DX1BIQVNFX0RFR1JBREVEEAMSFgoSQk1DX1BIQVNFX1VQREFUSU5HEAQSGAoUQk1DX1BIQVNFX1JFU1RBUlRJTkcQBSp8CgxQYW5lbEJ1dHRvbnMSHQoZUEFORUxfQlVUVE9OU19VTlNQRUNJRklFRBAAEhgKFFBBTkVMX0JVVFRPTlNfRElSRUNUEAESGQoVUEFORUxfQlVUVE9OU19NQU5BR0VEEAISGAoUUEFORUxfQlVUVE9OU19MT0NLRUQQA0KVAQoNY29tLnNjaGVtYS52MUIIQm1jUHJvdG9QAVo1c3JjLmt5YW5pdGUuY29tcHV0ZXIvc2NoZW1hL2dlbi9nby9zY2hlbWEvdjE7c2NoZW1hdjGiAgNTWFiqAglTY2hlbWEuVjHKAglTY2hlbWFcVjHiAhVTY2hlbWFcVjFcR1BCTWV0YWRhdGHqAgpTY2hlbWE6OlYxYgZwcm90bzM", [file_buf_validate_validate, file_google_protobuf_timestamp, file_schema_v1_common, file_schema_v1_sensor, file_schema_v1_system]);
 
 /**
  * BmcProblem is something that keeps the BMC from being ready. There is at most
@@ -120,6 +120,18 @@ export type HostState = Message<"schema.v1.HostState"> & {
    * @generated from field: string cause = 4;
    */
   cause: string;
+
+  /**
+   * What host.power accepts on this machine. Empty if it cannot be switched.
+   *
+   * @generated from field: repeated schema.v1.ResetType reset_types = 5;
+   */
+  resetTypes: ResetType[];
+
+  /**
+   * @generated from field: schema.v1.PanelButtons panel_buttons = 6;
+   */
+  panelButtons: PanelButtons;
 };
 
 /**
@@ -175,6 +187,52 @@ export const FanReadingSchema: GenMessage<FanReading> = /*@__PURE__*/
   messageDesc(file_schema_v1_bmc, 3);
 
 /**
+ * IndicatorState is published on led.state.
+ *
+ * @generated from message schema.v1.IndicatorState
+ */
+export type IndicatorState = Message<"schema.v1.IndicatorState"> & {
+  /**
+   * The light that helps to find the machine in the rack.
+   *
+   * @generated from field: bool location_active = 1;
+   */
+  locationActive: boolean;
+};
+
+/**
+ * Describes the message schema.v1.IndicatorState.
+ * Use `create(IndicatorStateSchema)` to create a new message.
+ */
+export const IndicatorStateSchema: GenMessage<IndicatorState> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 4);
+
+/**
+ * SetLocationIndicatorRequest is sent on led.location. It is answered with the
+ * IndicatorState that follows from it.
+ *
+ * @generated from message schema.v1.SetLocationIndicatorRequest
+ */
+export type SetLocationIndicatorRequest = Message<"schema.v1.SetLocationIndicatorRequest"> & {
+  /**
+   * @generated from field: bool active = 1;
+   */
+  active: boolean;
+
+  /**
+   * @generated from field: schema.v1.Requester requester = 2;
+   */
+  requester?: Requester | undefined;
+};
+
+/**
+ * Describes the message schema.v1.SetLocationIndicatorRequest.
+ * Use `create(SetLocationIndicatorRequestSchema)` to create a new message.
+ */
+export const SetLocationIndicatorRequestSchema: GenMessage<SetLocationIndicatorRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 5);
+
+/**
  * GetBmcSnapshotRequest asks for all states at once, on state.get.
  *
  * @generated from message schema.v1.GetBmcSnapshotRequest
@@ -187,7 +245,7 @@ export type GetBmcSnapshotRequest = Message<"schema.v1.GetBmcSnapshotRequest"> &
  * Use `create(GetBmcSnapshotRequestSchema)` to create a new message.
  */
 export const GetBmcSnapshotRequestSchema: GenMessage<GetBmcSnapshotRequest> = /*@__PURE__*/
-  messageDesc(file_schema_v1_bmc, 4);
+  messageDesc(file_schema_v1_bmc, 6);
 
 /**
  * BmcSnapshot is the last known value of everything that is published.
@@ -216,6 +274,20 @@ export type BmcSnapshot = Message<"schema.v1.BmcSnapshot"> & {
    * @generated from field: repeated schema.v1.FanReading fans = 4;
    */
   fans: FanReading[];
+
+  /**
+   * What the readings are about. It does not change while the BMC runs.
+   *
+   * @generated from field: repeated schema.v1.SensorInfo sensor_infos = 5;
+   */
+  sensorInfos: SensorInfo[];
+
+  /**
+   * Unset on a BMC without a location indicator.
+   *
+   * @generated from field: schema.v1.IndicatorState indicators = 6;
+   */
+  indicators?: IndicatorState | undefined;
 };
 
 /**
@@ -223,7 +295,7 @@ export type BmcSnapshot = Message<"schema.v1.BmcSnapshot"> & {
  * Use `create(BmcSnapshotSchema)` to create a new message.
  */
 export const BmcSnapshotSchema: GenMessage<BmcSnapshot> = /*@__PURE__*/
-  messageDesc(file_schema_v1_bmc, 5);
+  messageDesc(file_schema_v1_bmc, 7);
 
 /**
  * Requester is who asked for an action, for the audit log. The service that
@@ -250,7 +322,7 @@ export type Requester = Message<"schema.v1.Requester"> & {
  * Use `create(RequesterSchema)` to create a new message.
  */
 export const RequesterSchema: GenMessage<Requester> = /*@__PURE__*/
-  messageDesc(file_schema_v1_bmc, 6);
+  messageDesc(file_schema_v1_bmc, 8);
 
 /**
  * HostPowerRequest is sent on host.power. It is answered with a ResetResponse
@@ -275,7 +347,7 @@ export type HostPowerRequest = Message<"schema.v1.HostPowerRequest"> & {
  * Use `create(HostPowerRequestSchema)` to create a new message.
  */
 export const HostPowerRequestSchema: GenMessage<HostPowerRequest> = /*@__PURE__*/
-  messageDesc(file_schema_v1_bmc, 7);
+  messageDesc(file_schema_v1_bmc, 9);
 
 /**
  * BmcRestartRequest is sent on bmc.restart.
@@ -294,7 +366,7 @@ export type BmcRestartRequest = Message<"schema.v1.BmcRestartRequest"> & {
  * Use `create(BmcRestartRequestSchema)` to create a new message.
  */
 export const BmcRestartRequestSchema: GenMessage<BmcRestartRequest> = /*@__PURE__*/
-  messageDesc(file_schema_v1_bmc, 8);
+  messageDesc(file_schema_v1_bmc, 10);
 
 /**
  * BmcRestartResponse tells that the restart was accepted.
@@ -309,7 +381,7 @@ export type BmcRestartResponse = Message<"schema.v1.BmcRestartResponse"> & {
  * Use `create(BmcRestartResponseSchema)` to create a new message.
  */
 export const BmcRestartResponseSchema: GenMessage<BmcRestartResponse> = /*@__PURE__*/
-  messageDesc(file_schema_v1_bmc, 9);
+  messageDesc(file_schema_v1_bmc, 11);
 
 /**
  * BmcPhase is what the BMC itself is doing.
@@ -363,4 +435,46 @@ export enum BmcPhase {
  */
 export const BmcPhaseSchema: GenEnum<BmcPhase> = /*@__PURE__*/
   enumDesc(file_schema_v1_bmc, 0);
+
+/**
+ * PanelButtons is who handles the buttons on the front of the machine.
+ *
+ * @generated from enum schema.v1.PanelButtons
+ */
+export enum PanelButtons {
+  /**
+   * The machine has none, or the BMC cannot see them.
+   *
+   * @generated from enum value: PANEL_BUTTONS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * They reach the host without the BMC. This is so while it starts, and after
+   * a failure.
+   *
+   * @generated from enum value: PANEL_BUTTONS_DIRECT = 1;
+   */
+  DIRECT = 1,
+
+  /**
+   * The BMC reads them and carries out what they ask for.
+   *
+   * @generated from enum value: PANEL_BUTTONS_MANAGED = 2;
+   */
+  MANAGED = 2,
+
+  /**
+   * The BMC reads them and ignores them.
+   *
+   * @generated from enum value: PANEL_BUTTONS_LOCKED = 3;
+   */
+  LOCKED = 3,
+}
+
+/**
+ * Describes the enum schema.v1.PanelButtons.
+ */
+export const PanelButtonsSchema: GenEnum<PanelButtons> = /*@__PURE__*/
+  enumDesc(file_schema_v1_bmc, 1);
 
