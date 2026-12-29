@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package schema.v1;
+
+import "buf/validate/validate.proto";
+import "schema/v1/bmc.proto";
+
+// The serial console of the host on the internal NATS bus of a BMC, below
+// kyanite.<domain>.<device>. Everybody with the right to read sees the output;
+// one session at a time types.
+//
+// A client subscribes to host.console.out, asks for the log, and leaves out what
+// it gets twice by the offsets.
+
+// HostConsoleOutput is what the host printed, published on host.console.out.
+message HostConsoleOutput {
+  // The number of bytes that the host printed before data, since the BMC
+  // started. A jump means that the reader missed something.
+  uint64 offset = 1;
+  bytes data = 2;
+  // How often the receiver lost characters right before data. They are not part
+  // of the offset.
+  uint32 overruns = 3;
+}
+
+// GetHostConsoleLogRequest asks for the last output, on host.console.log.
+message GetHostConsoleLogRequest {
+  // Zero is everything that the BMC still has.
+  uint32 max_bytes = 1;
+}
+
+// GetHostConsoleLogResponse returns the last output.
+message GetHostConsoleLogResponse {
+  // The offset of the first byte of data.
+  uint64 offset = 1;
+  bytes data = 2;
+}
+
+// AttachHostConsoleRequest opens a session on host.console.attach, or keeps one
+// open.
+message AttachHostConsoleRequest {
+  // Empty for a new session.
+  string session_id = 1;
+  Requester requester = 2 [(buf.validate.field).required = true];
+  // The session only watches, even if nobody types.
+  bool read_only = 3;
+}
+
+// AttachHostConsoleResponse tells how the session stands.
+message AttachHostConsoleResponse {
+  string session_id = 1;
+  // Who may type. Unset if nobody does.
+  Requester writer = 2;
+  // The writer is this session.
+  bool is_writer = 3;
+  // The session ends if it does not attach again within this time.
+  uint32 lease_seconds = 4;
+}
+
+// DetachHostConsoleRequest ends a session, on host.console.detach.
+message DetachHostConsoleRequest {
+  string session_id = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+// DetachHostConsoleResponse tells that the session has ended.
+message DetachHostConsoleResponse {}
+
+// HostConsoleInput is typed into the host, on host.console.in. Only the session
+// that is the writer may send it.
+message HostConsoleInput {
+  string session_id = 1 [(buf.validate.field).string.min_len = 1];
+  bytes data = 2 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 4096
+  }];
+}
+
+// HostConsoleInputResponse tells that the input was taken.
+message HostConsoleInputResponse {}

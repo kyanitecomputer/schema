@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file schema/v1/sensor.proto.
  */
 export const file_schema_v1_sensor: GenFile = /*@__PURE__*/
-  fileDesc("ChZzY2hlbWEvdjEvc2Vuc29yLnByb3RvEglzY2hlbWEudjEi3AEKDVNlbnNvclJlYWRpbmcSDwoHbm9kZV9pZBgBIAEoCRIRCglzZW5zb3JfaWQYAiABKAkSIwoEdHlwZRgDIAEoDjIVLnNjaGVtYS52MS5TZW5zb3JUeXBlEg0KBXZhbHVlGAQgASgBEgwKBHVuaXQYBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgt1bmF2YWlsYWJsZRgHIAEoCBIhCgZoZWFsdGgYCCABKA4yES5zY2hlbWEudjEuSGVhbHRoIt8BCgtTZW5zb3JBbGVydBIPCgdub2RlX2lkGAEgASgJEhEKCXNlbnNvcl9pZBgCIAEoCRIjCgR0eXBlGAMgASgOMhUuc2NoZW1hLnYxLlNlbnNvclR5cGUSJQoIc2V2ZXJpdHkYBCABKA4yEy5zY2hlbWEudjEuU2V2ZXJpdHkSDQoFdmFsdWUYBSABKAESEQoJdGhyZXNob2xkGAYgASgBEg8KB21lc3NhZ2UYByABKAkSLQoJdGltZXN0YW1wGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIuChBHZXRTZW5zb3JSZXF1ZXN0EhoKCXNlbnNvcl9pZBgBIAEoCUIHukgEcgIQASI+ChFHZXRTZW5zb3JSZXNwb25zZRIpCgdyZWFkaW5nGAEgASgLMhguc2NoZW1hLnYxLlNlbnNvclJlYWRpbmciFAoSTGlzdFNlbnNvcnNSZXF1ZXN0IkEKE0xpc3RTZW5zb3JzUmVzcG9uc2USKgoIcmVhZGluZ3MYASADKAsyGC5zY2hlbWEudjEuU2Vuc29yUmVhZGluZyriAQoKU2Vuc29yVHlwZRIbChdTRU5TT1JfVFlQRV9VTlNQRUNJRklFRBAAEhsKF1NFTlNPUl9UWVBFX1RFTVBFUkFUVVJFEAESFwoTU0VOU09SX1RZUEVfVk9MVEFHRRACEhcKE1NFTlNPUl9UWVBFX0NVUlJFTlQQAxIZChVTRU5TT1JfVFlQRV9GQU5fU1BFRUQQBBIVChFTRU5TT1JfVFlQRV9QT1dFUhAFEhsKF1NFTlNPUl9UWVBFX1VUSUxJWkFUSU9OEAYSGQoVU0VOU09SX1RZUEVfRlJFUVVFTkNZEAcqZAoIU2V2ZXJpdHkSGAoUU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIRCg1TRVZFUklUWV9JTkZPEAESFAoQU0VWRVJJVFlfV0FSTklORxACEhUKEVNFVkVSSVRZX0NSSVRJQ0FMEAMypQEKDVNlbnNvclNlcnZpY2USRgoJR2V0U2Vuc29yEhsuc2NoZW1hLnYxLkdldFNlbnNvclJlcXVlc3QaHC5zY2hlbWEudjEuR2V0U2Vuc29yUmVzcG9uc2USTAoLTGlzdFNlbnNvcnMSHS5zY2hlbWEudjEuTGlzdFNlbnNvcnNSZXF1ZXN0Gh4uc2NoZW1hLnYxLkxpc3RTZW5zb3JzUmVzcG9uc2VCmAEKDWNvbS5zY2hlbWEudjFCC1NlbnNvclByb3RvUAFaNXNyYy5reWFuaXRlLmNvbXB1dGVyL3NjaGVtYS9nZW4vZ28vc2NoZW1hL3YxO3NjaGVtYXYxogIDU1hYqgIJU2NoZW1hLlYxygIJU2NoZW1hXFYx4gIVU2NoZW1hXFYxXEdQQk1ldGFkYXRh6gIKU2NoZW1hOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_schema_v1_common]);
+  fileDesc("ChZzY2hlbWEvdjEvc2Vuc29yLnByb3RvEglzY2hlbWEudjEi7AEKDVNlbnNvclJlYWRpbmcSDwoHbm9kZV9pZBgBIAEoCRIRCglzZW5zb3JfaWQYAiABKAkSIwoEdHlwZRgDIAEoDjIVLnNjaGVtYS52MS5TZW5zb3JUeXBlEg0KBXZhbHVlGAQgASgBEgwKBHVuaXQYBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgt1bmF2YWlsYWJsZRgHIAEoCBIhCgZoZWFsdGgYCCABKA4yES5zY2hlbWEudjEuSGVhbHRoEg4KBnJlYXNvbhgJIAEoCSLKAQoMU2Vuc29yTGltaXRzEhsKDmxvd2VyX2NyaXRpY2FsGAEgASgBSACIAQESGgoNbG93ZXJfd2FybmluZxgCIAEoAUgBiAEBEhoKDXVwcGVyX3dhcm5pbmcYAyABKAFIAogBARIbCg51cHBlcl9jcml0aWNhbBgEIAEoAUgDiAEBQhEKD19sb3dlcl9jcml0aWNhbEIQCg5fbG93ZXJfd2FybmluZ0IQCg5fdXBwZXJfd2FybmluZ0IRCg9fdXBwZXJfY3JpdGljYWwipQEKClNlbnNvckluZm8SGgoJc2Vuc29yX2lkGAEgASgJQge6SARyAhABEgwKBG5hbWUYAiABKAkSIwoEdHlwZRgDIAEoDjIVLnNjaGVtYS52MS5TZW5zb3JUeXBlEgwKBHVuaXQYBCABKAkSJwoGbGltaXRzGAUgASgLMhcuc2NoZW1hLnYxLlNlbnNvckxpbWl0cxIRCglob3N0X29ubHkYBiABKAgi3wEKC1NlbnNvckFsZXJ0Eg8KB25vZGVfaWQYASABKAkSEQoJc2Vuc29yX2lkGAIgASgJEiMKBHR5cGUYAyABKA4yFS5zY2hlbWEudjEuU2Vuc29yVHlwZRIlCghzZXZlcml0eRgEIAEoDjITLnNjaGVtYS52MS5TZXZlcml0eRINCgV2YWx1ZRgFIAEoARIRCgl0aHJlc2hvbGQYBiABKAESDwoHbWVzc2FnZRgHIAEoCRItCgl0aW1lc3RhbXAYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIi4KEEdldFNlbnNvclJlcXVlc3QSGgoJc2Vuc29yX2lkGAEgASgJQge6SARyAhABIj4KEUdldFNlbnNvclJlc3BvbnNlEikKB3JlYWRpbmcYASABKAsyGC5zY2hlbWEudjEuU2Vuc29yUmVhZGluZyIUChJMaXN0U2Vuc29yc1JlcXVlc3QiQQoTTGlzdFNlbnNvcnNSZXNwb25zZRIqCghyZWFkaW5ncxgBIAMoCzIYLnNjaGVtYS52MS5TZW5zb3JSZWFkaW5nKuIBCgpTZW5zb3JUeXBlEhsKF1NFTlNPUl9UWVBFX1VOU1BFQ0lGSUVEEAASGwoXU0VOU09SX1RZUEVfVEVNUEVSQVRVUkUQARIXChNTRU5TT1JfVFlQRV9WT0xUQUdFEAISFwoTU0VOU09SX1RZUEVfQ1VSUkVOVBADEhkKFVNFTlNPUl9UWVBFX0ZBTl9TUEVFRBAEEhUKEVNFTlNPUl9UWVBFX1BPV0VSEAUSGwoXU0VOU09SX1RZUEVfVVRJTElaQVRJT04QBhIZChVTRU5TT1JfVFlQRV9GUkVRVUVOQ1kQBypkCghTZXZlcml0eRIYChRTRVZFUklUWV9VTlNQRUNJRklFRBAAEhEKDVNFVkVSSVRZX0lORk8QARIUChBTRVZFUklUWV9XQVJOSU5HEAISFQoRU0VWRVJJVFlfQ1JJVElDQUwQAzKlAQoNU2Vuc29yU2VydmljZRJGCglHZXRTZW5zb3ISGy5zY2hlbWEudjEuR2V0U2Vuc29yUmVxdWVzdBocLnNjaGVtYS52MS5HZXRTZW5zb3JSZXNwb25zZRJMCgtMaXN0U2Vuc29ycxIdLnNjaGVtYS52MS5MaXN0U2Vuc29yc1JlcXVlc3QaHi5zY2hlbWEudjEuTGlzdFNlbnNvcnNSZXNwb25zZUKYAQoNY29tLnNjaGVtYS52MUILU2Vuc29yUHJvdG9QAVo1c3JjLmt5YW5pdGUuY29tcHV0ZXIvc2NoZW1hL2dlbi9nby9zY2hlbWEvdjE7c2NoZW1hdjGiAgNTWFiqAglTY2hlbWEuVjHKAglTY2hlbWFcVjHiAhVTY2hlbWFcVjFcR1BCTWV0YWRhdGHqAgpTY2hlbWE6OlYxYgZwcm90bzM", [file_buf_validate_validate, file_google_protobuf_timestamp, file_schema_v1_common]);
 
 /**
  * SensorReading is a Tier 3 event published to a JetStream stream.
@@ -67,6 +67,13 @@ export type SensorReading = Message<"schema.v1.SensorReading"> & {
    * @generated from field: schema.v1.Health health = 8;
    */
   health: Health;
+
+  /**
+   * Why the sensor is unavailable, for people. It may be empty.
+   *
+   * @generated from field: string reason = 9;
+   */
+  reason: string;
 };
 
 /**
@@ -75,6 +82,91 @@ export type SensorReading = Message<"schema.v1.SensorReading"> & {
  */
 export const SensorReadingSchema: GenMessage<SensorReading> = /*@__PURE__*/
   messageDesc(file_schema_v1_sensor, 0);
+
+/**
+ * SensorLimits are the values that a reading may reach without being judged
+ * worse. An unset limit does not exist.
+ *
+ * @generated from message schema.v1.SensorLimits
+ */
+export type SensorLimits = Message<"schema.v1.SensorLimits"> & {
+  /**
+   * @generated from field: optional double lower_critical = 1;
+   */
+  lowerCritical?: number | undefined;
+
+  /**
+   * @generated from field: optional double lower_warning = 2;
+   */
+  lowerWarning?: number | undefined;
+
+  /**
+   * @generated from field: optional double upper_warning = 3;
+   */
+  upperWarning?: number | undefined;
+
+  /**
+   * @generated from field: optional double upper_critical = 4;
+   */
+  upperCritical?: number | undefined;
+};
+
+/**
+ * Describes the message schema.v1.SensorLimits.
+ * Use `create(SensorLimitsSchema)` to create a new message.
+ */
+export const SensorLimitsSchema: GenMessage<SensorLimits> = /*@__PURE__*/
+  messageDesc(file_schema_v1_sensor, 1);
+
+/**
+ * SensorInfo describes a sensor: all that does not change with its readings.
+ *
+ * @generated from message schema.v1.SensorInfo
+ */
+export type SensorInfo = Message<"schema.v1.SensorInfo"> & {
+  /**
+   * @generated from field: string sensor_id = 1;
+   */
+  sensorId: string;
+
+  /**
+   * The name for people.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: schema.v1.SensorType type = 3;
+   */
+  type: SensorType;
+
+  /**
+   * The unit of the readings and the limits.
+   *
+   * @generated from field: string unit = 4;
+   */
+  unit: string;
+
+  /**
+   * @generated from field: schema.v1.SensorLimits limits = 5;
+   */
+  limits?: SensorLimits | undefined;
+
+  /**
+   * The limits hold only while the host has power.
+   *
+   * @generated from field: bool host_only = 6;
+   */
+  hostOnly: boolean;
+};
+
+/**
+ * Describes the message schema.v1.SensorInfo.
+ * Use `create(SensorInfoSchema)` to create a new message.
+ */
+export const SensorInfoSchema: GenMessage<SensorInfo> = /*@__PURE__*/
+  messageDesc(file_schema_v1_sensor, 2);
 
 /**
  * SensorAlert is a Tier 3 event published when thresholds are breached.
@@ -128,7 +220,7 @@ export type SensorAlert = Message<"schema.v1.SensorAlert"> & {
  * Use `create(SensorAlertSchema)` to create a new message.
  */
 export const SensorAlertSchema: GenMessage<SensorAlert> = /*@__PURE__*/
-  messageDesc(file_schema_v1_sensor, 1);
+  messageDesc(file_schema_v1_sensor, 3);
 
 /**
  * GetSensorRequest is a Tier 1 query to read a specific sensor.
@@ -147,7 +239,7 @@ export type GetSensorRequest = Message<"schema.v1.GetSensorRequest"> & {
  * Use `create(GetSensorRequestSchema)` to create a new message.
  */
 export const GetSensorRequestSchema: GenMessage<GetSensorRequest> = /*@__PURE__*/
-  messageDesc(file_schema_v1_sensor, 2);
+  messageDesc(file_schema_v1_sensor, 4);
 
 /**
  * GetSensorResponse returns the latest reading for a sensor.
@@ -166,7 +258,7 @@ export type GetSensorResponse = Message<"schema.v1.GetSensorResponse"> & {
  * Use `create(GetSensorResponseSchema)` to create a new message.
  */
 export const GetSensorResponseSchema: GenMessage<GetSensorResponse> = /*@__PURE__*/
-  messageDesc(file_schema_v1_sensor, 3);
+  messageDesc(file_schema_v1_sensor, 5);
 
 /**
  * ListSensorsRequest queries all sensors on a node.
@@ -181,7 +273,7 @@ export type ListSensorsRequest = Message<"schema.v1.ListSensorsRequest"> & {
  * Use `create(ListSensorsRequestSchema)` to create a new message.
  */
 export const ListSensorsRequestSchema: GenMessage<ListSensorsRequest> = /*@__PURE__*/
-  messageDesc(file_schema_v1_sensor, 4);
+  messageDesc(file_schema_v1_sensor, 6);
 
 /**
  * ListSensorsResponse returns all available sensors.
@@ -200,7 +292,7 @@ export type ListSensorsResponse = Message<"schema.v1.ListSensorsResponse"> & {
  * Use `create(ListSensorsResponseSchema)` to create a new message.
  */
 export const ListSensorsResponseSchema: GenMessage<ListSensorsResponse> = /*@__PURE__*/
-  messageDesc(file_schema_v1_sensor, 5);
+  messageDesc(file_schema_v1_sensor, 7);
 
 /**
  * SensorType classifies the measurement kind.

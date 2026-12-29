@@ -156,7 +156,9 @@ type SensorReading struct {
 	Unavailable bool `protobuf:"varint,7,opt,name=unavailable,proto3" json:"unavailable,omitempty"`
 	// The value judged by the limits of the sensor. HEALTH_UNSPECIFIED if it has
 	// none, or if they do not apply while the host is off.
-	Health        Health `protobuf:"varint,8,opt,name=health,proto3,enum=schema.v1.Health" json:"health,omitempty"`
+	Health Health `protobuf:"varint,8,opt,name=health,proto3,enum=schema.v1.Health" json:"health,omitempty"`
+	// Why the sensor is unavailable, for people. It may be empty.
+	Reason        string `protobuf:"bytes,9,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -247,6 +249,171 @@ func (x *SensorReading) GetHealth() Health {
 	return Health_HEALTH_UNSPECIFIED
 }
 
+func (x *SensorReading) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// SensorLimits are the values that a reading may reach without being judged
+// worse. An unset limit does not exist.
+type SensorLimits struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LowerCritical *float64               `protobuf:"fixed64,1,opt,name=lower_critical,json=lowerCritical,proto3,oneof" json:"lower_critical,omitempty"`
+	LowerWarning  *float64               `protobuf:"fixed64,2,opt,name=lower_warning,json=lowerWarning,proto3,oneof" json:"lower_warning,omitempty"`
+	UpperWarning  *float64               `protobuf:"fixed64,3,opt,name=upper_warning,json=upperWarning,proto3,oneof" json:"upper_warning,omitempty"`
+	UpperCritical *float64               `protobuf:"fixed64,4,opt,name=upper_critical,json=upperCritical,proto3,oneof" json:"upper_critical,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SensorLimits) Reset() {
+	*x = SensorLimits{}
+	mi := &file_schema_v1_sensor_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SensorLimits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SensorLimits) ProtoMessage() {}
+
+func (x *SensorLimits) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_sensor_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SensorLimits.ProtoReflect.Descriptor instead.
+func (*SensorLimits) Descriptor() ([]byte, []int) {
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SensorLimits) GetLowerCritical() float64 {
+	if x != nil && x.LowerCritical != nil {
+		return *x.LowerCritical
+	}
+	return 0
+}
+
+func (x *SensorLimits) GetLowerWarning() float64 {
+	if x != nil && x.LowerWarning != nil {
+		return *x.LowerWarning
+	}
+	return 0
+}
+
+func (x *SensorLimits) GetUpperWarning() float64 {
+	if x != nil && x.UpperWarning != nil {
+		return *x.UpperWarning
+	}
+	return 0
+}
+
+func (x *SensorLimits) GetUpperCritical() float64 {
+	if x != nil && x.UpperCritical != nil {
+		return *x.UpperCritical
+	}
+	return 0
+}
+
+// SensorInfo describes a sensor: all that does not change with its readings.
+type SensorInfo struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	SensorId string                 `protobuf:"bytes,1,opt,name=sensor_id,json=sensorId,proto3" json:"sensor_id,omitempty"`
+	// The name for people.
+	Name string     `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Type SensorType `protobuf:"varint,3,opt,name=type,proto3,enum=schema.v1.SensorType" json:"type,omitempty"`
+	// The unit of the readings and the limits.
+	Unit   string        `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
+	Limits *SensorLimits `protobuf:"bytes,5,opt,name=limits,proto3" json:"limits,omitempty"`
+	// The limits hold only while the host has power.
+	HostOnly      bool `protobuf:"varint,6,opt,name=host_only,json=hostOnly,proto3" json:"host_only,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SensorInfo) Reset() {
+	*x = SensorInfo{}
+	mi := &file_schema_v1_sensor_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SensorInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SensorInfo) ProtoMessage() {}
+
+func (x *SensorInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_sensor_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SensorInfo.ProtoReflect.Descriptor instead.
+func (*SensorInfo) Descriptor() ([]byte, []int) {
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SensorInfo) GetSensorId() string {
+	if x != nil {
+		return x.SensorId
+	}
+	return ""
+}
+
+func (x *SensorInfo) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SensorInfo) GetType() SensorType {
+	if x != nil {
+		return x.Type
+	}
+	return SensorType_SENSOR_TYPE_UNSPECIFIED
+}
+
+func (x *SensorInfo) GetUnit() string {
+	if x != nil {
+		return x.Unit
+	}
+	return ""
+}
+
+func (x *SensorInfo) GetLimits() *SensorLimits {
+	if x != nil {
+		return x.Limits
+	}
+	return nil
+}
+
+func (x *SensorInfo) GetHostOnly() bool {
+	if x != nil {
+		return x.HostOnly
+	}
+	return false
+}
+
 // SensorAlert is a Tier 3 event published when thresholds are breached.
 type SensorAlert struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -264,7 +431,7 @@ type SensorAlert struct {
 
 func (x *SensorAlert) Reset() {
 	*x = SensorAlert{}
-	mi := &file_schema_v1_sensor_proto_msgTypes[1]
+	mi := &file_schema_v1_sensor_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -276,7 +443,7 @@ func (x *SensorAlert) String() string {
 func (*SensorAlert) ProtoMessage() {}
 
 func (x *SensorAlert) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_sensor_proto_msgTypes[1]
+	mi := &file_schema_v1_sensor_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -289,7 +456,7 @@ func (x *SensorAlert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SensorAlert.ProtoReflect.Descriptor instead.
 func (*SensorAlert) Descriptor() ([]byte, []int) {
-	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{1}
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SensorAlert) GetNodeId() string {
@@ -358,7 +525,7 @@ type GetSensorRequest struct {
 
 func (x *GetSensorRequest) Reset() {
 	*x = GetSensorRequest{}
-	mi := &file_schema_v1_sensor_proto_msgTypes[2]
+	mi := &file_schema_v1_sensor_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -370,7 +537,7 @@ func (x *GetSensorRequest) String() string {
 func (*GetSensorRequest) ProtoMessage() {}
 
 func (x *GetSensorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_sensor_proto_msgTypes[2]
+	mi := &file_schema_v1_sensor_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -383,7 +550,7 @@ func (x *GetSensorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSensorRequest.ProtoReflect.Descriptor instead.
 func (*GetSensorRequest) Descriptor() ([]byte, []int) {
-	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{2}
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetSensorRequest) GetSensorId() string {
@@ -403,7 +570,7 @@ type GetSensorResponse struct {
 
 func (x *GetSensorResponse) Reset() {
 	*x = GetSensorResponse{}
-	mi := &file_schema_v1_sensor_proto_msgTypes[3]
+	mi := &file_schema_v1_sensor_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -415,7 +582,7 @@ func (x *GetSensorResponse) String() string {
 func (*GetSensorResponse) ProtoMessage() {}
 
 func (x *GetSensorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_sensor_proto_msgTypes[3]
+	mi := &file_schema_v1_sensor_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -428,7 +595,7 @@ func (x *GetSensorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSensorResponse.ProtoReflect.Descriptor instead.
 func (*GetSensorResponse) Descriptor() ([]byte, []int) {
-	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{3}
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetSensorResponse) GetReading() *SensorReading {
@@ -447,7 +614,7 @@ type ListSensorsRequest struct {
 
 func (x *ListSensorsRequest) Reset() {
 	*x = ListSensorsRequest{}
-	mi := &file_schema_v1_sensor_proto_msgTypes[4]
+	mi := &file_schema_v1_sensor_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -459,7 +626,7 @@ func (x *ListSensorsRequest) String() string {
 func (*ListSensorsRequest) ProtoMessage() {}
 
 func (x *ListSensorsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_sensor_proto_msgTypes[4]
+	mi := &file_schema_v1_sensor_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -472,7 +639,7 @@ func (x *ListSensorsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSensorsRequest.ProtoReflect.Descriptor instead.
 func (*ListSensorsRequest) Descriptor() ([]byte, []int) {
-	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{4}
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{6}
 }
 
 // ListSensorsResponse returns all available sensors.
@@ -485,7 +652,7 @@ type ListSensorsResponse struct {
 
 func (x *ListSensorsResponse) Reset() {
 	*x = ListSensorsResponse{}
-	mi := &file_schema_v1_sensor_proto_msgTypes[5]
+	mi := &file_schema_v1_sensor_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -497,7 +664,7 @@ func (x *ListSensorsResponse) String() string {
 func (*ListSensorsResponse) ProtoMessage() {}
 
 func (x *ListSensorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_v1_sensor_proto_msgTypes[5]
+	mi := &file_schema_v1_sensor_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -510,7 +677,7 @@ func (x *ListSensorsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSensorsResponse.ProtoReflect.Descriptor instead.
 func (*ListSensorsResponse) Descriptor() ([]byte, []int) {
-	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{5}
+	return file_schema_v1_sensor_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListSensorsResponse) GetReadings() []*SensorReading {
@@ -524,7 +691,7 @@ var File_schema_v1_sensor_proto protoreflect.FileDescriptor
 
 const file_schema_v1_sensor_proto_rawDesc = "" +
 	"\n" +
-	"\x16schema/v1/sensor.proto\x12\tschema.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16schema/v1/common.proto\"\xa1\x02\n" +
+	"\x16schema/v1/sensor.proto\x12\tschema.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16schema/v1/common.proto\"\xb9\x02\n" +
 	"\rSensorReading\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1b\n" +
 	"\tsensor_id\x18\x02 \x01(\tR\bsensorId\x12)\n" +
@@ -533,7 +700,25 @@ const file_schema_v1_sensor_proto_rawDesc = "" +
 	"\x04unit\x18\x05 \x01(\tR\x04unit\x128\n" +
 	"\ttimestamp\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12 \n" +
 	"\vunavailable\x18\a \x01(\bR\vunavailable\x12)\n" +
-	"\x06health\x18\b \x01(\x0e2\x11.schema.v1.HealthR\x06health\"\xa7\x02\n" +
+	"\x06health\x18\b \x01(\x0e2\x11.schema.v1.HealthR\x06health\x12\x16\n" +
+	"\x06reason\x18\t \x01(\tR\x06reason\"\x84\x02\n" +
+	"\fSensorLimits\x12*\n" +
+	"\x0elower_critical\x18\x01 \x01(\x01H\x00R\rlowerCritical\x88\x01\x01\x12(\n" +
+	"\rlower_warning\x18\x02 \x01(\x01H\x01R\flowerWarning\x88\x01\x01\x12(\n" +
+	"\rupper_warning\x18\x03 \x01(\x01H\x02R\fupperWarning\x88\x01\x01\x12*\n" +
+	"\x0eupper_critical\x18\x04 \x01(\x01H\x03R\rupperCritical\x88\x01\x01B\x11\n" +
+	"\x0f_lower_criticalB\x10\n" +
+	"\x0e_lower_warningB\x10\n" +
+	"\x0e_upper_warningB\x11\n" +
+	"\x0f_upper_critical\"\xd3\x01\n" +
+	"\n" +
+	"SensorInfo\x12$\n" +
+	"\tsensor_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bsensorId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
+	"\x04type\x18\x03 \x01(\x0e2\x15.schema.v1.SensorTypeR\x04type\x12\x12\n" +
+	"\x04unit\x18\x04 \x01(\tR\x04unit\x12/\n" +
+	"\x06limits\x18\x05 \x01(\v2\x17.schema.v1.SensorLimitsR\x06limits\x12\x1b\n" +
+	"\thost_only\x18\x06 \x01(\bR\bhostOnly\"\xa7\x02\n" +
 	"\vSensorAlert\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x1b\n" +
 	"\tsensor_id\x18\x02 \x01(\tR\bsensorId\x12)\n" +
@@ -584,37 +769,41 @@ func file_schema_v1_sensor_proto_rawDescGZIP() []byte {
 }
 
 var file_schema_v1_sensor_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_schema_v1_sensor_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_schema_v1_sensor_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_schema_v1_sensor_proto_goTypes = []any{
 	(SensorType)(0),               // 0: schema.v1.SensorType
 	(Severity)(0),                 // 1: schema.v1.Severity
 	(*SensorReading)(nil),         // 2: schema.v1.SensorReading
-	(*SensorAlert)(nil),           // 3: schema.v1.SensorAlert
-	(*GetSensorRequest)(nil),      // 4: schema.v1.GetSensorRequest
-	(*GetSensorResponse)(nil),     // 5: schema.v1.GetSensorResponse
-	(*ListSensorsRequest)(nil),    // 6: schema.v1.ListSensorsRequest
-	(*ListSensorsResponse)(nil),   // 7: schema.v1.ListSensorsResponse
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
-	(Health)(0),                   // 9: schema.v1.Health
+	(*SensorLimits)(nil),          // 3: schema.v1.SensorLimits
+	(*SensorInfo)(nil),            // 4: schema.v1.SensorInfo
+	(*SensorAlert)(nil),           // 5: schema.v1.SensorAlert
+	(*GetSensorRequest)(nil),      // 6: schema.v1.GetSensorRequest
+	(*GetSensorResponse)(nil),     // 7: schema.v1.GetSensorResponse
+	(*ListSensorsRequest)(nil),    // 8: schema.v1.ListSensorsRequest
+	(*ListSensorsResponse)(nil),   // 9: schema.v1.ListSensorsResponse
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(Health)(0),                   // 11: schema.v1.Health
 }
 var file_schema_v1_sensor_proto_depIdxs = []int32{
 	0,  // 0: schema.v1.SensorReading.type:type_name -> schema.v1.SensorType
-	8,  // 1: schema.v1.SensorReading.timestamp:type_name -> google.protobuf.Timestamp
-	9,  // 2: schema.v1.SensorReading.health:type_name -> schema.v1.Health
-	0,  // 3: schema.v1.SensorAlert.type:type_name -> schema.v1.SensorType
-	1,  // 4: schema.v1.SensorAlert.severity:type_name -> schema.v1.Severity
-	8,  // 5: schema.v1.SensorAlert.timestamp:type_name -> google.protobuf.Timestamp
-	2,  // 6: schema.v1.GetSensorResponse.reading:type_name -> schema.v1.SensorReading
-	2,  // 7: schema.v1.ListSensorsResponse.readings:type_name -> schema.v1.SensorReading
-	4,  // 8: schema.v1.SensorService.GetSensor:input_type -> schema.v1.GetSensorRequest
-	6,  // 9: schema.v1.SensorService.ListSensors:input_type -> schema.v1.ListSensorsRequest
-	5,  // 10: schema.v1.SensorService.GetSensor:output_type -> schema.v1.GetSensorResponse
-	7,  // 11: schema.v1.SensorService.ListSensors:output_type -> schema.v1.ListSensorsResponse
-	10, // [10:12] is the sub-list for method output_type
-	8,  // [8:10] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	10, // 1: schema.v1.SensorReading.timestamp:type_name -> google.protobuf.Timestamp
+	11, // 2: schema.v1.SensorReading.health:type_name -> schema.v1.Health
+	0,  // 3: schema.v1.SensorInfo.type:type_name -> schema.v1.SensorType
+	3,  // 4: schema.v1.SensorInfo.limits:type_name -> schema.v1.SensorLimits
+	0,  // 5: schema.v1.SensorAlert.type:type_name -> schema.v1.SensorType
+	1,  // 6: schema.v1.SensorAlert.severity:type_name -> schema.v1.Severity
+	10, // 7: schema.v1.SensorAlert.timestamp:type_name -> google.protobuf.Timestamp
+	2,  // 8: schema.v1.GetSensorResponse.reading:type_name -> schema.v1.SensorReading
+	2,  // 9: schema.v1.ListSensorsResponse.readings:type_name -> schema.v1.SensorReading
+	6,  // 10: schema.v1.SensorService.GetSensor:input_type -> schema.v1.GetSensorRequest
+	8,  // 11: schema.v1.SensorService.ListSensors:input_type -> schema.v1.ListSensorsRequest
+	7,  // 12: schema.v1.SensorService.GetSensor:output_type -> schema.v1.GetSensorResponse
+	9,  // 13: schema.v1.SensorService.ListSensors:output_type -> schema.v1.ListSensorsResponse
+	12, // [12:14] is the sub-list for method output_type
+	10, // [10:12] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_sensor_proto_init() }
@@ -623,13 +812,14 @@ func file_schema_v1_sensor_proto_init() {
 		return
 	}
 	file_schema_v1_common_proto_init()
+	file_schema_v1_sensor_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_schema_v1_sensor_proto_rawDesc), len(file_schema_v1_sensor_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   6,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

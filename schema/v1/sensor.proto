@@ -41,6 +41,30 @@ message SensorReading {
   // The value judged by the limits of the sensor. HEALTH_UNSPECIFIED if it has
   // none, or if they do not apply while the host is off.
   Health health = 8;
+  // Why the sensor is unavailable, for people. It may be empty.
+  string reason = 9;
+}
+
+// SensorLimits are the values that a reading may reach without being judged
+// worse. An unset limit does not exist.
+message SensorLimits {
+  optional double lower_critical = 1;
+  optional double lower_warning = 2;
+  optional double upper_warning = 3;
+  optional double upper_critical = 4;
+}
+
+// SensorInfo describes a sensor: all that does not change with its readings.
+message SensorInfo {
+  string sensor_id = 1 [(buf.validate.field).string.min_len = 1];
+  // The name for people.
+  string name = 2;
+  SensorType type = 3;
+  // The unit of the readings and the limits.
+  string unit = 4;
+  SensorLimits limits = 5;
+  // The limits hold only while the host has power.
+  bool host_only = 6;
 }
 
 // SensorAlert is a Tier 3 event published when thresholds are breached.
