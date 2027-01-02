@@ -1097,7 +1097,11 @@ type UpdateState struct {
 	// 0 if it is not known.
 	SizeBytes uint64 `protobuf:"varint,6,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
 	// What became of the last update that failed, for people.
-	LastFailure   string `protobuf:"bytes,7,opt,name=last_failure,json=lastFailure,proto3" json:"last_failure,omitempty"`
+	LastFailure string `protobuf:"bytes,7,opt,name=last_failure,json=lastFailure,proto3" json:"last_failure,omitempty"`
+	// The slot that the phase is about: the one that is written in WRITING, read
+	// back in CHECKING, and started by the next restart in WAITING. Unspecified in
+	// IDLE and TRIAL.
+	Target        FirmwareSlot `protobuf:"varint,8,opt,name=target,proto3,enum=schema.v1.FirmwareSlot" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1179,6 +1183,13 @@ func (x *UpdateState) GetLastFailure() string {
 		return x.LastFailure
 	}
 	return ""
+}
+
+func (x *UpdateState) GetTarget() FirmwareSlot {
+	if x != nil {
+		return x.Target
+	}
+	return FirmwareSlot_FIRMWARE_SLOT_UNSPECIFIED
 }
 
 // BeginUpdateRequest is sent on update.begin. Nothing is erased before the header
@@ -1840,7 +1851,7 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\x04slot\x18\x01 \x01(\x0e2\x17.schema.v1.FirmwareSlotB\b\xbaH\x05\x82\x01\x02 \x00R\x04slot\x12\x14\n" +
 	"\x05valid\x18\x02 \x01(\bR\x05valid\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\x04R\aversion\x12\x1c\n" +
-	"\tconfirmed\x18\x04 \x01(\bR\tconfirmed\"\x8a\x03\n" +
+	"\tconfirmed\x18\x04 \x01(\bR\tconfirmed\"\xbb\x03\n" +
 	"\vUpdateState\x12,\n" +
 	"\x05phase\x18\x01 \x01(\x0e2\x16.schema.v1.UpdatePhaseR\x05phase\x121\n" +
 	"\arunning\x18\x02 \x01(\x0e2\x17.schema.v1.FirmwareSlotR\arunning\x12\x95\x01\n" +
@@ -1850,7 +1861,8 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\rwritten_bytes\x18\x05 \x01(\x04R\fwrittenBytes\x12\x1d\n" +
 	"\n" +
 	"size_bytes\x18\x06 \x01(\x04R\tsizeBytes\x12!\n" +
-	"\flast_failure\x18\a \x01(\tR\vlastFailure\"\xc4\x02\n" +
+	"\flast_failure\x18\a \x01(\tR\vlastFailure\x12/\n" +
+	"\x06target\x18\b \x01(\x0e2\x17.schema.v1.FirmwareSlotR\x06target\"\xc4\x02\n" +
 	"\x12BeginUpdateRequest\x12#\n" +
 	"\x06header\x18\x01 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80\x04R\x06header\x12\x1d\n" +
 	"\n" +
@@ -1990,17 +2002,18 @@ var file_schema_v1_bmc_proto_depIdxs = []int32{
 	3,  // 22: schema.v1.UpdateState.phase:type_name -> schema.v1.UpdatePhase
 	2,  // 23: schema.v1.UpdateState.running:type_name -> schema.v1.FirmwareSlot
 	16, // 24: schema.v1.UpdateState.images:type_name -> schema.v1.FirmwareImage
-	12, // 25: schema.v1.BeginUpdateRequest.requester:type_name -> schema.v1.Requester
-	2,  // 26: schema.v1.BeginUpdateResponse.slot:type_name -> schema.v1.FirmwareSlot
-	12, // 27: schema.v1.AbortUpdateRequest.requester:type_name -> schema.v1.Requester
-	2,  // 28: schema.v1.ActivateImageRequest.slot:type_name -> schema.v1.FirmwareSlot
-	12, // 29: schema.v1.ActivateImageRequest.requester:type_name -> schema.v1.Requester
-	12, // 30: schema.v1.ConfirmImageRequest.requester:type_name -> schema.v1.Requester
-	31, // [31:31] is the sub-list for method output_type
-	31, // [31:31] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	2,  // 25: schema.v1.UpdateState.target:type_name -> schema.v1.FirmwareSlot
+	12, // 26: schema.v1.BeginUpdateRequest.requester:type_name -> schema.v1.Requester
+	2,  // 27: schema.v1.BeginUpdateResponse.slot:type_name -> schema.v1.FirmwareSlot
+	12, // 28: schema.v1.AbortUpdateRequest.requester:type_name -> schema.v1.Requester
+	2,  // 29: schema.v1.ActivateImageRequest.slot:type_name -> schema.v1.FirmwareSlot
+	12, // 30: schema.v1.ActivateImageRequest.requester:type_name -> schema.v1.Requester
+	12, // 31: schema.v1.ConfirmImageRequest.requester:type_name -> schema.v1.Requester
+	32, // [32:32] is the sub-list for method output_type
+	32, // [32:32] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_bmc_proto_init() }
