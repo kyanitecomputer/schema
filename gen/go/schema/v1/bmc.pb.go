@@ -371,8 +371,15 @@ type FanReading struct {
 	// What the BMC drives the fan with. Unset if it does not drive it.
 	DutyPercent *uint32 `protobuf:"varint,3,opt,name=duty_percent,json=dutyPercent,proto3,oneof" json:"duty_percent,omitempty"`
 	// The BMC has let go of the fan, which then runs at full speed.
-	Released      bool                   `protobuf:"varint,4,opt,name=released,proto3" json:"released,omitempty"`
-	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	Released  bool                   `protobuf:"varint,4,opt,name=released,proto3" json:"released,omitempty"`
+	Timestamp *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	// Why the BMC has let go of it, for people.
+	Reason string `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
+	// What the curve of the fan asks for, also while the BMC does not drive it.
+	// Unset if that is not known.
+	CurvePercent *uint32 `protobuf:"varint,7,opt,name=curve_percent,json=curvePercent,proto3,oneof" json:"curve_percent,omitempty"`
+	// Of the control, not of the speed, which the sensor of the fan judges.
+	Health        Health `protobuf:"varint,8,opt,name=health,proto3,enum=schema.v1.Health" json:"health,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -440,6 +447,27 @@ func (x *FanReading) GetTimestamp() *timestamppb.Timestamp {
 		return x.Timestamp
 	}
 	return nil
+}
+
+func (x *FanReading) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *FanReading) GetCurvePercent() uint32 {
+	if x != nil && x.CurvePercent != nil {
+		return *x.CurvePercent
+	}
+	return 0
+}
+
+func (x *FanReading) GetHealth() Health {
+	if x != nil {
+		return x.Health
+	}
+	return Health_HEALTH_UNSPECIFIED
 }
 
 // IndicatorState is published on led.state.
@@ -882,16 +910,20 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\x05cause\x18\x04 \x01(\tR\x05cause\x12F\n" +
 	"\vreset_types\x18\x05 \x03(\x0e2\x14.schema.v1.ResetTypeB\x0f\xbaH\f\x92\x01\t\x18\x01\"\x05\x82\x01\x02 \x00R\n" +
 	"resetTypes\x12<\n" +
-	"\rpanel_buttons\x18\x06 \x01(\x0e2\x17.schema.v1.PanelButtonsR\fpanelButtons\"\xe3\x01\n" +
+	"\rpanel_buttons\x18\x06 \x01(\x0e2\x17.schema.v1.PanelButtonsR\fpanelButtons\"\xeb\x02\n" +
 	"\n" +
 	"FanReading\x12\x1e\n" +
 	"\x06fan_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05fanId\x12\x15\n" +
 	"\x03rpm\x18\x02 \x01(\rH\x00R\x03rpm\x88\x01\x01\x12/\n" +
 	"\fduty_percent\x18\x03 \x01(\rB\a\xbaH\x04*\x02\x18dH\x01R\vdutyPercent\x88\x01\x01\x12\x1a\n" +
 	"\breleased\x18\x04 \x01(\bR\breleased\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestampB\x06\n" +
+	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x16\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason\x121\n" +
+	"\rcurve_percent\x18\a \x01(\rB\a\xbaH\x04*\x02\x18dH\x02R\fcurvePercent\x88\x01\x01\x12)\n" +
+	"\x06health\x18\b \x01(\x0e2\x11.schema.v1.HealthR\x06healthB\x06\n" +
 	"\x04_rpmB\x0f\n" +
-	"\r_duty_percent\"9\n" +
+	"\r_duty_percentB\x10\n" +
+	"\x0e_curve_percent\"9\n" +
 	"\x0eIndicatorState\x12'\n" +
 	"\x0flocation_active\x18\x01 \x01(\bR\x0elocationActive\"q\n" +
 	"\x1bSetLocationIndicatorRequest\x12\x16\n" +
@@ -978,21 +1010,22 @@ var file_schema_v1_bmc_proto_depIdxs = []int32{
 	17, // 6: schema.v1.HostState.reset_types:type_name -> schema.v1.ResetType
 	1,  // 7: schema.v1.HostState.panel_buttons:type_name -> schema.v1.PanelButtons
 	15, // 8: schema.v1.FanReading.timestamp:type_name -> google.protobuf.Timestamp
-	10, // 9: schema.v1.SetLocationIndicatorRequest.requester:type_name -> schema.v1.Requester
-	3,  // 10: schema.v1.BmcSnapshot.bmc:type_name -> schema.v1.BmcState
-	4,  // 11: schema.v1.BmcSnapshot.host:type_name -> schema.v1.HostState
-	18, // 12: schema.v1.BmcSnapshot.sensors:type_name -> schema.v1.SensorReading
-	5,  // 13: schema.v1.BmcSnapshot.fans:type_name -> schema.v1.FanReading
-	19, // 14: schema.v1.BmcSnapshot.sensor_infos:type_name -> schema.v1.SensorInfo
-	6,  // 15: schema.v1.BmcSnapshot.indicators:type_name -> schema.v1.IndicatorState
-	20, // 16: schema.v1.HostPowerRequest.reset:type_name -> schema.v1.ResetRequest
-	10, // 17: schema.v1.HostPowerRequest.requester:type_name -> schema.v1.Requester
-	10, // 18: schema.v1.BmcRestartRequest.requester:type_name -> schema.v1.Requester
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	14, // 9: schema.v1.FanReading.health:type_name -> schema.v1.Health
+	10, // 10: schema.v1.SetLocationIndicatorRequest.requester:type_name -> schema.v1.Requester
+	3,  // 11: schema.v1.BmcSnapshot.bmc:type_name -> schema.v1.BmcState
+	4,  // 12: schema.v1.BmcSnapshot.host:type_name -> schema.v1.HostState
+	18, // 13: schema.v1.BmcSnapshot.sensors:type_name -> schema.v1.SensorReading
+	5,  // 14: schema.v1.BmcSnapshot.fans:type_name -> schema.v1.FanReading
+	19, // 15: schema.v1.BmcSnapshot.sensor_infos:type_name -> schema.v1.SensorInfo
+	6,  // 16: schema.v1.BmcSnapshot.indicators:type_name -> schema.v1.IndicatorState
+	20, // 17: schema.v1.HostPowerRequest.reset:type_name -> schema.v1.ResetRequest
+	10, // 18: schema.v1.HostPowerRequest.requester:type_name -> schema.v1.Requester
+	10, // 19: schema.v1.BmcRestartRequest.requester:type_name -> schema.v1.Requester
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_bmc_proto_init() }

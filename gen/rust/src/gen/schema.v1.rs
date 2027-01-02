@@ -12029,6 +12029,19 @@ pub struct FanReading {
     pub released: bool,
     /// Field 5: `timestamp`
     pub timestamp: ::buffa::MessageField<::buffa_types::google::protobuf::Timestamp>,
+    /// Why the BMC has let go of it, for people.
+    ///
+    /// Field 6: `reason`
+    pub reason: ::buffa::alloc::string::String,
+    /// What the curve of the fan asks for, also while the BMC does not drive it.
+    /// Unset if that is not known.
+    ///
+    /// Field 7: `curve_percent`
+    pub curve_percent: ::core::option::Option<u32>,
+    /// Of the control, not of the speed, which the sensor of the fan judges.
+    ///
+    /// Field 8: `health`
+    pub health: ::buffa::EnumValue<Health>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -12040,6 +12053,9 @@ impl ::core::fmt::Debug for FanReading {
             .field("duty_percent", &self.duty_percent)
             .field("released", &self.released)
             .field("timestamp", &self.timestamp)
+            .field("reason", &self.reason)
+            .field("curve_percent", &self.curve_percent)
+            .field("health", &self.health)
             .finish()
     }
 }
@@ -12063,6 +12079,13 @@ impl FanReading {
     ///Sets [`Self::duty_percent`] to `Some(value)`, consuming and returning `self`.
     pub fn with_duty_percent(mut self, value: u32) -> Self {
         self.duty_percent = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::curve_percent`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_curve_percent(mut self, value: u32) -> Self {
+        self.curve_percent = Some(value);
         self
     }
 }
@@ -12109,6 +12132,18 @@ impl ::buffa::Message for FanReading {
                 += 1u32 + ::buffa::encoding::varint_len(inner_size as u64) as u32
                     + inner_size;
         }
+        if !self.reason.is_empty() {
+            size += 1u32 + ::buffa::types::string_encoded_len(&self.reason) as u32;
+        }
+        if let Some(v) = self.curve_percent {
+            size += 1u32 + ::buffa::types::uint32_encoded_len(v) as u32;
+        }
+        {
+            let val = self.health.to_i32();
+            if val != 0 {
+                size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+            }
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u32;
         size
     }
@@ -12150,6 +12185,27 @@ impl ::buffa::Message for FanReading {
                 .encode(buf);
             ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
             self.timestamp.write_to(__cache, buf);
+        }
+        if !self.reason.is_empty() {
+            ::buffa::encoding::Tag::new(
+                    6u32,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )
+                .encode(buf);
+            ::buffa::types::encode_string(&self.reason, buf);
+        }
+        if let Some(v) = self.curve_percent {
+            ::buffa::encoding::Tag::new(7u32, ::buffa::encoding::WireType::Varint)
+                .encode(buf);
+            ::buffa::types::encode_uint32(v, buf);
+        }
+        {
+            let val = self.health.to_i32();
+            if val != 0 {
+                ::buffa::encoding::Tag::new(8u32, ::buffa::encoding::WireType::Varint)
+                    .encode(buf);
+                ::buffa::types::encode_int32(val, buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -12222,6 +12278,40 @@ impl ::buffa::Message for FanReading {
                     depth,
                 )?;
             }
+            6u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::LengthDelimited {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 6u32,
+                        expected: 2u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                ::buffa::types::merge_string(&mut self.reason, buf)?;
+            }
+            7u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 7u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.curve_percent = ::core::option::Option::Some(
+                    ::buffa::types::decode_uint32(buf)?,
+                );
+            }
+            8u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 8u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.health = ::buffa::EnumValue::from(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
@@ -12235,6 +12325,9 @@ impl ::buffa::Message for FanReading {
         self.duty_percent = ::core::option::Option::None;
         self.released = false;
         self.timestamp = ::buffa::MessageField::none();
+        self.reason.clear();
+        self.curve_percent = ::core::option::Option::None;
+        self.health = ::buffa::EnumValue::from(0);
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -16200,6 +16293,8 @@ pub enum ControlReleaseReason {
     CONTROL_RELEASE_REASON_STALLED = 5i32,
     /// The PWM could not be set.
     CONTROL_RELEASE_REASON_HARDWARE = 6i32,
+    /// The firmware may not drive the fans of this board yet.
+    CONTROL_RELEASE_REASON_HELD = 7i32,
 }
 impl ControlReleaseReason {
     ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -16223,6 +16318,9 @@ impl ControlReleaseReason {
     ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_HARDWARE`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Hardware: Self = Self::CONTROL_RELEASE_REASON_HARDWARE;
+    ///Idiomatic alias for [`Self::CONTROL_RELEASE_REASON_HELD`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Held: Self = Self::CONTROL_RELEASE_REASON_HELD;
 }
 impl ::core::default::Default for ControlReleaseReason {
     fn default() -> Self {
@@ -16241,6 +16339,7 @@ impl ::buffa::Enumeration for ControlReleaseReason {
             4i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_CRITICAL),
             5i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_STALLED),
             6i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HARDWARE),
+            7i32 => ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HELD),
             _ => ::core::option::Option::None,
         }
     }
@@ -16258,6 +16357,7 @@ impl ::buffa::Enumeration for ControlReleaseReason {
             Self::CONTROL_RELEASE_REASON_CRITICAL => "CONTROL_RELEASE_REASON_CRITICAL",
             Self::CONTROL_RELEASE_REASON_STALLED => "CONTROL_RELEASE_REASON_STALLED",
             Self::CONTROL_RELEASE_REASON_HARDWARE => "CONTROL_RELEASE_REASON_HARDWARE",
+            Self::CONTROL_RELEASE_REASON_HELD => "CONTROL_RELEASE_REASON_HELD",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -16283,6 +16383,9 @@ impl ::buffa::Enumeration for ControlReleaseReason {
             "CONTROL_RELEASE_REASON_HARDWARE" => {
                 ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HARDWARE)
             }
+            "CONTROL_RELEASE_REASON_HELD" => {
+                ::core::option::Option::Some(Self::CONTROL_RELEASE_REASON_HELD)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -16295,6 +16398,7 @@ impl ::buffa::Enumeration for ControlReleaseReason {
             Self::CONTROL_RELEASE_REASON_CRITICAL,
             Self::CONTROL_RELEASE_REASON_STALLED,
             Self::CONTROL_RELEASE_REASON_HARDWARE,
+            Self::CONTROL_RELEASE_REASON_HELD,
         ]
     }
 }
@@ -58901,6 +59005,19 @@ pub mod __buffa {
             pub timestamp: ::buffa::MessageFieldView<
                 ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
             >,
+            /// Why the BMC has let go of it, for people.
+            ///
+            /// Field 6: `reason`
+            pub reason: &'a str,
+            /// What the curve of the fan asks for, also while the BMC does not drive it.
+            /// Unset if that is not known.
+            ///
+            /// Field 7: `curve_percent`
+            pub curve_percent: ::core::option::Option<u32>,
+            /// Of the control, not of the speed, which the sensor of the fan judges.
+            ///
+            /// Field 8: `health`
+            pub health: ::buffa::EnumValue<super::super::Health>,
             pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
         }
         impl<'a> FanReadingView<'a> {
@@ -59011,6 +59128,42 @@ pub mod __buffa {
                                 }
                             }
                         }
+                        6u32 => {
+                            if tag.wire_type()
+                                != ::buffa::encoding::WireType::LengthDelimited
+                            {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 6u32,
+                                    expected: 2u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.reason = ::buffa::types::borrow_str(&mut cur)?;
+                        }
+                        7u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 7u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.curve_percent = Some(
+                                ::buffa::types::decode_uint32(&mut cur)?,
+                            );
+                        }
+                        8u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 8u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.health = ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            );
+                        }
                         _ => {
                             ::buffa::encoding::skip_field_depth(tag, &mut cur, depth)?;
                             let span_len = before_tag.len() - cur.len();
@@ -59059,6 +59212,9 @@ pub mod __buffa {
                         }
                         None => ::buffa::MessageField::none(),
                     },
+                    reason: self.reason.to_string(),
+                    curve_percent: self.curve_percent,
+                    health: self.health,
                     __buffa_unknown_fields: self
                         .__buffa_unknown_fields
                         .to_owned()
@@ -59095,6 +59251,20 @@ pub mod __buffa {
                     size
                         += 1u32 + ::buffa::encoding::varint_len(inner_size as u64) as u32
                             + inner_size;
+                }
+                if !self.reason.is_empty() {
+                    size
+                        += 1u32
+                            + ::buffa::types::string_encoded_len(&self.reason) as u32;
+                }
+                if let Some(v) = self.curve_percent {
+                    size += 1u32 + ::buffa::types::uint32_encoded_len(v) as u32;
+                }
+                {
+                    let val = self.health.to_i32();
+                    if val != 0 {
+                        size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+                    }
                 }
                 size += self.__buffa_unknown_fields.encoded_len() as u32;
                 size
@@ -59147,6 +59317,33 @@ pub mod __buffa {
                         .encode(buf);
                     ::buffa::encoding::encode_varint(__cache.consume_next() as u64, buf);
                     self.timestamp.write_to(__cache, buf);
+                }
+                if !self.reason.is_empty() {
+                    ::buffa::encoding::Tag::new(
+                            6u32,
+                            ::buffa::encoding::WireType::LengthDelimited,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_string(&self.reason, buf);
+                }
+                if let Some(v) = self.curve_percent {
+                    ::buffa::encoding::Tag::new(
+                            7u32,
+                            ::buffa::encoding::WireType::Varint,
+                        )
+                        .encode(buf);
+                    ::buffa::types::encode_uint32(v, buf);
+                }
+                {
+                    let val = self.health.to_i32();
+                    if val != 0 {
+                        ::buffa::encoding::Tag::new(
+                                8u32,
+                                ::buffa::encoding::WireType::Varint,
+                            )
+                            .encode(buf);
+                        ::buffa::types::encode_int32(val, buf);
+                    }
                 }
                 self.__buffa_unknown_fields.write_to(buf);
             }
@@ -59283,6 +59480,28 @@ pub mod __buffa {
                 ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
             > {
                 &self.0.reborrow().timestamp
+            }
+            /// Why the BMC has let go of it, for people.
+            ///
+            /// Field 6: `reason`
+            #[must_use]
+            pub fn reason(&self) -> &'_ str {
+                self.0.reborrow().reason
+            }
+            /// What the curve of the fan asks for, also while the BMC does not drive it.
+            /// Unset if that is not known.
+            ///
+            /// Field 7: `curve_percent`
+            #[must_use]
+            pub fn curve_percent(&self) -> ::core::option::Option<u32> {
+                self.0.reborrow().curve_percent
+            }
+            /// Of the control, not of the speed, which the sensor of the fan judges.
+            ///
+            /// Field 8: `health`
+            #[must_use]
+            pub fn health(&self) -> ::buffa::EnumValue<super::super::Health> {
+                self.0.reborrow().health
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<FanReadingView<'static>>>
