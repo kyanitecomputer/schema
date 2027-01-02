@@ -13,5 +13,5 @@ description = "Generated Rust types for the Kyanite common schema (buffa)."
 # (BootMCU/SSP/TSP). buffa still requires an allocator (provided by the firmware
 # binary's global allocator).
 [dependencies]
-buffa = { version = "0.7.1", default-features = false }
+buffa = { version = "0.8.0", default-features = false }
 buffa-types = { version = "0.7.1", default-features = false }
