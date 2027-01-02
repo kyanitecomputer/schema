@@ -216,6 +216,10 @@ message UpdateState {
   uint64 size_bytes = 6;
   // What became of the last update that failed, for people.
   string last_failure = 7;
+  // The slot that the phase is about: the one that is written in WRITING, read
+  // back in CHECKING, and started by the next restart in WAITING. Unspecified in
+  // IDLE and TRIAL.
+  FirmwareSlot target = 8;
 }
 
 // BeginUpdateRequest is sent on update.begin. Nothing is erased before the header

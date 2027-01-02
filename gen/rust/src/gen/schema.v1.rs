@@ -13882,6 +13882,12 @@ pub struct UpdateState {
     ///
     /// Field 7: `last_failure`
     pub last_failure: ::buffa::alloc::string::String,
+    /// The slot that the phase is about: the one that is written in WRITING, read
+    /// back in CHECKING, and started by the next restart in WAITING. Unspecified in
+    /// IDLE and TRIAL.
+    ///
+    /// Field 8: `target`
+    pub target: ::buffa::EnumValue<FirmwareSlot>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -13895,6 +13901,7 @@ impl ::core::fmt::Debug for UpdateState {
             .field("written_bytes", &self.written_bytes)
             .field("size_bytes", &self.size_bytes)
             .field("last_failure", &self.last_failure)
+            .field("target", &self.target)
             .finish()
     }
 }
@@ -13960,6 +13967,12 @@ impl ::buffa::Message for UpdateState {
         if !self.last_failure.is_empty() {
             size += 1u32 + ::buffa::types::string_encoded_len(&self.last_failure) as u32;
         }
+        {
+            let val = self.target.to_i32();
+            if val != 0 {
+                size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+            }
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u32;
         size
     }
@@ -14020,6 +14033,14 @@ impl ::buffa::Message for UpdateState {
                 )
                 .encode(buf);
             ::buffa::types::encode_string(&self.last_failure, buf);
+        }
+        {
+            let val = self.target.to_i32();
+            if val != 0 {
+                ::buffa::encoding::Tag::new(8u32, ::buffa::encoding::WireType::Varint)
+                    .encode(buf);
+                ::buffa::types::encode_int32(val, buf);
+            }
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -14110,6 +14131,18 @@ impl ::buffa::Message for UpdateState {
                 }
                 ::buffa::types::merge_string(&mut self.last_failure, buf)?;
             }
+            8u32 => {
+                if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                    return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                        field_number: 8u32,
+                        expected: 0u8,
+                        actual: tag.wire_type() as u8,
+                    });
+                }
+                self.target = ::buffa::EnumValue::from(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, depth)?);
@@ -14125,6 +14158,7 @@ impl ::buffa::Message for UpdateState {
         self.written_bytes = 0u64;
         self.size_bytes = 0u64;
         self.last_failure.clear();
+        self.target = ::buffa::EnumValue::from(0);
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -64789,6 +64823,12 @@ pub mod __buffa {
             ///
             /// Field 7: `last_failure`
             pub last_failure: &'a str,
+            /// The slot that the phase is about: the one that is written in WRITING, read
+            /// back in CHECKING, and started by the next restart in WAITING. Unspecified in
+            /// IDLE and TRIAL.
+            ///
+            /// Field 8: `target`
+            pub target: ::buffa::EnumValue<super::super::FirmwareSlot>,
             pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
         }
         impl<'a> UpdateStateView<'a> {
@@ -64899,6 +64939,18 @@ pub mod __buffa {
                             }
                             view.last_failure = ::buffa::types::borrow_str(&mut cur)?;
                         }
+                        8u32 => {
+                            if tag.wire_type() != ::buffa::encoding::WireType::Varint {
+                                return ::core::result::Result::Err(::buffa::DecodeError::WireTypeMismatch {
+                                    field_number: 8u32,
+                                    expected: 0u8,
+                                    actual: tag.wire_type() as u8,
+                                });
+                            }
+                            view.target = ::buffa::EnumValue::from(
+                                ::buffa::types::decode_int32(&mut cur)?,
+                            );
+                        }
                         3u32 => {
                             if tag.wire_type()
                                 != ::buffa::encoding::WireType::LengthDelimited
@@ -64968,6 +65020,7 @@ pub mod __buffa {
                     written_bytes: self.written_bytes,
                     size_bytes: self.size_bytes,
                     last_failure: self.last_failure.to_string(),
+                    target: self.target,
                     __buffa_unknown_fields: self
                         .__buffa_unknown_fields
                         .to_owned()
@@ -65024,6 +65077,12 @@ pub mod __buffa {
                         += 1u32
                             + ::buffa::types::string_encoded_len(&self.last_failure)
                                 as u32;
+                }
+                {
+                    let val = self.target.to_i32();
+                    if val != 0 {
+                        size += 1u32 + ::buffa::types::int32_encoded_len(val) as u32;
+                    }
                 }
                 size += self.__buffa_unknown_fields.encoded_len() as u32;
                 size
@@ -65098,6 +65157,17 @@ pub mod __buffa {
                         )
                         .encode(buf);
                     ::buffa::types::encode_string(&self.last_failure, buf);
+                }
+                {
+                    let val = self.target.to_i32();
+                    if val != 0 {
+                        ::buffa::encoding::Tag::new(
+                                8u32,
+                                ::buffa::encoding::WireType::Varint,
+                            )
+                            .encode(buf);
+                        ::buffa::types::encode_int32(val, buf);
+                    }
                 }
                 self.__buffa_unknown_fields.write_to(buf);
             }
@@ -65245,6 +65315,15 @@ pub mod __buffa {
             #[must_use]
             pub fn last_failure(&self) -> &'_ str {
                 self.0.reborrow().last_failure
+            }
+            /// The slot that the phase is about: the one that is written in WRITING, read
+            /// back in CHECKING, and started by the next restart in WAITING. Unspecified in
+            /// IDLE and TRIAL.
+            ///
+            /// Field 8: `target`
+            #[must_use]
+            pub fn target(&self) -> ::buffa::EnumValue<super::super::FirmwareSlot> {
+                self.0.reborrow().target
             }
         }
         impl ::core::convert::From<::buffa::OwnedView<UpdateStateView<'static>>>
