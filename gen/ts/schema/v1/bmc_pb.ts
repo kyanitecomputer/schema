@@ -19,7 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file schema/v1/bmc.proto.
  */
 export const file_schema_v1_bmc: GenFile = /*@__PURE__*/
-  fileDesc("ChNzY2hlbWEvdjEvYm1jLnByb3RvEglzY2hlbWEudjEiYgoKQm1jUHJvYmxlbRIVCgRwYXJ0GAEgASgJQge6SARyAhABEgwKBHRleHQYAiABKAkSLwoIc2V2ZXJpdHkYAyABKA4yES5zY2hlbWEudjEuSGVhbHRoQgq6SAeCAQQYAhgDIukBCghCbWNTdGF0ZRIiCgVwaGFzZRgBIAEoDjITLnNjaGVtYS52MS5CbWNQaGFzZRIpCgVzaW5jZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASjQEKCHByb2JsZW1zGAMgAygLMhUuc2NoZW1hLnYxLkJtY1Byb2JsZW1CZLpIYboBXgoeYm1jX3N0YXRlLnByb2JsZW1zLnVuaXF1ZV9wYXJ0Eh5hIHBhcnQgaGFzIG9uZSBwcm9ibGVtIGF0IG1vc3QaHHRoaXMubWFwKHAsIHAucGFydCkudW5pcXVlKCki7AEKCUhvc3RTdGF0ZRIqCgtwb3dlcl9zdGF0ZRgBIAEoDjIVLnNjaGVtYS52MS5Qb3dlclN0YXRlEg0KBWZhdWx0GAIgASgIEikKBXNpbmNlGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVjYXVzZRgEIAEoCRI6CgtyZXNldF90eXBlcxgFIAMoDjIULnNjaGVtYS52MS5SZXNldFR5cGVCD7pIDJIBCRgBIgWCAQIgABIuCg1wYW5lbF9idXR0b25zGAYgASgOMhcuc2NoZW1hLnYxLlBhbmVsQnV0dG9ucyKfAgoKRmFuUmVhZGluZxIXCgZmYW5faWQYASABKAlCB7pIBHICEAESEAoDcnBtGAIgASgNSACIAQESIgoMZHV0eV9wZXJjZW50GAMgASgNQge6SAQqAhhkSAGIAQESEAoIcmVsZWFzZWQYBCABKAgSLQoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZyZWFzb24YBiABKAkSIwoNY3VydmVfcGVyY2VudBgHIAEoDUIHukgEKgIYZEgCiAEBEiEKBmhlYWx0aBgIIAEoDjIRLnNjaGVtYS52MS5IZWFsdGhCBgoEX3JwbUIPCg1fZHV0eV9wZXJjZW50QhAKDl9jdXJ2ZV9wZXJjZW50IikKDkluZGljYXRvclN0YXRlEhcKD2xvY2F0aW9uX2FjdGl2ZRgBIAEoCCJeChtTZXRMb2NhdGlvbkluZGljYXRvclJlcXVlc3QSDgoGYWN0aXZlGAEgASgIEi8KCXJlcXVlc3RlchgCIAEoCzIULnNjaGVtYS52MS5SZXF1ZXN0ZXJCBrpIA8gBASIXChVHZXRCbWNTbmFwc2hvdFJlcXVlc3Qi/wEKC0JtY1NuYXBzaG90EiAKA2JtYxgBIAEoCzITLnNjaGVtYS52MS5CbWNTdGF0ZRIiCgRob3N0GAIgASgLMhQuc2NoZW1hLnYxLkhvc3RTdGF0ZRIpCgdzZW5zb3JzGAMgAygLMhguc2NoZW1hLnYxLlNlbnNvclJlYWRpbmcSIwoEZmFucxgEIAMoCzIVLnNjaGVtYS52MS5GYW5SZWFkaW5nEisKDHNlbnNvcl9pbmZvcxgFIAMoCzIVLnNjaGVtYS52MS5TZW5zb3JJbmZvEi0KCmluZGljYXRvcnMYBiABKAsyGS5zY2hlbWEudjEuSW5kaWNhdG9yU3RhdGUiNQoJUmVxdWVzdGVyEhgKB2FjY291bnQYASABKAlCB7pIBHICEAESDgoGc291cmNlGAIgASgJInMKEEhvc3RQb3dlclJlcXVlc3QSLgoFcmVzZXQYASABKAsyFy5zY2hlbWEudjEuUmVzZXRSZXF1ZXN0Qga6SAPIAQESLwoJcmVxdWVzdGVyGAIgASgLMhQuc2NoZW1hLnYxLlJlcXVlc3RlckIGukgDyAEBIkQKEUJtY1Jlc3RhcnRSZXF1ZXN0Ei8KCXJlcXVlc3RlchgBIAEoCzIULnNjaGVtYS52MS5SZXF1ZXN0ZXJCBrpIA8gBASIUChJCbWNSZXN0YXJ0UmVzcG9uc2UqnAEKCEJtY1BoYXNlEhkKFUJNQ19QSEFTRV9VTlNQRUNJRklFRBAAEhYKEkJNQ19QSEFTRV9TVEFSVElORxABEhMKD0JNQ19QSEFTRV9SRUFEWRACEhYKEkJNQ19QSEFTRV9ERUdSQURFRBADEhYKEkJNQ19QSEFTRV9VUERBVElORxAEEhgKFEJNQ19QSEFTRV9SRVNUQVJUSU5HEAUqfAoMUGFuZWxCdXR0b25zEh0KGVBBTkVMX0JVVFRPTlNfVU5TUEVDSUZJRUQQABIYChRQQU5FTF9CVVRUT05TX0RJUkVDVBABEhkKFVBBTkVMX0JVVFRPTlNfTUFOQUdFRBACEhgKFFBBTkVMX0JVVFRPTlNfTE9DS0VEEANClQEKDWNvbS5zY2hlbWEudjFCCEJtY1Byb3RvUAFaNXNyYy5reWFuaXRlLmNvbXB1dGVyL3NjaGVtYS9nZW4vZ28vc2NoZW1hL3YxO3NjaGVtYXYxogIDU1hYqgIJU2NoZW1hLlYxygIJU2NoZW1hXFYx4gIVU2NoZW1hXFYxXEdQQk1ldGFkYXRh6gIKU2NoZW1hOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_schema_v1_common, file_schema_v1_sensor, file_schema_v1_system]);
+  fileDesc("ChNzY2hlbWEvdjEvYm1jLnByb3RvEglzY2hlbWEudjEiYgoKQm1jUHJvYmxlbRIVCgRwYXJ0GAEgASgJQge6SARyAhABEgwKBHRleHQYAiABKAkSLwoIc2V2ZXJpdHkYAyABKA4yES5zY2hlbWEudjEuSGVhbHRoQgq6SAeCAQQYAhgDIukBCghCbWNTdGF0ZRIiCgVwaGFzZRgBIAEoDjITLnNjaGVtYS52MS5CbWNQaGFzZRIpCgVzaW5jZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASjQEKCHByb2JsZW1zGAMgAygLMhUuc2NoZW1hLnYxLkJtY1Byb2JsZW1CZLpIYboBXgoeYm1jX3N0YXRlLnByb2JsZW1zLnVuaXF1ZV9wYXJ0Eh5hIHBhcnQgaGFzIG9uZSBwcm9ibGVtIGF0IG1vc3QaHHRoaXMubWFwKHAsIHAucGFydCkudW5pcXVlKCki7AEKCUhvc3RTdGF0ZRIqCgtwb3dlcl9zdGF0ZRgBIAEoDjIVLnNjaGVtYS52MS5Qb3dlclN0YXRlEg0KBWZhdWx0GAIgASgIEikKBXNpbmNlGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVjYXVzZRgEIAEoCRI6CgtyZXNldF90eXBlcxgFIAMoDjIULnNjaGVtYS52MS5SZXNldFR5cGVCD7pIDJIBCRgBIgWCAQIgABIuCg1wYW5lbF9idXR0b25zGAYgASgOMhcuc2NoZW1hLnYxLlBhbmVsQnV0dG9ucyKfAgoKRmFuUmVhZGluZxIXCgZmYW5faWQYASABKAlCB7pIBHICEAESEAoDcnBtGAIgASgNSACIAQESIgoMZHV0eV9wZXJjZW50GAMgASgNQge6SAQqAhhkSAGIAQESEAoIcmVsZWFzZWQYBCABKAgSLQoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZyZWFzb24YBiABKAkSIwoNY3VydmVfcGVyY2VudBgHIAEoDUIHukgEKgIYZEgCiAEBEiEKBmhlYWx0aBgIIAEoDjIRLnNjaGVtYS52MS5IZWFsdGhCBgoEX3JwbUIPCg1fZHV0eV9wZXJjZW50QhAKDl9jdXJ2ZV9wZXJjZW50IikKDkluZGljYXRvclN0YXRlEhcKD2xvY2F0aW9uX2FjdGl2ZRgBIAEoCCJeChtTZXRMb2NhdGlvbkluZGljYXRvclJlcXVlc3QSDgoGYWN0aXZlGAEgASgIEi8KCXJlcXVlc3RlchgCIAEoCzIULnNjaGVtYS52MS5SZXF1ZXN0ZXJCBrpIA8gBASIXChVHZXRCbWNTbmFwc2hvdFJlcXVlc3QipwIKC0JtY1NuYXBzaG90EiAKA2JtYxgBIAEoCzITLnNjaGVtYS52MS5CbWNTdGF0ZRIiCgRob3N0GAIgASgLMhQuc2NoZW1hLnYxLkhvc3RTdGF0ZRIpCgdzZW5zb3JzGAMgAygLMhguc2NoZW1hLnYxLlNlbnNvclJlYWRpbmcSIwoEZmFucxgEIAMoCzIVLnNjaGVtYS52MS5GYW5SZWFkaW5nEisKDHNlbnNvcl9pbmZvcxgFIAMoCzIVLnNjaGVtYS52MS5TZW5zb3JJbmZvEi0KCmluZGljYXRvcnMYBiABKAsyGS5zY2hlbWEudjEuSW5kaWNhdG9yU3RhdGUSJgoGdXBkYXRlGAcgASgLMhYuc2NoZW1hLnYxLlVwZGF0ZVN0YXRlIjUKCVJlcXVlc3RlchIYCgdhY2NvdW50GAEgASgJQge6SARyAhABEg4KBnNvdXJjZRgCIAEoCSJzChBIb3N0UG93ZXJSZXF1ZXN0Ei4KBXJlc2V0GAEgASgLMhcuc2NoZW1hLnYxLlJlc2V0UmVxdWVzdEIGukgDyAEBEi8KCXJlcXVlc3RlchgCIAEoCzIULnNjaGVtYS52MS5SZXF1ZXN0ZXJCBrpIA8gBASJEChFCbWNSZXN0YXJ0UmVxdWVzdBIvCglyZXF1ZXN0ZXIYASABKAsyFC5zY2hlbWEudjEuUmVxdWVzdGVyQga6SAPIAQEiFAoSQm1jUmVzdGFydFJlc3BvbnNlInMKDUZpcm13YXJlSW1hZ2USLwoEc2xvdBgBIAEoDjIXLnNjaGVtYS52MS5GaXJtd2FyZVNsb3RCCLpIBYIBAiAAEg0KBXZhbGlkGAIgASgIEg8KB3ZlcnNpb24YAyABKAQSEQoJY29uZmlybWVkGAQgASgIIsICCgtVcGRhdGVTdGF0ZRIlCgVwaGFzZRgBIAEoDjIWLnNjaGVtYS52MS5VcGRhdGVQaGFzZRIoCgdydW5uaW5nGAIgASgOMhcuc2NoZW1hLnYxLkZpcm13YXJlU2xvdBKNAQoGaW1hZ2VzGAMgAygLMhguc2NoZW1hLnYxLkZpcm13YXJlSW1hZ2VCY7pIYLoBXQofdXBkYXRlX3N0YXRlLmltYWdlcy51bmlxdWVfc2xvdBIcYSBzbG90IGhhcyBvbmUgaW1hZ2UgYXQgbW9zdBocdGhpcy5tYXAoaSwgaS5zbG90KS51bmlxdWUoKRIRCgl1cGRhdGVfaWQYBCABKAkSFQoNd3JpdHRlbl9ieXRlcxgFIAEoBBISCgpzaXplX2J5dGVzGAYgASgEEhQKDGxhc3RfZmFpbHVyZRgHIAEoCSKdAgoSQmVnaW5VcGRhdGVSZXF1ZXN0EhsKBmhlYWRlchgBIAEoDEILukgIegYQARiAgAQSEgoKc2l6ZV9ieXRlcxgCIAEoBBIPCgdyZXN0YXJ0GAMgASgIEi8KCXJlcXVlc3RlchgEIAEoCzIULnNjaGVtYS52MS5SZXF1ZXN0ZXJCBrpIA8gBATqTAbpIjwEajAEKGWJlZ2luX3VwZGF0ZV9yZXF1ZXN0LnNpemUSKWFuIGltYWdlIGlzIGF0IGxlYXN0IGFzIGxvbmcgYXMgaXRzIHN0YXJ0GkR0aGlzLnNpemVfYnl0ZXMgPT0gMHUgfHwgdGhpcy5zaXplX2J5dGVzID49IHVpbnQodGhpcy5oZWFkZXIuc2l6ZSgpKSJPChNCZWdpblVwZGF0ZVJlc3BvbnNlEhEKCXVwZGF0ZV9pZBgBIAEoCRIlCgRzbG90GAIgASgOMhcuc2NoZW1hLnYxLkZpcm13YXJlU2xvdCJbChJXcml0ZVVwZGF0ZVJlcXVlc3QSGgoJdXBkYXRlX2lkGAEgASgJQge6SARyAhABEg4KBm9mZnNldBgCIAEoBBIZCgRkYXRhGAMgASgMQgu6SAh6BhABGICAECIqChNXcml0ZVVwZGF0ZVJlc3BvbnNlEhMKC25leHRfb2Zmc2V0GAEgASgEIjEKE0NvbW1pdFVwZGF0ZVJlcXVlc3QSGgoJdXBkYXRlX2lkGAEgASgJQge6SARyAhABIhYKFENvbW1pdFVwZGF0ZVJlc3BvbnNlImEKEkFib3J0VXBkYXRlUmVxdWVzdBIaCgl1cGRhdGVfaWQYASABKAlCB7pIBHICEAESLwoJcmVxdWVzdGVyGAIgASgLMhQuc2NoZW1hLnYxLlJlcXVlc3RlckIGukgDyAEBIhUKE0Fib3J0VXBkYXRlUmVzcG9uc2UiiwEKFEFjdGl2YXRlSW1hZ2VSZXF1ZXN0EjEKBHNsb3QYASABKA4yFy5zY2hlbWEudjEuRmlybXdhcmVTbG90Qgq6SAeCAQQYAhgDEg8KB3Jlc3RhcnQYAiABKAgSLwoJcmVxdWVzdGVyGAMgASgLMhQuc2NoZW1hLnYxLlJlcXVlc3RlckIGukgDyAEBIhcKFUFjdGl2YXRlSW1hZ2VSZXNwb25zZSJGChNDb25maXJtSW1hZ2VSZXF1ZXN0Ei8KCXJlcXVlc3RlchgBIAEoCzIULnNjaGVtYS52MS5SZXF1ZXN0ZXJCBrpIA8gBASIWChRDb25maXJtSW1hZ2VSZXNwb25zZSqcAQoIQm1jUGhhc2USGQoVQk1DX1BIQVNFX1VOU1BFQ0lGSUVEEAASFgoSQk1DX1BIQVNFX1NUQVJUSU5HEAESEwoPQk1DX1BIQVNFX1JFQURZEAISFgoSQk1DX1BIQVNFX0RFR1JBREVEEAMSFgoSQk1DX1BIQVNFX1VQREFUSU5HEAQSGAoUQk1DX1BIQVNFX1JFU1RBUlRJTkcQBSp8CgxQYW5lbEJ1dHRvbnMSHQoZUEFORUxfQlVUVE9OU19VTlNQRUNJRklFRBAAEhgKFFBBTkVMX0JVVFRPTlNfRElSRUNUEAESGQoVUEFORUxfQlVUVE9OU19NQU5BR0VEEAISGAoUUEFORUxfQlVUVE9OU19MT0NLRUQQAypxCgxGaXJtd2FyZVNsb3QSHQoZRklSTVdBUkVfU0xPVF9VTlNQRUNJRklFRBAAEhgKFEZJUk1XQVJFX1NMT1RfUkVTQ1VFEAESEwoPRklSTVdBUkVfU0xPVF9BEAISEwoPRklSTVdBUkVfU0xPVF9CEAMqqQEKC1VwZGF0ZVBoYXNlEhwKGFVQREFURV9QSEFTRV9VTlNQRUNJRklFRBAAEhUKEVVQREFURV9QSEFTRV9JRExFEAESGAoUVVBEQVRFX1BIQVNFX1dSSVRJTkcQAhIZChVVUERBVEVfUEhBU0VfQ0hFQ0tJTkcQAxIYChRVUERBVEVfUEhBU0VfV0FJVElORxAEEhYKElVQREFURV9QSEFTRV9UUklBTBAFQpUBCg1jb20uc2NoZW1hLnYxQghCbWNQcm90b1ABWjVzcmMua3lhbml0ZS5jb21wdXRlci9zY2hlbWEvZ2VuL2dvL3NjaGVtYS92MTtzY2hlbWF2MaICA1NYWKoCCVNjaGVtYS5WMcoCCVNjaGVtYVxWMeICFVNjaGVtYVxWMVxHUEJNZXRhZGF0YeoCClNjaGVtYTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp, file_schema_v1_common, file_schema_v1_sensor, file_schema_v1_system]);
 
 /**
  * BmcProblem is something that keeps the BMC from being ready. There is at most
@@ -310,6 +310,13 @@ export type BmcSnapshot = Message<"schema.v1.BmcSnapshot"> & {
    * @generated from field: schema.v1.IndicatorState indicators = 6;
    */
   indicators?: IndicatorState | undefined;
+
+  /**
+   * Unset on a BMC that cannot be updated.
+   *
+   * @generated from field: schema.v1.UpdateState update = 7;
+   */
+  update?: UpdateState | undefined;
 };
 
 /**
@@ -406,6 +413,374 @@ export const BmcRestartResponseSchema: GenMessage<BmcRestartResponse> = /*@__PUR
   messageDesc(file_schema_v1_bmc, 11);
 
 /**
+ * FirmwareImage is what a slot holds.
+ *
+ * @generated from message schema.v1.FirmwareImage
+ */
+export type FirmwareImage = Message<"schema.v1.FirmwareImage"> & {
+  /**
+   * @generated from field: schema.v1.FirmwareSlot slot = 1;
+   */
+  slot: FirmwareSlot;
+
+  /**
+   * The slot has a whole image with a good signature. If not, the rest is unset.
+   *
+   * @generated from field: bool valid = 2;
+   */
+  valid: boolean;
+
+  /**
+   * It only goes up from one release to the next.
+   *
+   * @generated from field: uint64 version = 3;
+   */
+  version: bigint;
+
+  /**
+   * The image has shown that it works. The boot loader falls back to such a one.
+   *
+   * @generated from field: bool confirmed = 4;
+   */
+  confirmed: boolean;
+};
+
+/**
+ * Describes the message schema.v1.FirmwareImage.
+ * Use `create(FirmwareImageSchema)` to create a new message.
+ */
+export const FirmwareImageSchema: GenMessage<FirmwareImage> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 12);
+
+/**
+ * UpdateState is published on update.state.
+ *
+ * @generated from message schema.v1.UpdateState
+ */
+export type UpdateState = Message<"schema.v1.UpdateState"> & {
+  /**
+   * @generated from field: schema.v1.UpdatePhase phase = 1;
+   */
+  phase: UpdatePhase;
+
+  /**
+   * @generated from field: schema.v1.FirmwareSlot running = 2;
+   */
+  running: FirmwareSlot;
+
+  /**
+   * @generated from field: repeated schema.v1.FirmwareImage images = 3;
+   */
+  images: FirmwareImage[];
+
+  /**
+   * The update that is being written, and how far it is.
+   *
+   * @generated from field: string update_id = 4;
+   */
+  updateId: string;
+
+  /**
+   * @generated from field: uint64 written_bytes = 5;
+   */
+  writtenBytes: bigint;
+
+  /**
+   * 0 if it is not known.
+   *
+   * @generated from field: uint64 size_bytes = 6;
+   */
+  sizeBytes: bigint;
+
+  /**
+   * What became of the last update that failed, for people.
+   *
+   * @generated from field: string last_failure = 7;
+   */
+  lastFailure: string;
+};
+
+/**
+ * Describes the message schema.v1.UpdateState.
+ * Use `create(UpdateStateSchema)` to create a new message.
+ */
+export const UpdateStateSchema: GenMessage<UpdateState> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 13);
+
+/**
+ * BeginUpdateRequest is sent on update.begin. Nothing is erased before the header
+ * was found to be good for this board.
+ *
+ * @generated from message schema.v1.BeginUpdateRequest
+ */
+export type BeginUpdateRequest = Message<"schema.v1.BeginUpdateRequest"> & {
+  /**
+   * The start of the image, with all of its signed header. It may be longer, and
+   * is sent again with update.write.
+   *
+   * @generated from field: bytes header = 1;
+   */
+  header: Uint8Array;
+
+  /**
+   * The size of the whole image, with the header. 0 if the sender does not know
+   * it, as when it passes an upload on.
+   *
+   * @generated from field: uint64 size_bytes = 2;
+   */
+  sizeBytes: bigint;
+
+  /**
+   * Restart the BMC once the image is complete, rather than wait for somebody
+   * to restart it.
+   *
+   * @generated from field: bool restart = 3;
+   */
+  restart: boolean;
+
+  /**
+   * @generated from field: schema.v1.Requester requester = 4;
+   */
+  requester?: Requester | undefined;
+};
+
+/**
+ * Describes the message schema.v1.BeginUpdateRequest.
+ * Use `create(BeginUpdateRequestSchema)` to create a new message.
+ */
+export const BeginUpdateRequestSchema: GenMessage<BeginUpdateRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 14);
+
+/**
+ * BeginUpdateResponse tells that the image will be taken.
+ *
+ * @generated from message schema.v1.BeginUpdateResponse
+ */
+export type BeginUpdateResponse = Message<"schema.v1.BeginUpdateResponse"> & {
+  /**
+   * @generated from field: string update_id = 1;
+   */
+  updateId: string;
+
+  /**
+   * @generated from field: schema.v1.FirmwareSlot slot = 2;
+   */
+  slot: FirmwareSlot;
+};
+
+/**
+ * Describes the message schema.v1.BeginUpdateResponse.
+ * Use `create(BeginUpdateResponseSchema)` to create a new message.
+ */
+export const BeginUpdateResponseSchema: GenMessage<BeginUpdateResponse> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 15);
+
+/**
+ * WriteUpdateRequest is sent on update.write, one after the other from offset 0.
+ * It is answered once the data is in the flash.
+ *
+ * @generated from message schema.v1.WriteUpdateRequest
+ */
+export type WriteUpdateRequest = Message<"schema.v1.WriteUpdateRequest"> & {
+  /**
+   * @generated from field: string update_id = 1;
+   */
+  updateId: string;
+
+  /**
+   * @generated from field: uint64 offset = 2;
+   */
+  offset: bigint;
+
+  /**
+   * @generated from field: bytes data = 3;
+   */
+  data: Uint8Array;
+};
+
+/**
+ * Describes the message schema.v1.WriteUpdateRequest.
+ * Use `create(WriteUpdateRequestSchema)` to create a new message.
+ */
+export const WriteUpdateRequestSchema: GenMessage<WriteUpdateRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 16);
+
+/**
+ * WriteUpdateResponse has the offset that comes next.
+ *
+ * @generated from message schema.v1.WriteUpdateResponse
+ */
+export type WriteUpdateResponse = Message<"schema.v1.WriteUpdateResponse"> & {
+  /**
+   * @generated from field: uint64 next_offset = 1;
+   */
+  nextOffset: bigint;
+};
+
+/**
+ * Describes the message schema.v1.WriteUpdateResponse.
+ * Use `create(WriteUpdateResponseSchema)` to create a new message.
+ */
+export const WriteUpdateResponseSchema: GenMessage<WriteUpdateResponse> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 17);
+
+/**
+ * CommitUpdateRequest is sent on update.commit after the last byte. It is answered
+ * once the image was checked and is complete.
+ *
+ * @generated from message schema.v1.CommitUpdateRequest
+ */
+export type CommitUpdateRequest = Message<"schema.v1.CommitUpdateRequest"> & {
+  /**
+   * @generated from field: string update_id = 1;
+   */
+  updateId: string;
+};
+
+/**
+ * Describes the message schema.v1.CommitUpdateRequest.
+ * Use `create(CommitUpdateRequestSchema)` to create a new message.
+ */
+export const CommitUpdateRequestSchema: GenMessage<CommitUpdateRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 18);
+
+/**
+ * CommitUpdateResponse tells that the image waits for a restart.
+ *
+ * @generated from message schema.v1.CommitUpdateResponse
+ */
+export type CommitUpdateResponse = Message<"schema.v1.CommitUpdateResponse"> & {
+};
+
+/**
+ * Describes the message schema.v1.CommitUpdateResponse.
+ * Use `create(CommitUpdateResponseSchema)` to create a new message.
+ */
+export const CommitUpdateResponseSchema: GenMessage<CommitUpdateResponse> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 19);
+
+/**
+ * AbortUpdateRequest is sent on update.abort. The slot is empty afterwards.
+ *
+ * @generated from message schema.v1.AbortUpdateRequest
+ */
+export type AbortUpdateRequest = Message<"schema.v1.AbortUpdateRequest"> & {
+  /**
+   * @generated from field: string update_id = 1;
+   */
+  updateId: string;
+
+  /**
+   * @generated from field: schema.v1.Requester requester = 2;
+   */
+  requester?: Requester | undefined;
+};
+
+/**
+ * Describes the message schema.v1.AbortUpdateRequest.
+ * Use `create(AbortUpdateRequestSchema)` to create a new message.
+ */
+export const AbortUpdateRequestSchema: GenMessage<AbortUpdateRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 20);
+
+/**
+ * AbortUpdateResponse tells that the update ended.
+ *
+ * @generated from message schema.v1.AbortUpdateResponse
+ */
+export type AbortUpdateResponse = Message<"schema.v1.AbortUpdateResponse"> & {
+};
+
+/**
+ * Describes the message schema.v1.AbortUpdateResponse.
+ * Use `create(AbortUpdateResponseSchema)` to create a new message.
+ */
+export const AbortUpdateResponseSchema: GenMessage<AbortUpdateResponse> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 21);
+
+/**
+ * ActivateImageRequest is sent on update.activate, to go back to the confirmed
+ * image in the other slot.
+ *
+ * @generated from message schema.v1.ActivateImageRequest
+ */
+export type ActivateImageRequest = Message<"schema.v1.ActivateImageRequest"> & {
+  /**
+   * @generated from field: schema.v1.FirmwareSlot slot = 1;
+   */
+  slot: FirmwareSlot;
+
+  /**
+   * Restart the BMC at once.
+   *
+   * @generated from field: bool restart = 2;
+   */
+  restart: boolean;
+
+  /**
+   * @generated from field: schema.v1.Requester requester = 3;
+   */
+  requester?: Requester | undefined;
+};
+
+/**
+ * Describes the message schema.v1.ActivateImageRequest.
+ * Use `create(ActivateImageRequestSchema)` to create a new message.
+ */
+export const ActivateImageRequestSchema: GenMessage<ActivateImageRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 22);
+
+/**
+ * ActivateImageResponse tells that the image starts with the next restart.
+ *
+ * @generated from message schema.v1.ActivateImageResponse
+ */
+export type ActivateImageResponse = Message<"schema.v1.ActivateImageResponse"> & {
+};
+
+/**
+ * Describes the message schema.v1.ActivateImageResponse.
+ * Use `create(ActivateImageResponseSchema)` to create a new message.
+ */
+export const ActivateImageResponseSchema: GenMessage<ActivateImageResponse> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 23);
+
+/**
+ * ConfirmImageRequest is sent on update.confirm, to confirm the running image
+ * without waiting for the health check.
+ *
+ * @generated from message schema.v1.ConfirmImageRequest
+ */
+export type ConfirmImageRequest = Message<"schema.v1.ConfirmImageRequest"> & {
+  /**
+   * @generated from field: schema.v1.Requester requester = 1;
+   */
+  requester?: Requester | undefined;
+};
+
+/**
+ * Describes the message schema.v1.ConfirmImageRequest.
+ * Use `create(ConfirmImageRequestSchema)` to create a new message.
+ */
+export const ConfirmImageRequestSchema: GenMessage<ConfirmImageRequest> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 24);
+
+/**
+ * ConfirmImageResponse tells that the running image is confirmed.
+ *
+ * @generated from message schema.v1.ConfirmImageResponse
+ */
+export type ConfirmImageResponse = Message<"schema.v1.ConfirmImageResponse"> & {
+};
+
+/**
+ * Describes the message schema.v1.ConfirmImageResponse.
+ * Use `create(ConfirmImageResponseSchema)` to create a new message.
+ */
+export const ConfirmImageResponseSchema: GenMessage<ConfirmImageResponse> = /*@__PURE__*/
+  messageDesc(file_schema_v1_bmc, 25);
+
+/**
  * BmcPhase is what the BMC itself is doing.
  *
  * @generated from enum schema.v1.BmcPhase
@@ -499,4 +874,92 @@ export enum PanelButtons {
  */
 export const PanelButtonsSchema: GenEnum<PanelButtons> = /*@__PURE__*/
   enumDesc(file_schema_v1_bmc, 1);
+
+/**
+ * FirmwareSlot is a place in the boot flash that holds an image.
+ *
+ * @generated from enum schema.v1.FirmwareSlot
+ */
+export enum FirmwareSlot {
+  /**
+   * @generated from enum value: FIRMWARE_SLOT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Only a programmer can write it. Not every board has an image there.
+   *
+   * @generated from enum value: FIRMWARE_SLOT_RESCUE = 1;
+   */
+  RESCUE = 1,
+
+  /**
+   * @generated from enum value: FIRMWARE_SLOT_A = 2;
+   */
+  A = 2,
+
+  /**
+   * @generated from enum value: FIRMWARE_SLOT_B = 3;
+   */
+  B = 3,
+}
+
+/**
+ * Describes the enum schema.v1.FirmwareSlot.
+ */
+export const FirmwareSlotSchema: GenEnum<FirmwareSlot> = /*@__PURE__*/
+  enumDesc(file_schema_v1_bmc, 2);
+
+/**
+ * UpdatePhase is how far an update is.
+ *
+ * @generated from enum schema.v1.UpdatePhase
+ */
+export enum UpdatePhase {
+  /**
+   * @generated from enum value: UPDATE_PHASE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * There is none.
+   *
+   * @generated from enum value: UPDATE_PHASE_IDLE = 1;
+   */
+  IDLE = 1,
+
+  /**
+   * The image is being received and written.
+   *
+   * @generated from enum value: UPDATE_PHASE_WRITING = 2;
+   */
+  WRITING = 2,
+
+  /**
+   * What was written is read back and compared with what was signed.
+   *
+   * @generated from enum value: UPDATE_PHASE_CHECKING = 3;
+   */
+  CHECKING = 3,
+
+  /**
+   * The image is complete and starts with the next restart of the BMC.
+   *
+   * @generated from enum value: UPDATE_PHASE_WAITING = 4;
+   */
+  WAITING = 4,
+
+  /**
+   * The new image runs and has not been confirmed yet.
+   *
+   * @generated from enum value: UPDATE_PHASE_TRIAL = 5;
+   */
+  TRIAL = 5,
+}
+
+/**
+ * Describes the enum schema.v1.UpdatePhase.
+ */
+export const UpdatePhaseSchema: GenEnum<UpdatePhase> = /*@__PURE__*/
+  enumDesc(file_schema_v1_bmc, 3);
 

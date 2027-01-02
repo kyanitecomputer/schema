@@ -145,6 +145,124 @@ func (PanelButtons) EnumDescriptor() ([]byte, []int) {
 	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{1}
 }
 
+// FirmwareSlot is a place in the boot flash that holds an image.
+type FirmwareSlot int32
+
+const (
+	FirmwareSlot_FIRMWARE_SLOT_UNSPECIFIED FirmwareSlot = 0
+	// Only a programmer can write it. Not every board has an image there.
+	FirmwareSlot_FIRMWARE_SLOT_RESCUE FirmwareSlot = 1
+	FirmwareSlot_FIRMWARE_SLOT_A      FirmwareSlot = 2
+	FirmwareSlot_FIRMWARE_SLOT_B      FirmwareSlot = 3
+)
+
+// Enum value maps for FirmwareSlot.
+var (
+	FirmwareSlot_name = map[int32]string{
+		0: "FIRMWARE_SLOT_UNSPECIFIED",
+		1: "FIRMWARE_SLOT_RESCUE",
+		2: "FIRMWARE_SLOT_A",
+		3: "FIRMWARE_SLOT_B",
+	}
+	FirmwareSlot_value = map[string]int32{
+		"FIRMWARE_SLOT_UNSPECIFIED": 0,
+		"FIRMWARE_SLOT_RESCUE":      1,
+		"FIRMWARE_SLOT_A":           2,
+		"FIRMWARE_SLOT_B":           3,
+	}
+)
+
+func (x FirmwareSlot) Enum() *FirmwareSlot {
+	p := new(FirmwareSlot)
+	*p = x
+	return p
+}
+
+func (x FirmwareSlot) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (FirmwareSlot) Descriptor() protoreflect.EnumDescriptor {
+	return file_schema_v1_bmc_proto_enumTypes[2].Descriptor()
+}
+
+func (FirmwareSlot) Type() protoreflect.EnumType {
+	return &file_schema_v1_bmc_proto_enumTypes[2]
+}
+
+func (x FirmwareSlot) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use FirmwareSlot.Descriptor instead.
+func (FirmwareSlot) EnumDescriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{2}
+}
+
+// UpdatePhase is how far an update is.
+type UpdatePhase int32
+
+const (
+	UpdatePhase_UPDATE_PHASE_UNSPECIFIED UpdatePhase = 0
+	// There is none.
+	UpdatePhase_UPDATE_PHASE_IDLE UpdatePhase = 1
+	// The image is being received and written.
+	UpdatePhase_UPDATE_PHASE_WRITING UpdatePhase = 2
+	// What was written is read back and compared with what was signed.
+	UpdatePhase_UPDATE_PHASE_CHECKING UpdatePhase = 3
+	// The image is complete and starts with the next restart of the BMC.
+	UpdatePhase_UPDATE_PHASE_WAITING UpdatePhase = 4
+	// The new image runs and has not been confirmed yet.
+	UpdatePhase_UPDATE_PHASE_TRIAL UpdatePhase = 5
+)
+
+// Enum value maps for UpdatePhase.
+var (
+	UpdatePhase_name = map[int32]string{
+		0: "UPDATE_PHASE_UNSPECIFIED",
+		1: "UPDATE_PHASE_IDLE",
+		2: "UPDATE_PHASE_WRITING",
+		3: "UPDATE_PHASE_CHECKING",
+		4: "UPDATE_PHASE_WAITING",
+		5: "UPDATE_PHASE_TRIAL",
+	}
+	UpdatePhase_value = map[string]int32{
+		"UPDATE_PHASE_UNSPECIFIED": 0,
+		"UPDATE_PHASE_IDLE":        1,
+		"UPDATE_PHASE_WRITING":     2,
+		"UPDATE_PHASE_CHECKING":    3,
+		"UPDATE_PHASE_WAITING":     4,
+		"UPDATE_PHASE_TRIAL":       5,
+	}
+)
+
+func (x UpdatePhase) Enum() *UpdatePhase {
+	p := new(UpdatePhase)
+	*p = x
+	return p
+}
+
+func (x UpdatePhase) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UpdatePhase) Descriptor() protoreflect.EnumDescriptor {
+	return file_schema_v1_bmc_proto_enumTypes[3].Descriptor()
+}
+
+func (UpdatePhase) Type() protoreflect.EnumType {
+	return &file_schema_v1_bmc_proto_enumTypes[3]
+}
+
+func (x UpdatePhase) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UpdatePhase.Descriptor instead.
+func (UpdatePhase) EnumDescriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{3}
+}
+
 // BmcProblem is something that keeps the BMC from being ready. There is at most
 // one per part; the health of the host and its sensors does not belong here.
 type BmcProblem struct {
@@ -618,7 +736,9 @@ type BmcSnapshot struct {
 	// What the readings are about. It does not change while the BMC runs.
 	SensorInfos []*SensorInfo `protobuf:"bytes,5,rep,name=sensor_infos,json=sensorInfos,proto3" json:"sensor_infos,omitempty"`
 	// Unset on a BMC without a location indicator.
-	Indicators    *IndicatorState `protobuf:"bytes,6,opt,name=indicators,proto3" json:"indicators,omitempty"`
+	Indicators *IndicatorState `protobuf:"bytes,6,opt,name=indicators,proto3" json:"indicators,omitempty"`
+	// Unset on a BMC that cannot be updated.
+	Update        *UpdateState `protobuf:"bytes,7,opt,name=update,proto3" json:"update,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -691,6 +811,13 @@ func (x *BmcSnapshot) GetSensorInfos() []*SensorInfo {
 func (x *BmcSnapshot) GetIndicators() *IndicatorState {
 	if x != nil {
 		return x.Indicators
+	}
+	return nil
+}
+
+func (x *BmcSnapshot) GetUpdate() *UpdateState {
+	if x != nil {
+		return x.Update
 	}
 	return nil
 }
@@ -886,6 +1013,766 @@ func (*BmcRestartResponse) Descriptor() ([]byte, []int) {
 	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{11}
 }
 
+// FirmwareImage is what a slot holds.
+type FirmwareImage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Slot  FirmwareSlot           `protobuf:"varint,1,opt,name=slot,proto3,enum=schema.v1.FirmwareSlot" json:"slot,omitempty"`
+	// The slot has a whole image with a good signature. If not, the rest is unset.
+	Valid bool `protobuf:"varint,2,opt,name=valid,proto3" json:"valid,omitempty"`
+	// It only goes up from one release to the next.
+	Version uint64 `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`
+	// The image has shown that it works. The boot loader falls back to such a one.
+	Confirmed     bool `protobuf:"varint,4,opt,name=confirmed,proto3" json:"confirmed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FirmwareImage) Reset() {
+	*x = FirmwareImage{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FirmwareImage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FirmwareImage) ProtoMessage() {}
+
+func (x *FirmwareImage) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FirmwareImage.ProtoReflect.Descriptor instead.
+func (*FirmwareImage) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *FirmwareImage) GetSlot() FirmwareSlot {
+	if x != nil {
+		return x.Slot
+	}
+	return FirmwareSlot_FIRMWARE_SLOT_UNSPECIFIED
+}
+
+func (x *FirmwareImage) GetValid() bool {
+	if x != nil {
+		return x.Valid
+	}
+	return false
+}
+
+func (x *FirmwareImage) GetVersion() uint64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *FirmwareImage) GetConfirmed() bool {
+	if x != nil {
+		return x.Confirmed
+	}
+	return false
+}
+
+// UpdateState is published on update.state.
+type UpdateState struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Phase   UpdatePhase            `protobuf:"varint,1,opt,name=phase,proto3,enum=schema.v1.UpdatePhase" json:"phase,omitempty"`
+	Running FirmwareSlot           `protobuf:"varint,2,opt,name=running,proto3,enum=schema.v1.FirmwareSlot" json:"running,omitempty"`
+	Images  []*FirmwareImage       `protobuf:"bytes,3,rep,name=images,proto3" json:"images,omitempty"`
+	// The update that is being written, and how far it is.
+	UpdateId     string `protobuf:"bytes,4,opt,name=update_id,json=updateId,proto3" json:"update_id,omitempty"`
+	WrittenBytes uint64 `protobuf:"varint,5,opt,name=written_bytes,json=writtenBytes,proto3" json:"written_bytes,omitempty"`
+	// 0 if it is not known.
+	SizeBytes uint64 `protobuf:"varint,6,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	// What became of the last update that failed, for people.
+	LastFailure   string `protobuf:"bytes,7,opt,name=last_failure,json=lastFailure,proto3" json:"last_failure,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateState) Reset() {
+	*x = UpdateState{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateState) ProtoMessage() {}
+
+func (x *UpdateState) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateState.ProtoReflect.Descriptor instead.
+func (*UpdateState) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UpdateState) GetPhase() UpdatePhase {
+	if x != nil {
+		return x.Phase
+	}
+	return UpdatePhase_UPDATE_PHASE_UNSPECIFIED
+}
+
+func (x *UpdateState) GetRunning() FirmwareSlot {
+	if x != nil {
+		return x.Running
+	}
+	return FirmwareSlot_FIRMWARE_SLOT_UNSPECIFIED
+}
+
+func (x *UpdateState) GetImages() []*FirmwareImage {
+	if x != nil {
+		return x.Images
+	}
+	return nil
+}
+
+func (x *UpdateState) GetUpdateId() string {
+	if x != nil {
+		return x.UpdateId
+	}
+	return ""
+}
+
+func (x *UpdateState) GetWrittenBytes() uint64 {
+	if x != nil {
+		return x.WrittenBytes
+	}
+	return 0
+}
+
+func (x *UpdateState) GetSizeBytes() uint64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *UpdateState) GetLastFailure() string {
+	if x != nil {
+		return x.LastFailure
+	}
+	return ""
+}
+
+// BeginUpdateRequest is sent on update.begin. Nothing is erased before the header
+// was found to be good for this board.
+type BeginUpdateRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The start of the image, with all of its signed header. It may be longer, and
+	// is sent again with update.write.
+	Header []byte `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`
+	// The size of the whole image, with the header. 0 if the sender does not know
+	// it, as when it passes an upload on.
+	SizeBytes uint64 `protobuf:"varint,2,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	// Restart the BMC once the image is complete, rather than wait for somebody
+	// to restart it.
+	Restart       bool       `protobuf:"varint,3,opt,name=restart,proto3" json:"restart,omitempty"`
+	Requester     *Requester `protobuf:"bytes,4,opt,name=requester,proto3" json:"requester,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BeginUpdateRequest) Reset() {
+	*x = BeginUpdateRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BeginUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BeginUpdateRequest) ProtoMessage() {}
+
+func (x *BeginUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BeginUpdateRequest.ProtoReflect.Descriptor instead.
+func (*BeginUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *BeginUpdateRequest) GetHeader() []byte {
+	if x != nil {
+		return x.Header
+	}
+	return nil
+}
+
+func (x *BeginUpdateRequest) GetSizeBytes() uint64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *BeginUpdateRequest) GetRestart() bool {
+	if x != nil {
+		return x.Restart
+	}
+	return false
+}
+
+func (x *BeginUpdateRequest) GetRequester() *Requester {
+	if x != nil {
+		return x.Requester
+	}
+	return nil
+}
+
+// BeginUpdateResponse tells that the image will be taken.
+type BeginUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UpdateId      string                 `protobuf:"bytes,1,opt,name=update_id,json=updateId,proto3" json:"update_id,omitempty"`
+	Slot          FirmwareSlot           `protobuf:"varint,2,opt,name=slot,proto3,enum=schema.v1.FirmwareSlot" json:"slot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BeginUpdateResponse) Reset() {
+	*x = BeginUpdateResponse{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BeginUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BeginUpdateResponse) ProtoMessage() {}
+
+func (x *BeginUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BeginUpdateResponse.ProtoReflect.Descriptor instead.
+func (*BeginUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *BeginUpdateResponse) GetUpdateId() string {
+	if x != nil {
+		return x.UpdateId
+	}
+	return ""
+}
+
+func (x *BeginUpdateResponse) GetSlot() FirmwareSlot {
+	if x != nil {
+		return x.Slot
+	}
+	return FirmwareSlot_FIRMWARE_SLOT_UNSPECIFIED
+}
+
+// WriteUpdateRequest is sent on update.write, one after the other from offset 0.
+// It is answered once the data is in the flash.
+type WriteUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UpdateId      string                 `protobuf:"bytes,1,opt,name=update_id,json=updateId,proto3" json:"update_id,omitempty"`
+	Offset        uint64                 `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Data          []byte                 `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WriteUpdateRequest) Reset() {
+	*x = WriteUpdateRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteUpdateRequest) ProtoMessage() {}
+
+func (x *WriteUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteUpdateRequest.ProtoReflect.Descriptor instead.
+func (*WriteUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *WriteUpdateRequest) GetUpdateId() string {
+	if x != nil {
+		return x.UpdateId
+	}
+	return ""
+}
+
+func (x *WriteUpdateRequest) GetOffset() uint64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *WriteUpdateRequest) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+// WriteUpdateResponse has the offset that comes next.
+type WriteUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NextOffset    uint64                 `protobuf:"varint,1,opt,name=next_offset,json=nextOffset,proto3" json:"next_offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WriteUpdateResponse) Reset() {
+	*x = WriteUpdateResponse{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteUpdateResponse) ProtoMessage() {}
+
+func (x *WriteUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteUpdateResponse.ProtoReflect.Descriptor instead.
+func (*WriteUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *WriteUpdateResponse) GetNextOffset() uint64 {
+	if x != nil {
+		return x.NextOffset
+	}
+	return 0
+}
+
+// CommitUpdateRequest is sent on update.commit after the last byte. It is answered
+// once the image was checked and is complete.
+type CommitUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UpdateId      string                 `protobuf:"bytes,1,opt,name=update_id,json=updateId,proto3" json:"update_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CommitUpdateRequest) Reset() {
+	*x = CommitUpdateRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommitUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommitUpdateRequest) ProtoMessage() {}
+
+func (x *CommitUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommitUpdateRequest.ProtoReflect.Descriptor instead.
+func (*CommitUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CommitUpdateRequest) GetUpdateId() string {
+	if x != nil {
+		return x.UpdateId
+	}
+	return ""
+}
+
+// CommitUpdateResponse tells that the image waits for a restart.
+type CommitUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CommitUpdateResponse) Reset() {
+	*x = CommitUpdateResponse{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommitUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommitUpdateResponse) ProtoMessage() {}
+
+func (x *CommitUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommitUpdateResponse.ProtoReflect.Descriptor instead.
+func (*CommitUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{19}
+}
+
+// AbortUpdateRequest is sent on update.abort. The slot is empty afterwards.
+type AbortUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UpdateId      string                 `protobuf:"bytes,1,opt,name=update_id,json=updateId,proto3" json:"update_id,omitempty"`
+	Requester     *Requester             `protobuf:"bytes,2,opt,name=requester,proto3" json:"requester,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AbortUpdateRequest) Reset() {
+	*x = AbortUpdateRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AbortUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AbortUpdateRequest) ProtoMessage() {}
+
+func (x *AbortUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AbortUpdateRequest.ProtoReflect.Descriptor instead.
+func (*AbortUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *AbortUpdateRequest) GetUpdateId() string {
+	if x != nil {
+		return x.UpdateId
+	}
+	return ""
+}
+
+func (x *AbortUpdateRequest) GetRequester() *Requester {
+	if x != nil {
+		return x.Requester
+	}
+	return nil
+}
+
+// AbortUpdateResponse tells that the update ended.
+type AbortUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AbortUpdateResponse) Reset() {
+	*x = AbortUpdateResponse{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AbortUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AbortUpdateResponse) ProtoMessage() {}
+
+func (x *AbortUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AbortUpdateResponse.ProtoReflect.Descriptor instead.
+func (*AbortUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{21}
+}
+
+// ActivateImageRequest is sent on update.activate, to go back to the confirmed
+// image in the other slot.
+type ActivateImageRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Slot  FirmwareSlot           `protobuf:"varint,1,opt,name=slot,proto3,enum=schema.v1.FirmwareSlot" json:"slot,omitempty"`
+	// Restart the BMC at once.
+	Restart       bool       `protobuf:"varint,2,opt,name=restart,proto3" json:"restart,omitempty"`
+	Requester     *Requester `protobuf:"bytes,3,opt,name=requester,proto3" json:"requester,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActivateImageRequest) Reset() {
+	*x = ActivateImageRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActivateImageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActivateImageRequest) ProtoMessage() {}
+
+func (x *ActivateImageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActivateImageRequest.ProtoReflect.Descriptor instead.
+func (*ActivateImageRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ActivateImageRequest) GetSlot() FirmwareSlot {
+	if x != nil {
+		return x.Slot
+	}
+	return FirmwareSlot_FIRMWARE_SLOT_UNSPECIFIED
+}
+
+func (x *ActivateImageRequest) GetRestart() bool {
+	if x != nil {
+		return x.Restart
+	}
+	return false
+}
+
+func (x *ActivateImageRequest) GetRequester() *Requester {
+	if x != nil {
+		return x.Requester
+	}
+	return nil
+}
+
+// ActivateImageResponse tells that the image starts with the next restart.
+type ActivateImageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActivateImageResponse) Reset() {
+	*x = ActivateImageResponse{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActivateImageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActivateImageResponse) ProtoMessage() {}
+
+func (x *ActivateImageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActivateImageResponse.ProtoReflect.Descriptor instead.
+func (*ActivateImageResponse) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{23}
+}
+
+// ConfirmImageRequest is sent on update.confirm, to confirm the running image
+// without waiting for the health check.
+type ConfirmImageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Requester     *Requester             `protobuf:"bytes,1,opt,name=requester,proto3" json:"requester,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmImageRequest) Reset() {
+	*x = ConfirmImageRequest{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmImageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmImageRequest) ProtoMessage() {}
+
+func (x *ConfirmImageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmImageRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmImageRequest) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ConfirmImageRequest) GetRequester() *Requester {
+	if x != nil {
+		return x.Requester
+	}
+	return nil
+}
+
+// ConfirmImageResponse tells that the running image is confirmed.
+type ConfirmImageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmImageResponse) Reset() {
+	*x = ConfirmImageResponse{}
+	mi := &file_schema_v1_bmc_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmImageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmImageResponse) ProtoMessage() {}
+
+func (x *ConfirmImageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_v1_bmc_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmImageResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmImageResponse) Descriptor() ([]byte, []int) {
+	return file_schema_v1_bmc_proto_rawDescGZIP(), []int{25}
+}
+
 var File_schema_v1_bmc_proto protoreflect.FileDescriptor
 
 const file_schema_v1_bmc_proto_rawDesc = "" +
@@ -929,7 +1816,7 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\x1bSetLocationIndicatorRequest\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12:\n" +
 	"\trequester\x18\x02 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"\x17\n" +
-	"\x15GetBmcSnapshotRequest\"\xb2\x02\n" +
+	"\x15GetBmcSnapshotRequest\"\xe2\x02\n" +
 	"\vBmcSnapshot\x12%\n" +
 	"\x03bmc\x18\x01 \x01(\v2\x13.schema.v1.BmcStateR\x03bmc\x12(\n" +
 	"\x04host\x18\x02 \x01(\v2\x14.schema.v1.HostStateR\x04host\x122\n" +
@@ -938,7 +1825,8 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\fsensor_infos\x18\x05 \x03(\v2\x15.schema.v1.SensorInfoR\vsensorInfos\x129\n" +
 	"\n" +
 	"indicators\x18\x06 \x01(\v2\x19.schema.v1.IndicatorStateR\n" +
-	"indicators\"F\n" +
+	"indicators\x12.\n" +
+	"\x06update\x18\a \x01(\v2\x16.schema.v1.UpdateStateR\x06update\"F\n" +
 	"\tRequester\x12!\n" +
 	"\aaccount\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\aaccount\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\"\x85\x01\n" +
@@ -947,7 +1835,55 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\trequester\x18\x02 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"O\n" +
 	"\x11BmcRestartRequest\x12:\n" +
 	"\trequester\x18\x01 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"\x14\n" +
-	"\x12BmcRestartResponse*\x9c\x01\n" +
+	"\x12BmcRestartResponse\"\x94\x01\n" +
+	"\rFirmwareImage\x125\n" +
+	"\x04slot\x18\x01 \x01(\x0e2\x17.schema.v1.FirmwareSlotB\b\xbaH\x05\x82\x01\x02 \x00R\x04slot\x12\x14\n" +
+	"\x05valid\x18\x02 \x01(\bR\x05valid\x12\x18\n" +
+	"\aversion\x18\x03 \x01(\x04R\aversion\x12\x1c\n" +
+	"\tconfirmed\x18\x04 \x01(\bR\tconfirmed\"\x8a\x03\n" +
+	"\vUpdateState\x12,\n" +
+	"\x05phase\x18\x01 \x01(\x0e2\x16.schema.v1.UpdatePhaseR\x05phase\x121\n" +
+	"\arunning\x18\x02 \x01(\x0e2\x17.schema.v1.FirmwareSlotR\arunning\x12\x95\x01\n" +
+	"\x06images\x18\x03 \x03(\v2\x18.schema.v1.FirmwareImageBc\xbaH`\xba\x01]\n" +
+	"\x1fupdate_state.images.unique_slot\x12\x1ca slot has one image at most\x1a\x1cthis.map(i, i.slot).unique()R\x06images\x12\x1b\n" +
+	"\tupdate_id\x18\x04 \x01(\tR\bupdateId\x12#\n" +
+	"\rwritten_bytes\x18\x05 \x01(\x04R\fwrittenBytes\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x06 \x01(\x04R\tsizeBytes\x12!\n" +
+	"\flast_failure\x18\a \x01(\tR\vlastFailure\"\xc4\x02\n" +
+	"\x12BeginUpdateRequest\x12#\n" +
+	"\x06header\x18\x01 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80\x04R\x06header\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x02 \x01(\x04R\tsizeBytes\x12\x18\n" +
+	"\arestart\x18\x03 \x01(\bR\arestart\x12:\n" +
+	"\trequester\x18\x04 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester:\x93\x01\xbaH\x8f\x01\x1a\x8c\x01\n" +
+	"\x19begin_update_request.size\x12)an image is at least as long as its start\x1aDthis.size_bytes == 0u || this.size_bytes >= uint(this.header.size())\"_\n" +
+	"\x13BeginUpdateResponse\x12\x1b\n" +
+	"\tupdate_id\x18\x01 \x01(\tR\bupdateId\x12+\n" +
+	"\x04slot\x18\x02 \x01(\x0e2\x17.schema.v1.FirmwareSlotR\x04slot\"s\n" +
+	"\x12WriteUpdateRequest\x12$\n" +
+	"\tupdate_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bupdateId\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x04R\x06offset\x12\x1f\n" +
+	"\x04data\x18\x03 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80\x10R\x04data\"6\n" +
+	"\x13WriteUpdateResponse\x12\x1f\n" +
+	"\vnext_offset\x18\x01 \x01(\x04R\n" +
+	"nextOffset\";\n" +
+	"\x13CommitUpdateRequest\x12$\n" +
+	"\tupdate_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bupdateId\"\x16\n" +
+	"\x14CommitUpdateResponse\"v\n" +
+	"\x12AbortUpdateRequest\x12$\n" +
+	"\tupdate_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\bupdateId\x12:\n" +
+	"\trequester\x18\x02 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"\x15\n" +
+	"\x13AbortUpdateResponse\"\xa5\x01\n" +
+	"\x14ActivateImageRequest\x127\n" +
+	"\x04slot\x18\x01 \x01(\x0e2\x17.schema.v1.FirmwareSlotB\n" +
+	"\xbaH\a\x82\x01\x04\x18\x02\x18\x03R\x04slot\x12\x18\n" +
+	"\arestart\x18\x02 \x01(\bR\arestart\x12:\n" +
+	"\trequester\x18\x03 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"\x17\n" +
+	"\x15ActivateImageResponse\"Q\n" +
+	"\x13ConfirmImageRequest\x12:\n" +
+	"\trequester\x18\x01 \x01(\v2\x14.schema.v1.RequesterB\x06\xbaH\x03\xc8\x01\x01R\trequester\"\x16\n" +
+	"\x14ConfirmImageResponse*\x9c\x01\n" +
 	"\bBmcPhase\x12\x19\n" +
 	"\x15BMC_PHASE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12BMC_PHASE_STARTING\x10\x01\x12\x13\n" +
@@ -959,7 +1895,19 @@ const file_schema_v1_bmc_proto_rawDesc = "" +
 	"\x19PANEL_BUTTONS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14PANEL_BUTTONS_DIRECT\x10\x01\x12\x19\n" +
 	"\x15PANEL_BUTTONS_MANAGED\x10\x02\x12\x18\n" +
-	"\x14PANEL_BUTTONS_LOCKED\x10\x03B\x95\x01\n" +
+	"\x14PANEL_BUTTONS_LOCKED\x10\x03*q\n" +
+	"\fFirmwareSlot\x12\x1d\n" +
+	"\x19FIRMWARE_SLOT_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14FIRMWARE_SLOT_RESCUE\x10\x01\x12\x13\n" +
+	"\x0fFIRMWARE_SLOT_A\x10\x02\x12\x13\n" +
+	"\x0fFIRMWARE_SLOT_B\x10\x03*\xa9\x01\n" +
+	"\vUpdatePhase\x12\x1c\n" +
+	"\x18UPDATE_PHASE_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11UPDATE_PHASE_IDLE\x10\x01\x12\x18\n" +
+	"\x14UPDATE_PHASE_WRITING\x10\x02\x12\x19\n" +
+	"\x15UPDATE_PHASE_CHECKING\x10\x03\x12\x18\n" +
+	"\x14UPDATE_PHASE_WAITING\x10\x04\x12\x16\n" +
+	"\x12UPDATE_PHASE_TRIAL\x10\x05B\x95\x01\n" +
 	"\rcom.schema.v1B\bBmcProtoP\x01Z5src.kyanite.computer/schema/gen/go/schema/v1;schemav1\xa2\x02\x03SXX\xaa\x02\tSchema.V1\xca\x02\tSchema\\V1\xe2\x02\x15Schema\\V1\\GPBMetadata\xea\x02\n" +
 	"Schema::V1b\x06proto3"
 
@@ -975,57 +1923,84 @@ func file_schema_v1_bmc_proto_rawDescGZIP() []byte {
 	return file_schema_v1_bmc_proto_rawDescData
 }
 
-var file_schema_v1_bmc_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_schema_v1_bmc_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_schema_v1_bmc_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_schema_v1_bmc_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_schema_v1_bmc_proto_goTypes = []any{
 	(BmcPhase)(0),                       // 0: schema.v1.BmcPhase
 	(PanelButtons)(0),                   // 1: schema.v1.PanelButtons
-	(*BmcProblem)(nil),                  // 2: schema.v1.BmcProblem
-	(*BmcState)(nil),                    // 3: schema.v1.BmcState
-	(*HostState)(nil),                   // 4: schema.v1.HostState
-	(*FanReading)(nil),                  // 5: schema.v1.FanReading
-	(*IndicatorState)(nil),              // 6: schema.v1.IndicatorState
-	(*SetLocationIndicatorRequest)(nil), // 7: schema.v1.SetLocationIndicatorRequest
-	(*GetBmcSnapshotRequest)(nil),       // 8: schema.v1.GetBmcSnapshotRequest
-	(*BmcSnapshot)(nil),                 // 9: schema.v1.BmcSnapshot
-	(*Requester)(nil),                   // 10: schema.v1.Requester
-	(*HostPowerRequest)(nil),            // 11: schema.v1.HostPowerRequest
-	(*BmcRestartRequest)(nil),           // 12: schema.v1.BmcRestartRequest
-	(*BmcRestartResponse)(nil),          // 13: schema.v1.BmcRestartResponse
-	(Health)(0),                         // 14: schema.v1.Health
-	(*timestamppb.Timestamp)(nil),       // 15: google.protobuf.Timestamp
-	(PowerState)(0),                     // 16: schema.v1.PowerState
-	(ResetType)(0),                      // 17: schema.v1.ResetType
-	(*SensorReading)(nil),               // 18: schema.v1.SensorReading
-	(*SensorInfo)(nil),                  // 19: schema.v1.SensorInfo
-	(*ResetRequest)(nil),                // 20: schema.v1.ResetRequest
+	(FirmwareSlot)(0),                   // 2: schema.v1.FirmwareSlot
+	(UpdatePhase)(0),                    // 3: schema.v1.UpdatePhase
+	(*BmcProblem)(nil),                  // 4: schema.v1.BmcProblem
+	(*BmcState)(nil),                    // 5: schema.v1.BmcState
+	(*HostState)(nil),                   // 6: schema.v1.HostState
+	(*FanReading)(nil),                  // 7: schema.v1.FanReading
+	(*IndicatorState)(nil),              // 8: schema.v1.IndicatorState
+	(*SetLocationIndicatorRequest)(nil), // 9: schema.v1.SetLocationIndicatorRequest
+	(*GetBmcSnapshotRequest)(nil),       // 10: schema.v1.GetBmcSnapshotRequest
+	(*BmcSnapshot)(nil),                 // 11: schema.v1.BmcSnapshot
+	(*Requester)(nil),                   // 12: schema.v1.Requester
+	(*HostPowerRequest)(nil),            // 13: schema.v1.HostPowerRequest
+	(*BmcRestartRequest)(nil),           // 14: schema.v1.BmcRestartRequest
+	(*BmcRestartResponse)(nil),          // 15: schema.v1.BmcRestartResponse
+	(*FirmwareImage)(nil),               // 16: schema.v1.FirmwareImage
+	(*UpdateState)(nil),                 // 17: schema.v1.UpdateState
+	(*BeginUpdateRequest)(nil),          // 18: schema.v1.BeginUpdateRequest
+	(*BeginUpdateResponse)(nil),         // 19: schema.v1.BeginUpdateResponse
+	(*WriteUpdateRequest)(nil),          // 20: schema.v1.WriteUpdateRequest
+	(*WriteUpdateResponse)(nil),         // 21: schema.v1.WriteUpdateResponse
+	(*CommitUpdateRequest)(nil),         // 22: schema.v1.CommitUpdateRequest
+	(*CommitUpdateResponse)(nil),        // 23: schema.v1.CommitUpdateResponse
+	(*AbortUpdateRequest)(nil),          // 24: schema.v1.AbortUpdateRequest
+	(*AbortUpdateResponse)(nil),         // 25: schema.v1.AbortUpdateResponse
+	(*ActivateImageRequest)(nil),        // 26: schema.v1.ActivateImageRequest
+	(*ActivateImageResponse)(nil),       // 27: schema.v1.ActivateImageResponse
+	(*ConfirmImageRequest)(nil),         // 28: schema.v1.ConfirmImageRequest
+	(*ConfirmImageResponse)(nil),        // 29: schema.v1.ConfirmImageResponse
+	(Health)(0),                         // 30: schema.v1.Health
+	(*timestamppb.Timestamp)(nil),       // 31: google.protobuf.Timestamp
+	(PowerState)(0),                     // 32: schema.v1.PowerState
+	(ResetType)(0),                      // 33: schema.v1.ResetType
+	(*SensorReading)(nil),               // 34: schema.v1.SensorReading
+	(*SensorInfo)(nil),                  // 35: schema.v1.SensorInfo
+	(*ResetRequest)(nil),                // 36: schema.v1.ResetRequest
 }
 var file_schema_v1_bmc_proto_depIdxs = []int32{
-	14, // 0: schema.v1.BmcProblem.severity:type_name -> schema.v1.Health
+	30, // 0: schema.v1.BmcProblem.severity:type_name -> schema.v1.Health
 	0,  // 1: schema.v1.BmcState.phase:type_name -> schema.v1.BmcPhase
-	15, // 2: schema.v1.BmcState.since:type_name -> google.protobuf.Timestamp
-	2,  // 3: schema.v1.BmcState.problems:type_name -> schema.v1.BmcProblem
-	16, // 4: schema.v1.HostState.power_state:type_name -> schema.v1.PowerState
-	15, // 5: schema.v1.HostState.since:type_name -> google.protobuf.Timestamp
-	17, // 6: schema.v1.HostState.reset_types:type_name -> schema.v1.ResetType
+	31, // 2: schema.v1.BmcState.since:type_name -> google.protobuf.Timestamp
+	4,  // 3: schema.v1.BmcState.problems:type_name -> schema.v1.BmcProblem
+	32, // 4: schema.v1.HostState.power_state:type_name -> schema.v1.PowerState
+	31, // 5: schema.v1.HostState.since:type_name -> google.protobuf.Timestamp
+	33, // 6: schema.v1.HostState.reset_types:type_name -> schema.v1.ResetType
 	1,  // 7: schema.v1.HostState.panel_buttons:type_name -> schema.v1.PanelButtons
-	15, // 8: schema.v1.FanReading.timestamp:type_name -> google.protobuf.Timestamp
-	14, // 9: schema.v1.FanReading.health:type_name -> schema.v1.Health
-	10, // 10: schema.v1.SetLocationIndicatorRequest.requester:type_name -> schema.v1.Requester
-	3,  // 11: schema.v1.BmcSnapshot.bmc:type_name -> schema.v1.BmcState
-	4,  // 12: schema.v1.BmcSnapshot.host:type_name -> schema.v1.HostState
-	18, // 13: schema.v1.BmcSnapshot.sensors:type_name -> schema.v1.SensorReading
-	5,  // 14: schema.v1.BmcSnapshot.fans:type_name -> schema.v1.FanReading
-	19, // 15: schema.v1.BmcSnapshot.sensor_infos:type_name -> schema.v1.SensorInfo
-	6,  // 16: schema.v1.BmcSnapshot.indicators:type_name -> schema.v1.IndicatorState
-	20, // 17: schema.v1.HostPowerRequest.reset:type_name -> schema.v1.ResetRequest
-	10, // 18: schema.v1.HostPowerRequest.requester:type_name -> schema.v1.Requester
-	10, // 19: schema.v1.BmcRestartRequest.requester:type_name -> schema.v1.Requester
-	20, // [20:20] is the sub-list for method output_type
-	20, // [20:20] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	31, // 8: schema.v1.FanReading.timestamp:type_name -> google.protobuf.Timestamp
+	30, // 9: schema.v1.FanReading.health:type_name -> schema.v1.Health
+	12, // 10: schema.v1.SetLocationIndicatorRequest.requester:type_name -> schema.v1.Requester
+	5,  // 11: schema.v1.BmcSnapshot.bmc:type_name -> schema.v1.BmcState
+	6,  // 12: schema.v1.BmcSnapshot.host:type_name -> schema.v1.HostState
+	34, // 13: schema.v1.BmcSnapshot.sensors:type_name -> schema.v1.SensorReading
+	7,  // 14: schema.v1.BmcSnapshot.fans:type_name -> schema.v1.FanReading
+	35, // 15: schema.v1.BmcSnapshot.sensor_infos:type_name -> schema.v1.SensorInfo
+	8,  // 16: schema.v1.BmcSnapshot.indicators:type_name -> schema.v1.IndicatorState
+	17, // 17: schema.v1.BmcSnapshot.update:type_name -> schema.v1.UpdateState
+	36, // 18: schema.v1.HostPowerRequest.reset:type_name -> schema.v1.ResetRequest
+	12, // 19: schema.v1.HostPowerRequest.requester:type_name -> schema.v1.Requester
+	12, // 20: schema.v1.BmcRestartRequest.requester:type_name -> schema.v1.Requester
+	2,  // 21: schema.v1.FirmwareImage.slot:type_name -> schema.v1.FirmwareSlot
+	3,  // 22: schema.v1.UpdateState.phase:type_name -> schema.v1.UpdatePhase
+	2,  // 23: schema.v1.UpdateState.running:type_name -> schema.v1.FirmwareSlot
+	16, // 24: schema.v1.UpdateState.images:type_name -> schema.v1.FirmwareImage
+	12, // 25: schema.v1.BeginUpdateRequest.requester:type_name -> schema.v1.Requester
+	2,  // 26: schema.v1.BeginUpdateResponse.slot:type_name -> schema.v1.FirmwareSlot
+	12, // 27: schema.v1.AbortUpdateRequest.requester:type_name -> schema.v1.Requester
+	2,  // 28: schema.v1.ActivateImageRequest.slot:type_name -> schema.v1.FirmwareSlot
+	12, // 29: schema.v1.ActivateImageRequest.requester:type_name -> schema.v1.Requester
+	12, // 30: schema.v1.ConfirmImageRequest.requester:type_name -> schema.v1.Requester
+	31, // [31:31] is the sub-list for method output_type
+	31, // [31:31] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_schema_v1_bmc_proto_init() }
@@ -1042,8 +2017,8 @@ func file_schema_v1_bmc_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_schema_v1_bmc_proto_rawDesc), len(file_schema_v1_bmc_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   12,
+			NumEnums:      4,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

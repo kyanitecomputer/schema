@@ -136,6 +136,8 @@ message BmcSnapshot {
   repeated SensorInfo sensor_infos = 5;
   // Unset on a BMC without a location indicator.
   IndicatorState indicators = 6;
+  // Unset on a BMC that cannot be updated.
+  UpdateState update = 7;
 }
 
 // Requester is who asked for an action, for the audit log. The service that
@@ -160,3 +162,147 @@ message BmcRestartRequest {
 
 // BmcRestartResponse tells that the restart was accepted.
 message BmcRestartResponse {}
+
+// FirmwareSlot is a place in the boot flash that holds an image.
+enum FirmwareSlot {
+  FIRMWARE_SLOT_UNSPECIFIED = 0;
+  // Only a programmer can write it. Not every board has an image there.
+  FIRMWARE_SLOT_RESCUE = 1;
+  FIRMWARE_SLOT_A = 2;
+  FIRMWARE_SLOT_B = 3;
+}
+
+// FirmwareImage is what a slot holds.
+message FirmwareImage {
+  FirmwareSlot slot = 1 [(buf.validate.field).enum = {
+    not_in: [0]
+  }];
+  // The slot has a whole image with a good signature. If not, the rest is unset.
+  bool valid = 2;
+  // It only goes up from one release to the next.
+  uint64 version = 3;
+  // The image has shown that it works. The boot loader falls back to such a one.
+  bool confirmed = 4;
+}
+
+// UpdatePhase is how far an update is.
+enum UpdatePhase {
+  UPDATE_PHASE_UNSPECIFIED = 0;
+  // There is none.
+  UPDATE_PHASE_IDLE = 1;
+  // The image is being received and written.
+  UPDATE_PHASE_WRITING = 2;
+  // What was written is read back and compared with what was signed.
+  UPDATE_PHASE_CHECKING = 3;
+  // The image is complete and starts with the next restart of the BMC.
+  UPDATE_PHASE_WAITING = 4;
+  // The new image runs and has not been confirmed yet.
+  UPDATE_PHASE_TRIAL = 5;
+}
+
+// UpdateState is published on update.state.
+message UpdateState {
+  UpdatePhase phase = 1;
+  FirmwareSlot running = 2;
+  repeated FirmwareImage images = 3 [(buf.validate.field).cel = {
+    id: "update_state.images.unique_slot"
+    message: "a slot has one image at most"
+    expression: "this.map(i, i.slot).unique()"
+  }];
+  // The update that is being written, and how far it is.
+  string update_id = 4;
+  uint64 written_bytes = 5;
+  // 0 if it is not known.
+  uint64 size_bytes = 6;
+  // What became of the last update that failed, for people.
+  string last_failure = 7;
+}
+
+// BeginUpdateRequest is sent on update.begin. Nothing is erased before the header
+// was found to be good for this board.
+message BeginUpdateRequest {
+  option (buf.validate.message).cel = {
+    id: "begin_update_request.size"
+    message: "an image is at least as long as its start"
+    expression: "this.size_bytes == 0u || this.size_bytes >= uint(this.header.size())"
+  };
+  // The start of the image, with all of its signed header. It may be longer, and
+  // is sent again with update.write.
+  bytes header = 1 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 65536
+  }];
+  // The size of the whole image, with the header. 0 if the sender does not know
+  // it, as when it passes an upload on.
+  uint64 size_bytes = 2;
+  // Restart the BMC once the image is complete, rather than wait for somebody
+  // to restart it.
+  bool restart = 3;
+  Requester requester = 4 [(buf.validate.field).required = true];
+}
+
+// BeginUpdateResponse tells that the image will be taken.
+message BeginUpdateResponse {
+  string update_id = 1;
+  FirmwareSlot slot = 2;
+}
+
+// WriteUpdateRequest is sent on update.write, one after the other from offset 0.
+// It is answered once the data is in the flash.
+message WriteUpdateRequest {
+  string update_id = 1 [(buf.validate.field).string.min_len = 1];
+  uint64 offset = 2;
+  bytes data = 3 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 262144
+  }];
+}
+
+// WriteUpdateResponse has the offset that comes next.
+message WriteUpdateResponse {
+  uint64 next_offset = 1;
+}
+
+// CommitUpdateRequest is sent on update.commit after the last byte. It is answered
+// once the image was checked and is complete.
+message CommitUpdateRequest {
+  string update_id = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+// CommitUpdateResponse tells that the image waits for a restart.
+message CommitUpdateResponse {}
+
+// AbortUpdateRequest is sent on update.abort. The slot is empty afterwards.
+message AbortUpdateRequest {
+  string update_id = 1 [(buf.validate.field).string.min_len = 1];
+  Requester requester = 2 [(buf.validate.field).required = true];
+}
+
+// AbortUpdateResponse tells that the update ended.
+message AbortUpdateResponse {}
+
+// ActivateImageRequest is sent on update.activate, to go back to the confirmed
+// image in the other slot.
+message ActivateImageRequest {
+  FirmwareSlot slot = 1 [(buf.validate.field).enum = {
+    in: [
+      2,
+      3
+    ]
+  }];
+  // Restart the BMC at once.
+  bool restart = 2;
+  Requester requester = 3 [(buf.validate.field).required = true];
+}
+
+// ActivateImageResponse tells that the image starts with the next restart.
+message ActivateImageResponse {}
+
+// ConfirmImageRequest is sent on update.confirm, to confirm the running image
+// without waiting for the health check.
+message ConfirmImageRequest {
+  Requester requester = 1 [(buf.validate.field).required = true];
+}
+
+// ConfirmImageResponse tells that the running image is confirmed.
+message ConfirmImageResponse {}
