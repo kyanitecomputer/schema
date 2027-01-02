@@ -157,6 +157,8 @@ const (
 	ControlReleaseReason_CONTROL_RELEASE_REASON_STALLED ControlReleaseReason = 5
 	// The PWM could not be set.
 	ControlReleaseReason_CONTROL_RELEASE_REASON_HARDWARE ControlReleaseReason = 6
+	// The firmware may not drive the fans of this board yet.
+	ControlReleaseReason_CONTROL_RELEASE_REASON_HELD ControlReleaseReason = 7
 )
 
 // Enum value maps for ControlReleaseReason.
@@ -169,6 +171,7 @@ var (
 		4: "CONTROL_RELEASE_REASON_CRITICAL",
 		5: "CONTROL_RELEASE_REASON_STALLED",
 		6: "CONTROL_RELEASE_REASON_HARDWARE",
+		7: "CONTROL_RELEASE_REASON_HELD",
 	}
 	ControlReleaseReason_value = map[string]int32{
 		"CONTROL_RELEASE_REASON_UNSPECIFIED": 0,
@@ -178,6 +181,7 @@ var (
 		"CONTROL_RELEASE_REASON_CRITICAL":    4,
 		"CONTROL_RELEASE_REASON_STALLED":     5,
 		"CONTROL_RELEASE_REASON_HARDWARE":    6,
+		"CONTROL_RELEASE_REASON_HELD":        7,
 	}
 )
 
@@ -1453,7 +1457,7 @@ const file_schema_v1_ipc_proto_rawDesc = "" +
 	"\x18CONTROL_SENSOR_KIND_TACH\x10\x02\x12\x1d\n" +
 	"\x19CONTROL_SENSOR_KIND_TMP75\x10\x03\x12\x1d\n" +
 	"\x19CONTROL_SENSOR_KIND_SBTSI\x10\x04\x12\x1c\n" +
-	"\x18CONTROL_SENSOR_KIND_PECI\x10\x05*\x98\x02\n" +
+	"\x18CONTROL_SENSOR_KIND_PECI\x10\x05*\xb9\x02\n" +
 	"\x14ControlReleaseReason\x12&\n" +
 	"\"CONTROL_RELEASE_REASON_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cCONTROL_RELEASE_REASON_START\x10\x01\x12#\n" +
@@ -1461,7 +1465,8 @@ const file_schema_v1_ipc_proto_rawDesc = "" +
 	"\x1fCONTROL_RELEASE_REASON_NO_INPUT\x10\x03\x12#\n" +
 	"\x1fCONTROL_RELEASE_REASON_CRITICAL\x10\x04\x12\"\n" +
 	"\x1eCONTROL_RELEASE_REASON_STALLED\x10\x05\x12#\n" +
-	"\x1fCONTROL_RELEASE_REASON_HARDWARE\x10\x06B\x95\x01\n" +
+	"\x1fCONTROL_RELEASE_REASON_HARDWARE\x10\x06\x12\x1f\n" +
+	"\x1bCONTROL_RELEASE_REASON_HELD\x10\aB\x95\x01\n" +
 	"\rcom.schema.v1B\bIpcProtoP\x01Z5src.kyanite.computer/schema/gen/go/schema/v1;schemav1\xa2\x02\x03SXX\xaa\x02\tSchema.V1\xca\x02\tSchema\\V1\xe2\x02\x15Schema\\V1\\GPBMetadata\xea\x02\n" +
 	"Schema::V1b\x06proto3"
 

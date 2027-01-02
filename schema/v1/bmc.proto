@@ -100,6 +100,13 @@ message FanReading {
   // The BMC has let go of the fan, which then runs at full speed.
   bool released = 4;
   google.protobuf.Timestamp timestamp = 5;
+  // Why the BMC has let go of it, for people.
+  string reason = 6;
+  // What the curve of the fan asks for, also while the BMC does not drive it.
+  // Unset if that is not known.
+  optional uint32 curve_percent = 7 [(buf.validate.field).uint32.lte = 100];
+  // Of the control, not of the speed, which the sensor of the fan judges.
+  Health health = 8;
 }
 
 // IndicatorState is published on led.state.

@@ -204,6 +204,8 @@ enum ControlReleaseReason {
   CONTROL_RELEASE_REASON_STALLED = 5;
   // The PWM could not be set.
   CONTROL_RELEASE_REASON_HARDWARE = 6;
+  // The firmware may not drive the fans of this board yet.
+  CONTROL_RELEASE_REASON_HELD = 7;
 }
 
 // ControlFanStatus is sent once a second and on every change.
